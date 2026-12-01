@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.7] - The pins of the latest updaters and clear messages for cut or damaged data
+
 - **The README says that URTC-UPDATER does not install an unsigned revision by default,** unlike the other updaters it runs.
 
 - **The README no longer names an old release as the latest one**, in its eight languages.

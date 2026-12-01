@@ -21,7 +21,7 @@ jobs:
   validate:
     # the validation every repository of the suite shares, kept once in EH3D-DOCS; this validator is of an older
     # generation (it needs its own folder on the path, so not isolated) and runs on the Python of the test job
-    uses: JuanenRac/EH3D-DOCS/.github/workflows/validate.yml@a265d9577af7594686400f387d24f36dabaa11a5
+    uses: JuanenRac/EH3D-DOCS/.github/workflows/validate.yml@1a6014625683e7861422ffd7cde890813187e66a
     with:
       python-version: "3.11"
       isolated: false

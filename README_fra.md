@@ -107,6 +107,7 @@ Rien n'est à configurer ; les options de la ligne de commande sont toute la con
 | `--ecosystem` | aucun | `hydra-umc`, `urtc`, `armor` ou `eh3d` ; `all` seulement pour `status` | quel outil fait le travail |
 | `--workspace` | le dossier parent de cet outil | un dossier | l'espace de travail que chaque outil parcourt (toujours transmis) |
 | `--offline` (`status`, `versions`) | désactivé | activé ou désactivé | sauter le contrôle de GitHub |
+| `source_base_url` dans `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | une adresse `https://` ou un dossier de cet ordinateur | d'où `versions` lit le `pyproject.toml` de chaque outil de mise à jour (`<base>/<dépôt>/main/pyproject.toml`, ou `<dossier>/<dépôt>/pyproject.toml`), pour un miroir ; toute autre valeur n'est pas utilisée. Les dépendances épinglées sont récupérées par git, donc `git config url.<miroir>.insteadOf https://github.com/` les envoie aussi vers un miroir, et le commit épinglé doit toujours correspondre |
 | `--timeout-seconds` | 900 pour `status`, 1800 pour `install` et `update` | un nombre de secondes ; 0 ou moins veut dire sans limite | arrêter un outil qui n'a pas fini |
 | les épinglages | quatre commits dans `pyproject.toml` | un commit relu de chaque outil | quel code d'outil est installé ; changé seulement après relecture d'un plus récent |
 

@@ -107,6 +107,7 @@ Nichts muss konfiguriert werden; die Optionen der Kommandozeile sind die gesamte
 | `--ecosystem` | keine | `hydra-umc`, `urtc`, `armor` oder `eh3d`; `all` nur für `status` | welcher Updater die Arbeit macht |
 | `--workspace` | der übergeordnete Ordner dieses Werkzeugs | ein Ordner | der Arbeitsbereich, den jeder Updater durchsucht (immer weitergegeben) |
 | `--offline` (`status`, `versions`) | aus | an oder aus | die GitHub-Prüfung überspringen |
+| `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | eine `https://`-Adresse oder ein Ordner dieses Rechners | woher `versions` die `pyproject.toml` jedes Updaters liest (`<Basis>/<Repository>/main/pyproject.toml` oder `<Ordner>/<Repository>/pyproject.toml`), für einen Spiegel; jeder andere Wert wird nicht verwendet. Die festgelegten Abhängigkeiten holt git, daher leitet `git config url.<Spiegel>.insteadOf https://github.com/` auch sie auf einen Spiegel um, und der festgelegte Commit muss weiterhin passen |
 | `--timeout-seconds` | 900 für `status`, 1800 für `install` und `update` | eine Zahl von Sekunden; 0 oder weniger heißt kein Limit | einen Updater stoppen, der nicht fertig geworden ist |
 | die Festlegungen | vier Commits in `pyproject.toml` | ein geprüfter Commit jedes Updaters | welcher Updater-Code installiert wird; nur nach Prüfung eines neueren geändert |
 

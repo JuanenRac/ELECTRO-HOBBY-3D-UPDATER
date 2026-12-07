@@ -46,6 +46,7 @@ from __future__ import annotations
 
 import argparse
 import http.client
+import json
 import os
 import re
 import subprocess
@@ -203,14 +204,46 @@ def _version_tuple(text: str) -> tuple[int, ...]:
     return tuple(int(part) for part in re.findall(r"\d+", text)[:4])
 
 
+DEFAULT_SOURCE_BASE = "https://raw.githubusercontent.com/JuanenRac"
+SETTINGS_PATH = Path.home() / ".electro_hobby_3d_updater_settings.json"
+
+
+def source_base() -> str:
+    """Where `versions` reads the pyproject.toml of each updater: the environment
+    variable ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE, else `source_base_url` in the
+    settings file (~/.electro_hobby_3d_updater_settings.json), else GitHub. An
+    `https://` address serves `<base>/<repository>/main/pyproject.toml`; a folder
+    of this computer holds `<base>/<repository>/pyproject.toml`. Any other value
+    is not used, and GitHub stays the source."""
+    raw = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE")
+    if not raw:
+        try:
+            saved = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
+            raw = saved.get("source_base_url") if isinstance(saved, dict) else None
+        except (OSError, ValueError):
+            raw = None
+    if isinstance(raw, str):
+        text = raw.strip().rstrip("/\\")
+        if text.lower().startswith("https://") and len(text) > len("https://"):
+            return text
+        if text and Path(text).is_dir():
+            return text
+    return DEFAULT_SOURCE_BASE
+
+
 def latest_version_on_github(repository: str) -> str | None:
-    """The version in the repository's own pyproject.toml on main, or None
-    when GitHub cannot be reached."""
-    url = f"https://raw.githubusercontent.com/JuanenRac/{repository}/main/pyproject.toml"
+    """The version in the repository's own pyproject.toml on main (on GitHub, or
+    on the source of `source_base`), or None when it cannot be reached."""
+    base = source_base()
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": "electro-hobby-3d-updater"})
-        with urllib.request.urlopen(request, timeout=15) as response:
-            text = response.read(1 << 20).decode("utf-8", errors="replace")
+        if base.lower().startswith("https://"):
+            url = f"{base}/{repository}/main/pyproject.toml"
+            request = urllib.request.Request(url, headers={"User-Agent": "electro-hobby-3d-updater"})
+            with urllib.request.urlopen(request, timeout=15) as response:
+                text = response.read(1 << 20).decode("utf-8", errors="replace")
+        else:
+            with open(Path(base) / repository / "pyproject.toml", "rb") as handle:
+                text = handle.read(1 << 20).decode("utf-8", errors="replace")
     except (OSError, http.client.HTTPException):   # HTTPException: the answer was cut in the middle or was not HTTP
         return None
     match = re.search(r'^version\s*=\s*"([^"]+)"', text, re.M)

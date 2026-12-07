@@ -107,6 +107,7 @@ Não é preciso configurar nada; as opções da linha de comandos são toda a co
 | `--ecosystem` | nenhum | `hydra-umc`, `urtc`, `armor` ou `eh3d`; `all` só para `status` | que atualizador faz o trabalho |
 | `--workspace` | a pasta-mãe desta ferramenta | uma pasta | a área de trabalho que cada atualizador percorre (sempre reenviada) |
 | `--offline` (`status`, `versions`) | desativado | ativado ou desativado | saltar a verificação do GitHub |
+| `source_base_url` em `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | um endereço `https://` ou uma pasta deste computador | de onde `versions` lê o `pyproject.toml` de cada atualizador (`<base>/<repositório>/main/pyproject.toml`, ou `<pasta>/<repositório>/pyproject.toml`), para um espelho; qualquer outro valor não é usado. As dependências fixadas são descarregadas pelo git, por isso `git config url.<espelho>.insteadOf https://github.com/` envia-as também para um espelho, e o commit fixado tem de continuar a coincidir |
 | `--timeout-seconds` | 900 para `status`, 1800 para `install` e `update` | um número de segundos; 0 ou menos significa sem limite | parar um atualizador que não terminou |
 | as fixações | quatro commits em `pyproject.toml` | um commit revisto de cada atualizador | que código de atualizador se instala; só muda depois de rever um mais recente |
 

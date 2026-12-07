@@ -107,6 +107,7 @@ Nothing has to be configured; the options of the command line are the whole conf
 | `--ecosystem` | none | `hydra-umc`, `urtc`, `armor` or `eh3d`; `all` only for `status` | which updater does the work |
 | `--workspace` | the parent folder of this tool | a folder | the workspace that every updater scans (always forwarded) |
 | `--offline` (`status`, `versions`) | off | on or off | skip the GitHub check |
+| `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | an `https://` address or a folder of this computer | where `versions` reads the `pyproject.toml` of each updater (`<base>/<repository>/main/pyproject.toml`, or `<folder>/<repository>/pyproject.toml`), for a mirror; any other value is not used. The pinned dependencies are fetched by git, so `git config url.<mirror>.insteadOf https://github.com/` sends them to a mirror too, and the pinned commit still has to match |
 | `--timeout-seconds` | 900 for `status`, 1800 for `install` and `update` | a number of seconds; 0 or less means no limit | stop an updater that has not finished |
 | the pins | four commits in `pyproject.toml` | a reviewed commit of each updater | which updater code is installed; changed only after reviewing a newer one |
 

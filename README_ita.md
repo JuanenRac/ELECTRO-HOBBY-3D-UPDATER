@@ -107,6 +107,7 @@ Non c'è nulla da configurare; le opzioni della riga di comando sono l'intera co
 | `--ecosystem` | nessuno | `hydra-umc`, `urtc`, `armor` o `eh3d`; `all` solo per `status` | quale aggiornatore fa il lavoro |
 | `--workspace` | la cartella madre di questo strumento | una cartella | l'area di lavoro che ogni aggiornatore scansiona (sempre inoltrata) |
 | `--offline` (`status`, `versions`) | disattivato | attivato o disattivato | saltare il controllo di GitHub |
+| `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | un indirizzo `https://` o una cartella di questo computer | da dove `versions` legge il `pyproject.toml` di ogni aggiornatore (`<base>/<repository>/main/pyproject.toml`, o `<cartella>/<repository>/pyproject.toml`), per un mirror; qualsiasi altro valore non è usato. Le dipendenze fissate le scarica git, quindi `git config url.<mirror>.insteadOf https://github.com/` manda anche loro a un mirror, e il commit fissato deve continuare a corrispondere |
 | `--timeout-seconds` | 900 per `status`, 1800 per `install` e `update` | un numero di secondi; 0 o meno significa nessun limite | fermare un aggiornatore che non ha finito |
 | i blocchi | quattro commit in `pyproject.toml` | un commit rivisto di ciascun aggiornatore | quale codice di aggiornatore viene installato; cambia solo dopo aver rivisto uno più nuovo |
 

@@ -107,6 +107,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员�
 | `--ecosystem` | 无 | `hydra-umc`、`urtc`、`armor` 或 `eh3d`；`all` 仅用于 `status` | 由哪个更新器来工作 |
 | `--workspace` | 本工具的上级文件夹 | 一个文件夹 | 每个更新器扫描的工作区（总是被转发） |
 | `--offline`（`status`、`versions`） | 关 | 开或关 | 跳过 GitHub 检查 |
+| `~/.electro_hobby_3d_updater_settings.json` 中的 `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | 一个 `https://` 地址或本机的一个文件夹 | `versions` 读取各更新器 `pyproject.toml` 的位置（`<base>/<仓库>/main/pyproject.toml` 或 `<文件夹>/<仓库>/pyproject.toml`），用于镜像；其他值不会被使用。固定的依赖由 git 获取，因此 `git config url.<镜像>.insteadOf https://github.com/` 也会把它们转向镜像，而固定的提交仍须一致 |
 | `--timeout-seconds` | `status` 为 900，`install` 和 `update` 为 1800 | 秒数；0 或更小表示不限 | 停止没有完成的更新器 |
 | 固定版本（pin） | `pyproject.toml` 中的四个提交 | 每个更新器经过审阅的提交 | 安装哪份更新器代码；只有审阅过更新的版本后才会更改 |
 

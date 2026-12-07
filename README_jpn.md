@@ -107,6 +107,7 @@ ELECTRO-HOBBY-3D-UPDATER は Electro Hobby 3D の更新ツール ファミリー
 | `--ecosystem` | なし | `hydra-umc`、`urtc`、`armor`、`eh3d`。`all` は `status` のみ | どの更新ツールが作業するか |
 | `--workspace` | このツールの親フォルダー | フォルダー | 各更新ツールが走査するワークスペース（常に転送されます） |
 | `--offline`（`status`、`versions`） | オフ | オンまたはオフ | GitHub の確認を省略 |
+| `~/.electro_hobby_3d_updater_settings.json` の `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | `https://` のアドレスまたはこのコンピューターのフォルダー | `versions` が各アップデーターの `pyproject.toml` を読む場所（`<base>/<リポジトリ>/main/pyproject.toml` または `<フォルダー>/<リポジトリ>/pyproject.toml`）。ミラー向けで、それ以外の値は使われません。固定された依存関係は git が取得するため、`git config url.<ミラー>.insteadOf https://github.com/` でそれらもミラーに向けられ、固定されたコミットは引き続き一致する必要があります |
 | `--timeout-seconds` | `status` は 900、`install` と `update` は 1800 | 秒数。0 以下は無制限 | 終わらない更新ツールを止める |
 | 固定（ピン） | `pyproject.toml` の 4 つのコミット | 各更新ツールのレビュー済みコミット | インストールされる更新ツールのコード。新しいものをレビューしてからのみ変更 |
 

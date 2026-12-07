@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The source of `versions` is a setting:** `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` (or `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE`) reads the version of each updater from a mirror, an `https://` address or a folder of this computer, instead of GitHub, which stays the default; any other value is not used. The README says how git sends the pinned dependencies to a mirror (`url.<mirror>.insteadOf`), the pinned commit still has to match. 9 new tests.
+
 ## [0.1.7] - The pins of the latest updaters and clear messages for cut or damaged data
 
 - **The README says that URTC-UPDATER does not install an unsigned revision by default,** unlike the other updaters it runs.

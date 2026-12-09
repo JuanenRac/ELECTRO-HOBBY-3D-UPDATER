@@ -258,6 +258,16 @@ def _status_lights_ci(root: Path) -> list[str]:
     return lights_tool.run_in_ci(root)
 
 
+def _headers_ci(root: Path) -> list[str]:
+    """Every code file carries the header of authorship with the mail of the author; see tools/headers.py."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import headers as headers_tool
+    except ImportError:
+        return []
+    return headers_tool.run_in_ci(root)
+
+
 def main() -> int:
     try:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -327,6 +337,8 @@ def main() -> int:
 
     for _universal_problem in _universal_readme_ci(ROOT):
         fail(_universal_problem)
+    for _header_problem in _headers_ci(ROOT):
+        fail(_header_problem)
     for _lights_problem in _status_lights_ci(ROOT):
         fail(_lights_problem)
     print(f"CI_VALIDATION=PASS project={manifest['name']} version={manifest['version']}")

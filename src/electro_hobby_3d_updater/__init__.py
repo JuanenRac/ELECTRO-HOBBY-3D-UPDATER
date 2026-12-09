@@ -1,3 +1,8 @@
+# =============================================================================
+# ELECTRO-HOBBY-3D-UPDATER - src/electro_hobby_3d_updater/__init__.py
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
 """ELECTRO-HOBBY-3D-UPDATER - a thin dispatcher over the four real,
 independent ecosystem updaters by the same author (JuanenRac / Electro
 Hobby 3D): hydra-umc-updater, urtc-updater, armor-updater and eh3d-updater. It holds no

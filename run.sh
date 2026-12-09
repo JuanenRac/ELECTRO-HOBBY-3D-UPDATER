@@ -1,4 +1,9 @@
 #!/usr/bin/env bash
+# =============================================================================
+# ELECTRO-HOBBY-3D-UPDATER - run.sh
+# Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
+# GPL-3.0-or-later - see LICENSE
+# =============================================================================
 # ELECTRO-HOBBY-3D-UPDATER - run.sh
 # Opens the window (no arguments) or runs the CLI. Build first (build.sh) at least once per checkout.
 #

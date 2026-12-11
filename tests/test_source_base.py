@@ -3,7 +3,7 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Where `versions` reads the version of each updater: GitHub by default, or a mirror given in the settings file or the environment."""
+"""Where `versions` reads the version of each updater: the local repositories by default, GitHub when it is chosen, or a mirror given in the settings file or the environment."""
 from __future__ import annotations
 
 import json
@@ -16,16 +16,25 @@ from electro_hobby_3d_updater import main as main_module
 
 @pytest.fixture
 def no_source(monkeypatch, tmp_path: Path) -> Path:
-    monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", raising=False)
+    for name in ("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", "ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT"):
+        monkeypatch.delenv(name, raising=False)
     path = tmp_path / "settings.json"
     monkeypatch.setattr(main_module, "SETTINGS_PATH", path)
     return path
 
 
-def test_github_is_the_default(no_source: Path):
-    assert main_module.source_base() == main_module.DEFAULT_SOURCE_BASE
+def test_the_local_repositories_are_the_default(no_source: Path):
+    here = str(main_module.default_workspace_root())
+    assert main_module.source_base() == here
     no_source.write_text("not json", encoding="utf-8")
+    assert main_module.source_base() == here
+
+
+def test_github_is_used_only_when_it_is_chosen(no_source: Path, monkeypatch):
+    no_source.write_text(json.dumps({"update_source": "github"}), encoding="utf-8")
     assert main_module.source_base() == main_module.DEFAULT_SOURCE_BASE
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "local")
+    assert main_module.source_base() == str(main_module.default_workspace_root())
 
 
 def test_the_settings_file_and_the_environment_choose_a_mirror(no_source: Path, monkeypatch, tmp_path: Path):
@@ -37,7 +46,7 @@ def test_the_settings_file_and_the_environment_choose_a_mirror(no_source: Path, 
 
 @pytest.mark.parametrize("value", ["http://plain.example.invalid", "ftp://x", "https://", "/no/such/folder/here", 7])
 def test_a_value_that_is_neither_https_nor_a_folder_is_not_used(no_source: Path, value):
-    no_source.write_text(json.dumps({"source_base_url": value}), encoding="utf-8")
+    no_source.write_text(json.dumps({"source_base_url": value, "update_source": "github"}), encoding="utf-8")
     assert main_module.source_base() == main_module.DEFAULT_SOURCE_BASE
 
 

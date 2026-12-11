@@ -46,7 +46,6 @@ from __future__ import annotations
 
 import argparse
 import http.client
-import json
 import os
 import re
 import subprocess
@@ -56,7 +55,7 @@ from concurrent.futures import ThreadPoolExecutor
 from importlib import metadata
 from pathlib import Path
 
-from . import __version__
+from . import __version__, local
 from .children import CAPTURED_TEXT, child_environment, print_whatever_the_console_holds
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .pins import version_tuple
@@ -119,11 +118,17 @@ def build_parser() -> argparse.ArgumentParser:
         action_parser.add_argument("--no-build", action="store_true", help="clone or pull only: skip the project's own build check (every ecosystem's updater accepts it)")
         action_parser.add_argument("--preview", action="store_true", help="show what would be done and change nothing (only for the ecosystems whose updater has it; others are refused with exit code 64)")
 
-    versions = subparsers.add_parser("versions", help="installed version of each ecosystem's updater, and whether it is behind GitHub")
-    versions.add_argument("--offline", action="store_true", help="only show the installed versions, no GitHub check")
+    versions = subparsers.add_parser("versions", help="installed version of each ecosystem's updater, and whether it is behind the source (the local repositories by default)")
+    versions.add_argument("--offline", action="store_true", help="only show the installed versions, ask no source")
 
     pins = subparsers.add_parser("pins", help="compare the commits pinned in pyproject.toml with the latest tag of each updater (only informs)")
     pins.add_argument("--pyproject", help="the pyproject.toml to read (default: the one of this project's checkout)")
+
+    updaters = subparsers.add_parser("install-updaters", help="install the pinned updaters from the local repositories (no GitHub), each at exactly its pinned commit")
+    updaters.add_argument("--ecosystem", choices=ECOSYSTEM_KEYS, help="only this ecosystem's updater (default: all four)")
+    updaters.add_argument("--pyproject", help="the pyproject.toml to read the pins from (default: the one of this project's checkout)")
+    updaters.add_argument("--dry-run", action="store_true", help="only show what would be installed")
+    updaters.add_argument("--allow-downgrade", action="store_true", help="install the pinned version also over a newer installed one")
 
     return parser
 
@@ -140,8 +145,17 @@ def _command_for(ecosystem_key: str, args: argparse.Namespace) -> list[str]:
             command.append("--no-build")
         if getattr(args, "preview", False):
             command.append("--preview")
-    workspace = getattr(args, "workspace", None) or str(default_workspace_root())
-    return command + ["--workspace", workspace]
+    return command + workspace_arguments(ecosystem_key, getattr(args, "workspace", None))
+
+
+def workspace_arguments(ecosystem_key: str, chosen_workspace: str | None) -> list[str]:
+    """The `--workspace` of a sub-updater run: the one the person gave, else the default. EH3D-UPDATER installing from releases keeps its own install
+    folder: giving it the folder of the source checkouts would make it install there."""
+    if chosen_workspace:
+        return ["--workspace", chosen_workspace]
+    if ecosystem_key == "eh3d" and local.eh3d_uses_releases(installed_version("eh3d-updater"), EH3D_SETTINGS_PATH):
+        return []
+    return ["--workspace", str(default_workspace_root())]
 
 
 def _timeout(args: argparse.Namespace) -> float | None:
@@ -206,34 +220,34 @@ def _version_tuple(text: str) -> tuple[int, ...]:
 
 DEFAULT_SOURCE_BASE = "https://raw.githubusercontent.com/JuanenRac"
 SETTINGS_PATH = Path.home() / ".electro_hobby_3d_updater_settings.json"
+EH3D_SETTINGS_PATH = Path.home() / ".eh3d_updater_settings.json"
 
 
 def source_base() -> str:
     """Where `versions` reads the pyproject.toml of each updater: the environment
     variable ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE, else `source_base_url` in the
-    settings file (~/.electro_hobby_3d_updater_settings.json), else GitHub. An
+    settings file (~/.electro_hobby_3d_updater_settings.json), else the local
+    repositories (`local_root`), or GitHub when `update_source` is `github`. An
     `https://` address serves `<base>/<repository>/main/pyproject.toml`; a folder
-    of this computer holds `<base>/<repository>/pyproject.toml`. Any other value
-    is not used, and GitHub stays the source."""
-    raw = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE")
-    if not raw:
-        try:
-            saved = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
-            raw = saved.get("source_base_url") if isinstance(saved, dict) else None
-        except (OSError, ValueError):
-            raw = None
+    of this computer holds `<base>/<repository>/pyproject.toml`. A mirror that is
+    neither is not used."""
+    settings = local.read_settings(SETTINGS_PATH)
+    raw = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE") or settings.get("source_base_url")
     if isinstance(raw, str):
         text = raw.strip().rstrip("/\\")
         if text.lower().startswith("https://") and len(text) > len("https://"):
             return text
         if text and Path(text).is_dir():
             return text
-    return DEFAULT_SOURCE_BASE
+    if local.update_source(settings) == local.SOURCE_GITHUB:
+        return DEFAULT_SOURCE_BASE
+    return str(local.local_root(settings, default_workspace_root()))
 
 
 def latest_version_on_github(repository: str) -> str | None:
-    """The version in the repository's own pyproject.toml on main (on GitHub, or
-    on the source of `source_base`), or None when it cannot be reached."""
+    """The version in the repository's own pyproject.toml, from the source of
+    `source_base` (the local repositories unless GitHub or a mirror is chosen),
+    or None when it cannot be reached."""
     base = source_base()
     try:
         if base.lower().startswith("https://"):
@@ -265,11 +279,11 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
         if not args.offline:
             newest = latest(ecosystem.repository)
             if newest is None:
-                line += "  (GitHub not reachable)"
+                line += "  (not found in the source)"
             else:
                 line += f"  latest {newest}"
                 if have is None or version_tuple(have) < version_tuple(newest):
-                    line += "  <- BEHIND the main branch: this tool pins each updater to a reviewed commit in pyproject.toml; update the pin there, then reinstall"
+                    line += "  <- BEHIND the source: this tool pins each updater to a reviewed commit in pyproject.toml; update the pin there, then run install-updaters"
                     behind += 1
         print(line)
     return 0 if behind == 0 else EXIT_WARNINGS
@@ -283,8 +297,15 @@ def show_pins(args: argparse.Namespace, *, latest=None) -> int:
     if not pyproject.is_file():
         print(f"no pyproject.toml at {pyproject}", file=sys.stderr)
         return EXIT_USAGE
+    if latest is None:
+        settings = local.read_settings(SETTINGS_PATH)
+        if local.update_source(settings) == local.SOURCE_GITHUB:
+            latest = latest_tag
+        else:
+            root = local.local_root(settings, default_workspace_root())
+            latest = lambda url: local.local_tag(root, url)  # noqa: E731
     try:
-        reports = check_pins(pyproject, latest=latest or latest_tag)
+        reports = check_pins(pyproject, latest=latest)
     except (OSError, UnicodeDecodeError) as error:
         print(f"{pyproject} cannot be read as UTF-8 text: {error}", file=sys.stderr)
         return EXIT_USAGE
@@ -294,6 +315,18 @@ def show_pins(args: argparse.Namespace, *, latest=None) -> int:
     for report in reports:
         print(describe(report) + ("  <- BEHIND" if report.behind else ""))
     return EXIT_WARNINGS if any(report.behind for report in reports) else 0
+
+
+def install_updaters(args: argparse.Namespace, *, runner=subprocess.run) -> int:
+    """`install-updaters`: the pinned updaters from the local repositories, or from GitHub when that is the chosen source."""
+    pyproject = Path(args.pyproject) if args.pyproject else Path(__file__).resolve().parents[2] / "pyproject.toml"
+    if not pyproject.is_file():
+        print(f"no pyproject.toml at {pyproject}", file=sys.stderr)
+        return EXIT_USAGE
+    settings = local.read_settings(SETTINGS_PATH)
+    root = None if local.update_source(settings) == local.SOURCE_GITHUB else local.local_root(settings, default_workspace_root())
+    only = ECOSYSTEMS_BY_KEY[args.ecosystem].distribution if args.ecosystem else None
+    return local.install_updaters(pyproject, root, installed=installed_version, runner=runner, only=only, dry_run=args.dry_run, allow_downgrade=args.allow_downgrade)
 
 
 def run_with_tree_timeout(command, *, timeout=None, capture_output=False, text=False, **kwargs):
@@ -338,6 +371,8 @@ def dispatch(args: argparse.Namespace, *, runner=run_with_tree_timeout) -> int:
         return show_versions(args)
     if args.action == "pins":
         return show_pins(args)
+    if args.action == "install-updaters":
+        return install_updaters(args)
     if args.action in ("install", "update") and not _PROJECT_NAME_RE.match(args.project):
         print(f"{args.project!r} is not the name of a project (letters, digits, dots, hyphens and underscores, not starting with a hyphen); nothing was run", file=sys.stderr)
         return EXIT_USAGE

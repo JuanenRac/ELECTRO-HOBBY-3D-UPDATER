@@ -73,6 +73,9 @@ def test_a_cut_version_download_is_an_unknown_version(monkeypatch, error):
         raise error
 
     monkeypatch.setattr(main_module.urllib.request, "urlopen", urlopen)
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "github")
+    monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", raising=False)
+    monkeypatch.setattr(main_module, "SETTINGS_PATH", main_module.Path("no-such-settings.json"))
     assert main_module.latest_version_on_github("EH3D-UPDATER") is None
 
 

@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 34 requirements: 29 implemented, 1 prototype, 4 planned and 0 validated. By progress: 29 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 38 requirements: 33 implemented, 1 prototype, 4 planned and 0 validated. By progress: 33 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -73,3 +73,12 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-032 | The hand-over to the EH3D updater is run through this tool against a real checkout. | planned | blocked | none | `planned:real_eh3d::the_eh3d_updater_is_run_through_the_dispatcher_on_a_real_checkout` | Needs a real checkout of the EH3D repositories. |
 | EHUP-033 | The window is looked at on a screen on each system and matches its reference picture. | planned | blocked | none | `planned:window_screen::the_window_matches_the_reference_picture` | Needs a person at a screen on each system. |
 | EHUP-034 | The updater of A.R.M.O.R. is updated from this tool without breaking its installation. | planned | blocked | none | `planned:self_update::the_armor_updater_updates_without_breaking` | Waits for that updater to update itself safely. |
+
+## Without GitHub
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| EHUP-035 | The local repositories are the source unless GitHub or a mirror is chosen. | implemented | done | host-test | `test_local::test_the_source_is_local_unless_github_or_a_mirror_is_chosen` | - |
+| EHUP-036 | `install-updaters` installs an updater from its local repository at exactly the pinned commit. | implemented | done | simulator | `test_local::test_install_updaters_takes_the_local_repository_at_exactly_the_pinned_commit` | With a fake pip: the updaters have not been installed this way for real. |
+| EHUP-037 | An installed updater newer than its pin is not replaced unless the downgrade is asked for. | implemented | done | host-test | `test_local::test_a_newer_installed_updater_is_kept_unless_the_downgrade_is_asked_for` | - |
+| EHUP-038 | The validation refuses the address of a real machine in a tracked file. | implemented | done | host-test | `test_private_address::test_a_tracked_file_with_the_real_address_is_refused` | It knows one address. |

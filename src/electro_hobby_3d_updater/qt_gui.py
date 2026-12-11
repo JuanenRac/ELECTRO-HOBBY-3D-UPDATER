@@ -29,6 +29,7 @@ from . import __version__
 from .children import CAPTURED_TEXT, child_environment
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
+from .main import workspace_arguments
 
 ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff"}
 
@@ -57,6 +58,8 @@ class Bridge(QObject):
         self._log: list[str] = []
         self._busy = False
         self._workspace = str(workspace)
+        #: whether the person chose the folder in this window: only then is it forced on an updater that has its own
+        self._workspace_chosen = False
         self._lineAdded.connect(self._apply_line)
         self._busyChanging.connect(self._apply_busy)
 
@@ -104,6 +107,7 @@ class Bridge(QObject):
         cleaned = QUrl(path).toLocalFile() if path.startswith("file:") else path
         if cleaned and Path(cleaned).is_dir():
             self._workspace = cleaned
+            self._workspace_chosen = True
             self.workspaceChanged.emit()
 
     @Slot()
@@ -150,7 +154,8 @@ class Bridge(QObject):
                 if not installed(ecosystem.module):
                     self._add(text(self._language, "missing"))
                     continue
-                command = [sys.executable, "-m", ecosystem.module, "--cli", "status", *(["--offline"] if offline else []), "--workspace", self._workspace]
+                workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or key != "eh3d" else None)
+                command = [sys.executable, "-m", ecosystem.module, "--cli", "status", *(["--offline"] if offline else []), *workspace]
                 try:
                     done = subprocess.run(command, capture_output=True, timeout=300, check=False, env=child_environment(captured=True), **CAPTURED_TEXT)   # noqa: S603
                 except (OSError, subprocess.TimeoutExpired) as error:

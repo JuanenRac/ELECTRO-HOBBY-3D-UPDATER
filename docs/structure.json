@@ -62,6 +62,19 @@
           "name": "children.py"
         },
         {
+          "name": "local.py",
+          "desc": {
+            "en": "working without GitHub: the local source and install-updaters",
+            "es": "sin GitHub: el origen local e install-updaters",
+            "de": "ohne GitHub: lokale Quelle und install-updaters",
+            "fr": "sans GitHub : la source locale et install-updaters",
+            "it": "senza GitHub: l'origine locale e install-updaters",
+            "ja": "GitHub なし：ローカル取得元と install-updaters",
+            "zh": "无需 GitHub：本地来源与 install-updaters",
+            "pt": "sem o GitHub: a origem local e install-updaters"
+          }
+        },
+        {
           "desc": {
             "en": "the Qt Quick window and its QML",
             "es": "la ventana Qt Quick y su QML",

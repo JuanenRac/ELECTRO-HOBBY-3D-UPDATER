@@ -268,6 +268,30 @@ def _headers_ci(root: Path) -> list[str]:
     return headers_tool.run_in_ci(root)
 
 
+# The address of a real machine of the workshop must not be published; it is written in two pieces so that this file does not hold it.
+PRIVATE_ADDRESS = re.compile(rb"(?<![0-9.])" + re.escape(b"192.168.0." + b"180") + rb"(?![0-9])")
+
+
+def private_address_problems(root: Path) -> list[str]:
+    """No tracked file may hold the address of a real machine of the workshop. When git cannot list the files the check fails."""
+    try:
+        out = subprocess.run(["git", "ls-files", "-z"], cwd=root, capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError) as error:
+        return [f"git ls-files failed ({error.__class__.__name__}): the check for the address of a real machine cannot run, so it fails"]
+    found: list[str] = []
+    for raw in out.split(b"\0"):
+        name = raw.decode("utf-8", "replace")
+        path = root / name
+        if not name or not path.is_file():
+            continue
+        try:
+            if PRIVATE_ADDRESS.search(path.read_bytes()):
+                found.append(f"{name} holds the address of a real machine of the workshop: use one of the documentation range 192.0.2.0/24")
+        except OSError:
+            found.append(f"{name} cannot be read, so it cannot be checked")
+    return found
+
+
 def main() -> int:
     try:
         manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
@@ -339,6 +363,8 @@ def main() -> int:
         fail(_universal_problem)
     for _header_problem in _headers_ci(ROOT):
         fail(_header_problem)
+    for _address_problem in private_address_problems(ROOT):
+        fail(_address_problem)
     for _lights_problem in _status_lights_ci(ROOT):
         fail(_lights_problem)
     print(f"CI_VALIDATION=PASS project={manifest['name']} version={manifest['version']}")

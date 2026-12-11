@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **It works without GitHub by default (changes where `versions` and `pins` look):** the new setting `update_source` is `local` unless it is set to `github` (a `source_base_url` that was already set keeps being used): `versions` and `pins` read the repositories of `local_root`, by default the folder that holds this one, and ask no network.
+- **New command `install-updaters`:** installs each of the four updaters from its local repository at exactly the commit `pyproject.toml` pins, fetching no other dependency; `--dry-run` shows what it would do, and an updater newer than its pin is kept unless `--allow-downgrade`. Tried with a fake `pip`, not for real.
+- **The workspace is no longer forced on an EH3D-UPDATER that installs releases:** from its 0.1.3 on, with its default source, `--workspace` is passed to it only when you give one (it would otherwise install into the folder of the source checkouts).
+- **The validation of the repository refuses the address of a real machine of the workshop** in a tracked file, as the other repositories of the suite do.
+
 - **Every code file carries the header of authorship with the mail of the author:** the name of the repository and the path of the file, the author with his mail and the licence; `tools/headers.py` writes it (`--write`) and `tools/ci_validate.py` fails on a code file without it.
 - **The source of `versions` is a setting:** `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` (or `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE`) reads the version of each updater from a mirror, an `https://` address or a folder of this computer, instead of GitHub, which stays the default; any other value is not used. The README says how git sends the pinned dependencies to a mirror (`url.<mirror>.insteadOf`), the pinned commit still has to match. 9 new tests.
 

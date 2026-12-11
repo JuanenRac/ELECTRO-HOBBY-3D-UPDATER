@@ -18,7 +18,7 @@
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行四个）。分派及其构造的命令已测试（用模拟的进程运行器，85 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。
+**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行四个）。分派及其构造的命令已测试（用模拟的进程运行器，118 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。
 
 ---
 
@@ -45,7 +45,7 @@
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。 |
-| 测试 | 🟢 | 85 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 2 个被跳过。 |
+| 测试 | 🟢 | 118 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 2 个被跳过。 |
 | 真实使用 | 🟠 | `status` 已对其中三个生态系统的真实检出运行过，`install` 在干净环境中运行过一次；`update` 尚未真实运行。 |
 | 窗口 | 🟡 | 窗口（每个生态系统一张卡片、一个日志、八种语言）会打开每个生态系统自己的更新器；其文本和线程规则已测试，其余只靠手工检查。 |
 | 集成 | 🟠 | 对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本分派器在真实检出上运行过。 |
@@ -62,6 +62,24 @@
 * **`status --ecosystem all`：** 同时运行四个状态检查，按固定顺序完整打印每份报告，并说明哪些失败了，而不是在第一个失败处停下。
 * **`install` 和 `update` 始终需要一个生态系统和一个项目名称：** 没有“跨所有生态系统更新全部”，与每个更新器的立场相同。
 * **窗口：** 不带参数时，Qt Quick 窗口为每个生态系统显示一张卡片和一个日志，打开每个生态系统自己的更新器并询问其状态，支持八种语言。
+
+### 📦 无需 GitHub（默认）
+
+本工具使用本机某个文件夹或网络共享中的仓库：`versions` 和 `pins` 读取它们，不会向 GitHub 发出任何请求。
+
+* **`install-updaters`** 从本地仓库安装四个更新器中的每一个，且严格使用 `pyproject.toml` 固定的提交（提交标识即代表其内容，因此就是经过审查的代码）。不下载其他依赖；比固定版本新的更新器保持不动，除非使用 `--allow-downgrade`。
+* **EH3D** 项目由 EH3D-UPDATER（0.1.3 及以上）从已签名的发布版本安装到它自己的文件夹，因此只有在你指定时才把 `--workspace` 传给它。
+* 另外三个生态系统的更新器有各自的来源；本工具只负责运行它们。以上功能尚未实际运行过，仅由测试覆盖。
+
+设置位于 `~/.electro_hobby_3d_updater_settings.json`：`update_source`（默认 `local`，或 `github`）和 `local_root`（默认为包含本仓库的文件夹）；`ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE` 和 `ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT` 优先。用 `source_base_url` 设置的镜像继续使用。
+
+```bash
+pip install -e . --no-deps
+electro-hobby-3d-updater install-updaters --dry-run
+electro-hobby-3d-updater install-updaters
+electro-hobby-3d-updater versions
+electro-hobby-3d-updater status --ecosystem eh3d
+```
 
 ## 🧩 在 Electro Hobby 3D 中的角色
 
@@ -131,7 +149,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 测试
 
-测试共 85 个通过（`pytest tests`），另有 2 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表恰好包含四个生态系统；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。
+测试共 118 个通过（`pytest tests`），另有 2 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表恰好包含四个生态系统；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。
 
 ## 🏗️ 构建与发布
 
@@ -162,6 +180,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 │   ├── ecosystems.py                            唯一命名四个生态系统的地方
 │   ├── main.py                                  命令行、分派和版本
 │   ├── children.py                              更新器的文本如何写出和读取
+│   ├── local.py                                 无需 GitHub：本地来源与 install-updaters
 │   ├── qt_gui.py qml/                           Qt Quick 窗口及其 QML
 │   ├── i18n.py                                  八种语言的窗口文字
 │   └── assets/                                  程序图标

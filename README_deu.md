@@ -18,7 +18,7 @@
 
 ---
 
-**Ehrlichkeitscheck - was heute tatsächlich läuft:** dies ist ein dünner Dispatcher, keine fünfte Implementierung der Ökosystem-Erkennung: Er enthält keine eigene Logik zum Lesen von Manifesten, zum Installieren oder Aktualisieren. Jedes der vier Ökosysteme hat seinen eigenen Updater, der seine Projekte über das Manifest `<Ökosystem>.project.json` jedes Repositorys findet; dieses Werkzeug installiert die vier als festgelegte Abhängigkeiten und führt den gewählten als eigenen Prozess aus (`status` für alle vier gleichzeitig). Das Weiterreichen und die Befehle, die es baut, sind getestet (85 Tests bestehen, mit einem simulierten Prozess-Runner). `status --ecosystem all` wurde echt gegen einen echten Checkout von drei der Ökosysteme ausgeführt und `install` einmal aus einer sauberen Umgebung (ein Projekt vom A.R.M.O.R.-Updater geklont, gebaut, getestet und übernommen); `update` wurde nicht echt ausgeführt, und die Übergabe an den EH3D-Updater wurde anhand von dessen eigenen Tests ergänzt und über dieses Werkzeug noch nicht gegen einen echten Checkout ausgeführt.
+**Ehrlichkeitscheck - was heute tatsächlich läuft:** dies ist ein dünner Dispatcher, keine fünfte Implementierung der Ökosystem-Erkennung: Er enthält keine eigene Logik zum Lesen von Manifesten, zum Installieren oder Aktualisieren. Jedes der vier Ökosysteme hat seinen eigenen Updater, der seine Projekte über das Manifest `<Ökosystem>.project.json` jedes Repositorys findet; dieses Werkzeug installiert die vier als festgelegte Abhängigkeiten und führt den gewählten als eigenen Prozess aus (`status` für alle vier gleichzeitig). Das Weiterreichen und die Befehle, die es baut, sind getestet (118 Tests bestehen, mit einem simulierten Prozess-Runner). `status --ecosystem all` wurde echt gegen einen echten Checkout von drei der Ökosysteme ausgeführt und `install` einmal aus einer sauberen Umgebung (ein Projekt vom A.R.M.O.R.-Updater geklont, gebaut, getestet und übernommen); `update` wurde nicht echt ausgeführt, und die Übergabe an den EH3D-Updater wurde anhand von dessen eigenen Tests ergänzt und über dieses Werkzeug noch nicht gegen einen echten Checkout ausgeführt.
 
 ---
 
@@ -45,7 +45,7 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 | Bereich | Stand | Was das hier bedeutet |
 |---|---|---|
 | Software | 🟡 | Ein dünner Dispatcher: Er hat keine eigene Erkennungs-, Installations- oder Aktualisierungslogik und reicht `--ecosystem hydra-umc\|urtc\|armor\|eh3d` an den Updater des jeweiligen Ökosystems weiter, den er als festgelegte Abhängigkeiten installiert. |
-| Tests | 🟢 | 85 Tests bestehen (`pytest`) gegen einen simulierten Prozess-Runner; zwei weitere werden übersprungen, wenn PySide6 nicht installiert ist. |
+| Tests | 🟢 | 118 Tests bestehen (`pytest`) gegen einen simulierten Prozess-Runner; zwei weitere werden übersprungen, wenn PySide6 nicht installiert ist. |
 | Echter Einsatz | 🟠 | `status` lief gegen einen echten Checkout von drei der Ökosysteme und `install` einmal aus einer sauberen Umgebung; `update` wurde nicht echt ausgeführt. |
 | Fenster | 🟡 | Das Fenster (eine Karte je Ökosystem, ein Protokoll, acht Sprachen) öffnet den eigenen Updater jedes Ökosystems; seine Texte und seine Thread-Regeln sind getestet, der Rest nur von Hand. |
 | Integration | 🟠 | Die Übergabe an den EH3D-Updater wurde anhand von dessen eigenen Tests ergänzt und über diesen Dispatcher noch nicht gegen einen echten Checkout ausgeführt. |
@@ -62,6 +62,24 @@ Jede Zeile ist ein Teil dieses Repositorys, und die Ampel sagt, wie weit er heut
 * **`status --ecosystem all`:** führt die vier Statusprüfungen gleichzeitig aus, gibt jeden Bericht vollständig in fester Reihenfolge aus und nennt, welche fehlschlugen, ohne beim ersten aufzuhören.
 * **`install` und `update` brauchen immer ein Ökosystem und einen Projektnamen:** Es gibt kein „alles über alle Ökosysteme aktualisieren“, dieselbe Haltung wie bei jedem Updater.
 * **Ein Fenster:** Ohne Argumente zeigt ein Qt-Quick-Fenster eine Karte je Ökosystem und ein Protokoll, öffnet den eigenen Updater jedes Ökosystems und fragt ihn nach seinem Status, in acht Sprachen.
+
+### 📦 Ohne GitHub (Standard)
+
+Das Werkzeug arbeitet mit den Repositories eines Ordners auf diesem Rechner oder auf einer Netzwerkfreigabe: `versions` und `pins` lesen sie, und nichts fragt GitHub.
+
+* **`install-updaters`** installiert jeden der vier Updater aus seinem lokalen Repository genau auf dem Commit, den `pyproject.toml` festlegt (eine Commit-Kennung benennt ihren Inhalt, es ist also der geprüfte Code). Weitere Abhängigkeiten werden nicht geholt, und ein Updater, der neuer als sein Pin ist, bleibt, außer mit `--allow-downgrade`.
+* **EH3D**-Projekte installiert EH3D-UPDATER (ab 0.1.3) aus ihren signierten Releases in seinen eigenen Ordner; `--workspace` wird ihm daher nur übergeben, wenn du es angibst.
+* Die Updater der anderen drei Ökosysteme haben eigene Quellen; dieses Werkzeug führt sie nur aus. Nichts davon wurde bisher im Ernstfall ausgeführt: Es ist durch Tests abgedeckt.
+
+Einstellungen in `~/.electro_hobby_3d_updater_settings.json`: `update_source` (`local`, Standard, oder `github`) und `local_root` (Standard: der Ordner, der diesen enthält); `ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE` und `ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT` haben Vorrang. Ein mit `source_base_url` gesetzter Spiegel wird weiter benutzt.
+
+```bash
+pip install -e . --no-deps
+electro-hobby-3d-updater install-updaters --dry-run
+electro-hobby-3d-updater install-updaters
+electro-hobby-3d-updater versions
+electro-hobby-3d-updater status --ecosystem eh3d
+```
 
 ## 🧩 Rolle in Electro Hobby 3D
 
@@ -131,7 +149,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 Tests
 
-Die Suite hat 85 Tests, die bestehen (`pytest tests`), und zwei weitere, die übersprungen werden, wenn PySide6 nicht installiert ist. Sie laufen gegen einen simulierten Prozess-Runner, ohne Netz und ohne echten Unterprozess, und decken ab: Die Registry hat genau die vier Ökosysteme; `status` führt das richtige Modul aus und reicht `--offline` weiter; `status --ecosystem all` führt jedes Ökosystem einmal aus, gibt sie der Reihe nach aus, führt sie gleichzeitig aus und hört nie beim ersten Fehler auf; `install` und `update` brauchen ein Ökosystem und ein Projekt und lehnen `all` ab; ein fehlschlagender Updater reicht seinen eigenen Exit-Code weiter; der Arbeitsbereich ist standardmäßig der übergeordnete Ordner; `versions` meldet die installierten Versionen, markiert einen Updater, der zurückliegt, und kontaktiert mit `--offline` nie GitHub; ein hängender Updater wird mit einer klaren Meldung gestoppt, und ein Zeitlimit von null heißt kein Limit; und die Texte des Fensters gibt es in allen acht Sprachen. Die CI führt `python tools/ci_validate.py` (Manifest, Version, Änderungsprotokoll und README-Parität) und danach `python tools/build_test.py` aus, das jede Quelle kompiliert und die Suite ausführt. Die CI führt die Suite außerdem unter Python 3.10 und 3.13 aus, der ältesten und der neuesten Version, die das Paket verspricht, und ein Test in `tools/` prüft, dass der Code weiterhin mit der Grammatik der ältesten gelesen wird.
+Die Suite hat 118 Tests, die bestehen (`pytest tests`), und zwei weitere, die übersprungen werden, wenn PySide6 nicht installiert ist. Sie laufen gegen einen simulierten Prozess-Runner, ohne Netz und ohne echten Unterprozess, und decken ab: Die Registry hat genau die vier Ökosysteme; `status` führt das richtige Modul aus und reicht `--offline` weiter; `status --ecosystem all` führt jedes Ökosystem einmal aus, gibt sie der Reihe nach aus, führt sie gleichzeitig aus und hört nie beim ersten Fehler auf; `install` und `update` brauchen ein Ökosystem und ein Projekt und lehnen `all` ab; ein fehlschlagender Updater reicht seinen eigenen Exit-Code weiter; der Arbeitsbereich ist standardmäßig der übergeordnete Ordner; `versions` meldet die installierten Versionen, markiert einen Updater, der zurückliegt, und kontaktiert mit `--offline` nie GitHub; ein hängender Updater wird mit einer klaren Meldung gestoppt, und ein Zeitlimit von null heißt kein Limit; und die Texte des Fensters gibt es in allen acht Sprachen. Die CI führt `python tools/ci_validate.py` (Manifest, Version, Änderungsprotokoll und README-Parität) und danach `python tools/build_test.py` aus, das jede Quelle kompiliert und die Suite ausführt. Die CI führt die Suite außerdem unter Python 3.10 und 3.13 aus, der ältesten und der neuesten Version, die das Paket verspricht, und ein Test in `tools/` prüft, dass der Code weiterhin mit der Grammatik der ältesten gelesen wird.
 
 ## 🏗️ Build und Veröffentlichung
 
@@ -162,6 +180,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 │   ├── ecosystems.py                            der eine Ort, der die vier Ökosysteme benennt
 │   ├── main.py                                  die Kommandozeile, das Weiterreichen und die Versionen
 │   ├── children.py                              wie der Text der Updater geschrieben und gelesen wird
+│   ├── local.py                                 ohne GitHub: lokale Quelle und install-updaters
 │   ├── qt_gui.py qml/                           das Qt-Quick-Fenster und sein QML
 │   ├── i18n.py                                  die Wörter des Fensters in acht Sprachen
 │   └── assets/                                  das Icon des Programms

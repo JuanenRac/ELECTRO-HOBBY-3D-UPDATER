@@ -19,7 +19,7 @@ _ROWS: dict[str, tuple[str, str, str, str, str, str, str, str]] = {
     "open": ("Open its updater", "Abrir su actualizador", "Updater öffnen", "Ouvrir son outil", "Apri il suo aggiornatore", "アップデーターを開く", "打开其更新器", "Abrir o seu atualizador"),
     "check": ("Check status", "Comprobar estado", "Status prüfen", "Vérifier l'état", "Controlla lo stato", "状態を確認", "检查状态", "Verificar estado"),
     "check_all": ("Check all four", "Comprobar los cuatro", "Alle vier prüfen", "Vérifier les quatre", "Controlla tutti e quattro", "4つすべて確認", "检查全部四个", "Verificar os quatro"),
-    "offline": ("Without asking GitHub", "Sin consultar GitHub", "Ohne GitHub-Abfrage", "Sans interroger GitHub", "Senza interrogare GitHub", "GitHub に問い合わせない", "不查询 GitHub", "Sem consultar o GitHub"),
+    "offline": ("Without looking for new versions", "Sin buscar versiones nuevas", "Ohne Suche nach neuen Versionen", "Sans chercher de nouvelles versions", "Senza cercare nuove versioni", "新しいバージョンを確認しない", "不查找新版本", "Sem procurar versões novas"),
     "workspace": ("Workspace folder", "Carpeta de trabajo", "Arbeitsordner", "Dossier de travail", "Cartella di lavoro", "作業フォルダー", "工作文件夹", "Pasta de trabalho"),
     "browse": ("Choose…", "Elegir…", "Wählen…", "Choisir…", "Scegli…", "選択…", "选择…", "Escolher…"),
     "log": ("What the updaters answered", "Lo que han respondido los actualizadores", "Antworten der Updater", "Réponses des outils", "Risposte degli aggiornatori", "アップデーターの応答", "更新器的回复", "O que os atualizadores responderam"),

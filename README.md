@@ -18,7 +18,7 @@
 
 ---
 
-**Honesty check - what actually runs today:** this is a thin dispatcher, not a fifth implementation of ecosystem discovery: it holds no manifest-parsing, install or update logic of its own. Each of the four ecosystems has its own updater that finds its projects through the `<ecosystem>.project.json` manifest of every repository; this tool installs the four as pinned dependencies and runs the one you pick as a separate process (`status` for all four at once). The dispatching and the commands it builds are tested (85 tests pass, with a fake process runner). `status --ecosystem all` has been run for real against a real checkout of three of the ecosystems and `install` once from a clean environment (one project cloned, built, tested and promoted by the A.R.M.O.R. updater); `update` has not been run for real, and the hand-over to the EH3D updater was added from that updater's own tests and has not been run through this tool against a real checkout.
+**Honesty check - what actually runs today:** this is a thin dispatcher, not a fifth implementation of ecosystem discovery: it holds no manifest-parsing, install or update logic of its own. Each of the four ecosystems has its own updater that finds its projects through the `<ecosystem>.project.json` manifest of every repository; this tool installs the four as pinned dependencies and runs the one you pick as a separate process (`status` for all four at once). The dispatching and the commands it builds are tested (118 tests pass, with a fake process runner). `status --ecosystem all` has been run for real against a real checkout of three of the ecosystems and `install` once from a clean environment (one project cloned, built, tested and promoted by the A.R.M.O.R. updater); `update` has not been run for real, and the hand-over to the EH3D updater was added from that updater's own tests and has not been run through this tool against a real checkout.
 
 ---
 
@@ -45,7 +45,7 @@ Each line is one part of this repository and the light says how far it is today.
 | Area | State | What it means here |
 |---|---|---|
 | Software | 🟡 | A thin dispatcher: it holds no discovery, install or update logic of its own and hands `--ecosystem hydra-umc\|urtc\|armor\|eh3d` over to the updater of each ecosystem, which it installs as pinned dependencies. |
-| Tests | 🟢 | 85 tests pass (`pytest`) against a fake process runner; two more are skipped when PySide6 is not installed. |
+| Tests | 🟢 | 118 tests pass (`pytest`) against a fake process runner; two more are skipped when PySide6 is not installed. |
 | Real use | 🟠 | `status` has run against a real checkout of three of the ecosystems and `install` has run once from a clean environment; `update` has not been run for real. |
 | Window | 🟡 | The window (a card per ecosystem, a log, eight languages) opens each ecosystem's own updater; its texts and its thread rules are tested, the rest only by hand. |
 | Integration | 🟠 | The hand-over to the EH3D updater was added from that updater's own tests and has not been run through this dispatcher against a real checkout. |
@@ -62,6 +62,24 @@ Each line is one part of this repository and the light says how far it is today.
 * **`status --ecosystem all`:** runs the four status checks at the same time, prints each report whole in a fixed order and says which failed without stopping at the first.
 * **`install` and `update` always need one ecosystem and one project name:** there is no "update everything across every ecosystem", the same stance each updater takes.
 * **A window:** with no arguments a Qt Quick window shows a card per ecosystem and a log, opens each ecosystem's own updater and asks it for its status, in eight languages.
+
+### 📦 Without GitHub (the default)
+
+The tool works from the repositories of a folder of this computer, or of a network share: `versions` and `pins` read them, and nothing asks GitHub.
+
+* **`install-updaters`** installs each of the four updaters from its local repository at exactly the commit `pyproject.toml` pins (a commit id names its content, so it is the reviewed code). It fetches no other dependency, and an updater newer than its pin is left as it is unless `--allow-downgrade`.
+* **EH3D** projects are installed by EH3D-UPDATER (0.1.3 or later) from their signed releases into its own folder, so `--workspace` is only passed to it when you give one.
+* The updaters of the other three ecosystems have their own sources; this tool only runs them. Nothing of this has been run for real yet: it is covered by tests.
+
+Settings in `~/.electro_hobby_3d_updater_settings.json`: `update_source` (`local`, the default, or `github`) and `local_root` (by default the folder that holds this one); `ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE` and `ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT` win over them. A mirror set with `source_base_url` keeps being used.
+
+```bash
+pip install -e . --no-deps
+electro-hobby-3d-updater install-updaters --dry-run
+electro-hobby-3d-updater install-updaters
+electro-hobby-3d-updater versions
+electro-hobby-3d-updater status --ecosystem eh3d
+```
 
 ## 🧩 Role in Electro Hobby 3D
 
@@ -131,7 +149,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 Testing
 
-The suite has 85 tests that pass (`pytest tests`), and two more that are skipped when PySide6 is not installed. They run against a fake process runner, with no network and no real subprocess, and cover: the registry has exactly the four ecosystems; `status` runs the right module and forwards `--offline`; `status --ecosystem all` runs every ecosystem once, prints them in order, runs them at the same time and never stops at the first failure; `install` and `update` need one ecosystem and one project and reject `all`; a failing updater passes its own exit code on; the workspace defaults to the parent folder; `versions` reports the installed versions, flags an updater that is behind and never contacts GitHub with `--offline`; an updater that hangs is stopped with a clear message and a zero timeout means no limit; and the texts of the window exist in all eight languages. The CI runs `python tools/ci_validate.py` (manifest, version, changelog and README parity) and then `python tools/build_test.py`, which compiles every source and runs the suite. The CI also runs the suite on Python 3.10 and 3.13, the oldest and the newest the package promises, and a test in `tools/` checks that the code is still read by the grammar of the oldest one.
+The suite has 118 tests that pass (`pytest tests`), and two more that are skipped when PySide6 is not installed. They run against a fake process runner, with no network and no real subprocess, and cover: the registry has exactly the four ecosystems; `status` runs the right module and forwards `--offline`; `status --ecosystem all` runs every ecosystem once, prints them in order, runs them at the same time and never stops at the first failure; `install` and `update` need one ecosystem and one project and reject `all`; a failing updater passes its own exit code on; the workspace defaults to the parent folder; `versions` reports the installed versions, flags an updater that is behind and never contacts GitHub with `--offline`; an updater that hangs is stopped with a clear message and a zero timeout means no limit; and the texts of the window exist in all eight languages. The CI runs `python tools/ci_validate.py` (manifest, version, changelog and README parity) and then `python tools/build_test.py`, which compiles every source and runs the suite. The CI also runs the suite on Python 3.10 and 3.13, the oldest and the newest the package promises, and a test in `tools/` checks that the code is still read by the grammar of the oldest one.
 
 ## 🏗️ Build & Release
 
@@ -162,6 +180,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 │   ├── ecosystems.py                            the one place that names the four ecosystems
 │   ├── main.py                                  the command line, the dispatch and the versions
 │   ├── children.py                              how the text of the updaters is written and read
+│   ├── local.py                                 working without GitHub: the local source and install-updaters
 │   ├── qt_gui.py qml/                           the Qt Quick window and its QML
 │   ├── i18n.py                                  the words of the window in eight languages
 │   └── assets/                                  the icon of the program

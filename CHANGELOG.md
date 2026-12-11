@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The pin of EH3D-UPDATER is its release 0.1.3,** which installs and updates from a folder of signed releases. Its commit is in the local repository, so `install-updaters` installs it; GitHub does not have it yet.
+
 - **It works without GitHub by default (changes where `versions` and `pins` look):** the new setting `update_source` is `local` unless it is set to `github` (a `source_base_url` that was already set keeps being used): `versions` and `pins` read the repositories of `local_root`, by default the folder that holds this one, and ask no network.
 - **New command `install-updaters`:** installs each of the four updaters from its local repository at exactly the commit `pyproject.toml` pins, fetching no other dependency; `--dry-run` shows what it would do, and an updater newer than its pin is kept unless `--allow-downgrade`. Tried with a fake `pip`, not for real.
 - **The workspace is no longer forced on an EH3D-UPDATER that installs releases:** from its 0.1.3 on, with its default source, `--workspace` is passed to it only when you give one (it would otherwise install into the folder of the source checkouts).

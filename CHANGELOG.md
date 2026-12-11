@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **The folder of releases, `dist`, is not part of git.**
+
 ## [0.1.8] - Work without GitHub: local source, updaters installed from the local repositories
 
 - **The pin of EH3D-UPDATER is its release 0.1.3,** which installs and updates from a folder of signed releases. Its commit is in the local repository, so `install-updaters` installs it; GitHub does not have it yet.

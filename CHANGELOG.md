@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.1.8] - Work without GitHub: local source, updaters installed from the local repositories
+
 - **The pin of EH3D-UPDATER is its release 0.1.3,** which installs and updates from a folder of signed releases. Its commit is in the local repository, so `install-updaters` installs it; GitHub does not have it yet.
 
 - **It works without GitHub by default (changes where `versions` and `pins` look):** the new setting `update_source` is `local` unless it is set to `github` (a `source_base_url` that was already set keeps being used): `versions` and `pins` read the repositories of `local_root`, by default the folder that holds this one, and ask no network.

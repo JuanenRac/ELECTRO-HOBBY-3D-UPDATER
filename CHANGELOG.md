@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
+
 - **The folder of releases, `dist`, is not part of git.**
 
 ## [0.1.8] - Work without GitHub: local source, updaters installed from the local repositories

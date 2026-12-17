@@ -6,6 +6,8 @@ All notable changes to this project are documented here.
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.
 
+- **The four updaters of the umbrella are pinned to their latest releases:** HYDRA-UMC-UPDATER 0.6.1, URTC-UPDATER 0.3.7, ARMOR-UPDATER 0.2.7 and EH3D-UPDATER 0.1.3 (the commit its tag points to).
+
 - **The folder of releases, `dist`, is not part of git.**
 
 ## [0.1.8] - Work without GitHub: local source, updaters installed from the local repositories

@@ -3,8 +3,12 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Installs and updates the TOOLS-* programs from the latest GitHub release of each repository. TOOLS has no updater package of its own, so this module is its
+"""Installs and updates the TOOLS-* programs from the latest release of each repository. TOOLS has no updater package of its own, so this module is its
 command line; main.py and the window run it as a separate process, like the updater of any other ecosystem.
+
+Where the releases are read follows `update_source`, as for the other ecosystems (local.py). With the local source, the default, they are the folders
+`<local_root>/<repository>/dist/release-X.Y.Z/` (or `<local_root>/<repository>/release-X.Y.Z/`, a copy on a share or a server) and nothing is asked of
+the network; with `github`, the releases of the repositories. The files are checked in the same way wherever they come from.
 
 What each release publishes decides what can be done, and nothing is assumed:
 
@@ -144,6 +148,8 @@ def _allowed(address: str) -> bool:
 class GitHub:
     """The public releases of a repository and the download of their files. Nothing else of GitHub is asked."""
 
+    where = "GitHub"
+
     def _open(self, address: str, accept: str):
         if not _allowed(address):
             raise ToolsError(f"address not allowed: {address[:80]}")
@@ -166,6 +172,53 @@ class GitHub:
                 if size > limit:
                     raise ToolsError(f"{target.name} is larger than allowed")
                 out.write(block)
+
+
+_RELEASE_FOLDER = re.compile(r"release-(\d{1,9}(?:\.\d{1,9}){1,3})")
+
+
+class LocalReleases:
+    """The release folders of the repositories under `root`, in the shape `GitHub` gives them. A folder does not record whether a release is preliminary."""
+
+    def __init__(self, root: Path) -> None:
+        self.root = root
+        self.where = f"local releases in {root}"
+
+    def releases(self, project: str) -> list:
+        if not self.root.is_dir():
+            raise OSError(f"the folder of releases {self.root} is not there")
+        found: dict[tuple[int, ...], tuple[str, Path]] = {}
+        # a version found in both shapes is taken from `dist`
+        for base in (self.root / project / "dist", self.root / project):
+            try:
+                children = sorted(base.iterdir())
+            except (FileNotFoundError, NotADirectoryError):
+                continue
+            for child in children:
+                match = _RELEASE_FOLDER.fullmatch(child.name)
+                if match and child.is_dir():
+                    found.setdefault(version_tuple(match.group(1)), (match.group(1), child))
+        return [{"tag_name": f"v{version}", "assets": [{"name": item.name, "browser_download_url": str(item)} for item in folder.iterdir() if item.is_file() and not item.is_symlink()]}
+                for version, folder in found.values()]
+
+    def download(self, address: str, target: Path, limit: int) -> None:
+        with open(address, "rb") as reader, open(target, "wb") as out:
+            size = 0
+            for block in iter(lambda: reader.read(1 << 20), b""):
+                size += len(block)
+                if size > limit:
+                    raise ToolsError(f"{target.name} is larger than allowed")
+                out.write(block)
+
+
+def release_source():
+    """The releases folder or GitHub, chosen by the same settings as the other ecosystems (`update_source`, `local_root`)."""
+    from .main import default_workspace_root
+
+    settings = local.read_settings(SETTINGS_PATH)
+    if local.update_source(settings) == local.SOURCE_GITHUB:
+        return GitHub()
+    return LocalReleases(local.local_root(settings, default_workspace_root()))
 
 
 def latest_release(source, project: str) -> Release | None:
@@ -237,7 +290,7 @@ def fetch_verified(source, release: Release, names: tuple[str, ...], folder: Pat
             if sha256_of(folder / name) != expected:
                 raise ToolsError(f"the SHA-256 of {name} is not the published one: nothing was installed")
     except OSError as error:
-        raise ToolsError(f"download failed: {error}") from None
+        raise ToolsError(f"the files of the release could not be fetched: {error}") from None
 
 
 # --- what is installed -------------------------------------------------------------------------------------------------------------------------------------------------
@@ -423,8 +476,10 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, *, source=None) -> int:
     print_whatever_the_console_holds(sys.stdout, sys.stderr)
     args = build_parser().parse_args(argv)
-    source = source or GitHub()
+    source = source or release_source()
     root = tools_folder(args.workspace)
+    if not getattr(args, "offline", False):
+        print(f"releases: {getattr(source, 'where', 'GitHub')}", flush=True)
     if args.action == "status":
         return show_status(root, source=source, offline=args.offline)
     if args.action == "apply":

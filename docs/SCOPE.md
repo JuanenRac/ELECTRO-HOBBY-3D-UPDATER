@@ -14,7 +14,7 @@ The one place from which a person who works with more than one ecosystem of Elec
 * Stops an updater that does not finish within a time limit, together with the processes it started.
 * Shows with `versions` the installed version of each updater and flags one that is behind the published one; `tools/check_pins.py` does the same for the pins of the repository.
 * Lists the repositories of an ecosystem that has no updater yet (SYNWAVE, NEXUSWAVE) as having no published versions, from the manifests of the workspace only.
-* Installs and updates the TOOLS programs from the latest release of each repository, after checking the published SHA-256 (and the signature, for the monitor); a release with nothing installable is said so.
+* Installs and updates the TOOLS programs from the latest release of each repository (read from the local release folders or from GitHub, as `update_source` says), after checking the published SHA-256 (and the signature, for the monitor); a release with nothing installable is said so.
 * Opens a window (a card per ecosystem and a log, in eight languages) when it is run without arguments.
 
 ## What it will not do

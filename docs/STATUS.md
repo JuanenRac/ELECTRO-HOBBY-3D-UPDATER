@@ -6,7 +6,7 @@ ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher that works on a computer: the disp
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 49 requirements: 44 implemented, 1 prototype, 4 planned and 0 validated. By progress: 44 done, 1 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 50 requirements: 45 implemented, 1 prototype, 4 planned and 0 validated. By progress: 45 done, 1 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 
@@ -17,7 +17,7 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 * The four updaters, each at the commit named in `pyproject.toml`; a newer one is reviewed before its pin moves.
 * An updater for SYNWAVE and one for NEXUSWAVE, each exclusive to its ecosystem, before anything of them can be installed or updated from here.
-* The releases of the TOOLS repositories: the signature and `SHA256SUMS` of the monitor, `SHA256SUMS` of the Android app; the Wear OS app publishes no file yet.
+* The releases of the TOOLS repositories, in the local release folders or on GitHub: the signature and `SHA256SUMS` of the monitor, `SHA256SUMS` of the Android app; the Wear OS app publishes no file yet.
 * `PySide6`, for the window only.
 
 ## Known technical debt and omitted tests

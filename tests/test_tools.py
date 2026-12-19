@@ -245,6 +245,52 @@ def test_downloads_only_from_github():
             tools.GitHub()._open(address, "*/*")
 
 
+def _folder(root, project, version, files, *, under_dist=True):
+    folder = root / project / ("dist" if under_dist else "") / f"release-{version}"
+    folder.mkdir(parents=True)
+    for name, data in files.items():
+        (folder / name).write_bytes(data)
+
+
+def test_the_local_releases_are_installed_with_the_same_checks(tmp_path, capsys):
+    repos, target = tmp_path / "repos", tmp_path / "tools"
+    _folder(repos, MONITOR, "2.2.3", _monitor_files("2.2.3"), under_dist=False)
+    _folder(repos, MONITOR, "2.2.4", _monitor_files("2.2.4"))
+    _folder(repos, MONITOR, "9.0.0-unsigned", {})   # not a release folder
+    _folder(repos, ANDROID, "0.1.4", _apk_files())
+    source = tools.LocalReleases(repos)
+    assert _put(MONITOR, "install", target, source) == 0 and tools.installed_version(target / MONITOR, MONITOR) == "2.2.4"
+    assert _put(ANDROID, "install", target, source) == 0 and (target / ANDROID / "0.1.4" / APK).read_bytes() == b"apk"
+    assert tools.latest_release(source, WATCH) is None
+    capsys.readouterr()
+
+
+@pytest.mark.parametrize("broken", (tools.ZIP_NAME, tools.SUMS_NAME, tools.SIGNATURE_NAME))
+def test_an_altered_local_release_installs_nothing(tmp_path, broken, capsys):
+    files = _monitor_files("2.2.4")
+    files[broken] = base64.b64encode(bytes(64)) if broken == tools.SIGNATURE_NAME else files[broken] + b"#"
+    _folder(tmp_path / "repos", MONITOR, "2.2.4", files)
+    assert _put(MONITOR, "install", tmp_path / "tools", tools.LocalReleases(tmp_path / "repos")) == 1
+    assert not (tmp_path / "tools" / MONITOR).exists() and "nothing was installed" in capsys.readouterr().err
+
+
+def test_the_source_of_the_releases_follows_the_settings(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(tools, "SETTINGS_PATH", tmp_path / "settings.json")
+    for name in ("UPDATE_SOURCE", "LOCAL_ROOT", "SOURCE_BASE"):
+        monkeypatch.delenv(f"ELECTRO_HOBBY_3D_UPDATER_{name}", raising=False)
+    (tmp_path / "settings.json").write_text(json.dumps({"local_root": str(tmp_path)}), encoding="utf-8")
+    assert isinstance(tools.release_source(), tools.LocalReleases) and tools.release_source().root == tmp_path
+    monkeypatch.setattr(tools.GitHub, "_open", lambda *_args: pytest.fail("the local source asks nothing of the network"))
+    assert tools.main(["status", "--workspace", str(tmp_path / "t")]) == 0
+    assert f"releases: local releases in {tmp_path}" in capsys.readouterr().out
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "github")
+    assert isinstance(tools.release_source(), tools.GitHub)
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "local")
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT", str(tmp_path / "missing"))
+    assert tools.main(["status", "--workspace", str(tmp_path / "t")]) == 1
+    assert "is not there" in capsys.readouterr().err
+
+
 def test_the_dispatcher_runs_the_tools_module_without_forcing_the_checkout_folder():
     calls = []
 

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Python%203.10%2B-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.1.9-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-4CAF50.svg" alt="Maturity">
 </p>
 
@@ -28,7 +28,7 @@
 
 | | |
 |---|---|
-| Version | `0.1.9` |
+| Version | `0.2.0` |
 | Maturity | Functional |
 | Stack | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater / synwave-updater / nexuswave-updater |
 | Target | The PC of the person using it |
@@ -134,7 +134,7 @@ Nothing has to be configured; the options of the command line are the whole conf
 | `--timeout-seconds` | 900 for `status`, 1800 for `install` and `update` | a number of seconds; 0 or less means no limit | stop an updater that has not finished |
 | the pins | six commits in `pyproject.toml` | a reviewed commit of each updater | which updater code is installed; changed only after reviewing a newer one |
 
-The pins of this release are HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.8, ARMOR-UPDATER 0.2.8, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 and NEXUSWAVE-UPDATER 0.0.1 (the last two pinned by commit: their repositories have no version tag).
+The pins of this release are HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.9, ARMOR-UPDATER 0.2.8, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 and NEXUSWAVE-UPDATER 0.0.1 (the last two pinned by commit: their repositories have no version tag).
 
 ## 🚀 Quick start
 

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Python%203.10%2B-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.1.9-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-4CAF50.svg" alt="Maturity">
 </p>
 
@@ -28,7 +28,7 @@
 
 | | |
 |---|---|
-| Versión | `0.1.9` |
+| Versión | `0.2.0` |
 | Madurez | Funcional |
 | Tecnología | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater / synwave-updater / nexuswave-updater |
 | Destino | El PC de quien lo usa |
@@ -134,7 +134,7 @@ No hay que configurar nada; las opciones de la línea de comandos son toda la co
 | `--timeout-seconds` | 900 para `status`, 1800 para `install` y `update` | un número de segundos; 0 o menos significa sin límite | detener un actualizador que no ha terminado |
 | las fijaciones | seis commits en `pyproject.toml` | un commit revisado de cada actualizador | qué código de actualizador se instala; solo cambia tras revisar uno más nuevo |
 
-Las fijaciones de esta versión son HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.8, ARMOR-UPDATER 0.2.8, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 y NEXUSWAVE-UPDATER 0.0.1 (los dos últimos fijados por commit: sus repositorios no tienen etiqueta de versión).
+Las fijaciones de esta versión son HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.9, ARMOR-UPDATER 0.2.8, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 y NEXUSWAVE-UPDATER 0.0.1 (los dos últimos fijados por commit: sus repositorios no tienen etiqueta de versión).
 
 ## 🚀 Inicio rápido
 

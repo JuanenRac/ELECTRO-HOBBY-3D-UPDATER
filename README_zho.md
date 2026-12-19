@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Python%203.10%2B-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.1.9-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-4CAF50.svg" alt="Maturity">
 </p>
 
@@ -28,7 +28,7 @@
 
 | | |
 |---|---|
-| 版本 | `0.1.9` |
+| 版本 | `0.2.0` |
 | 成熟度 | 可用 |
 | 技术栈 | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater / synwave-updater / nexuswave-updater |
 | 目标 | 使用者的电脑 |
@@ -134,7 +134,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第七个成员�
 | `--timeout-seconds` | `status` 为 900，`install` 和 `update` 为 1800 | 秒数；0 或更小表示不限 | 停止没有完成的更新器 |
 | 固定版本（pin） | `pyproject.toml` 中的六个提交 | 每个更新器经过审阅的提交 | 安装哪份更新器代码；只有审阅过更新的版本后才会更改 |
 
-本版本的固定为 HYDRA-UMC-UPDATER 0.6.2、URTC-UPDATER 0.3.8、ARMOR-UPDATER 0.2.8 、EH3D-UPDATER 0.1.3、SYNWAVE-UPDATER 0.0.1 和 NEXUSWAVE-UPDATER 0.0.1（后两者按提交固定：其仓库没有版本标签）。
+本版本的固定为 HYDRA-UMC-UPDATER 0.6.2、URTC-UPDATER 0.3.9、ARMOR-UPDATER 0.2.8 、EH3D-UPDATER 0.1.3、SYNWAVE-UPDATER 0.0.1 和 NEXUSWAVE-UPDATER 0.0.1（后两者按提交固定：其仓库没有版本标签）。
 
 ## 🚀 快速开始
 

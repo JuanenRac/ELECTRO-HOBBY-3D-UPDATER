@@ -4,7 +4,7 @@
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
 // Seven cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
-// status (one without an updater yet lists its repositories as having no published versions;
+// status (a card says so when its ecosystem has published nothing yet;
 // TOOLS has no window of its own, so its card installs or updates after a confirmation).
 // Everything shown comes from the Python bridge: nothing is decided here.
 import QtQuick
@@ -141,14 +141,14 @@ ApplicationWindow {
                             LabelText { text: modelData.manifest; visible: !modelData.builtIn; font.family: "Consolas"; font.pixelSize: 10; color: window.textMuted }
                         }
                         LabelText { text: ui("tag_" + modelData.key); color: window.textMuted; font.pixelSize: 12; Layout.fillWidth: true }
-                        LabelText { visible: modelData.hasUpdater && !modelData.available; text: ui("missing"); color: "#f3ba55"; font.pixelSize: 10; Layout.fillWidth: true }
-                        LabelText { visible: !modelData.hasUpdater; text: ui("unpublished"); color: "#c0c7d0"; font.pixelSize: 11; Layout.fillWidth: true }
+                        LabelText { visible: !modelData.available; text: ui("missing"); color: "#f3ba55"; font.pixelSize: 10; Layout.fillWidth: true }
+                        LabelText { visible: modelData.noReleases && modelData.available; text: ui("unpublished"); color: "#c0c7d0"; font.pixelSize: 11; Layout.fillWidth: true }
                         Item { Layout.fillHeight: true }
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
                             GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: modelData.accent; text: modelData.builtIn ? ui("get_latest") : ui("open"); enabled: modelData.available && !(modelData.builtIn && backend.busy); onClicked: { if (modelData.builtIn) { toolsDialog.key = modelData.key; toolsDialog.open() } else { backend.openUpdater(modelData.key) } } }
-                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: "#397dff"; text: ui("check"); enabled: (modelData.available || !modelData.hasUpdater) && !backend.busy; onClicked: backend.check(modelData.key, window.offline) }
+                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: "#397dff"; text: ui("check"); enabled: modelData.available && !backend.busy; onClicked: backend.check(modelData.key, window.offline) }
                         }
                     }
                 }

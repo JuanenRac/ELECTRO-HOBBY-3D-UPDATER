@@ -1,9 +1,9 @@
 # =============================================================================
-# ELECTRO-HOBBY-3D-UPDATER - Pins of the four updaters: pins.py
+# ELECTRO-HOBBY-3D-UPDATER - Pins of the updaters: pins.py
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""Compares the commits this project pins its four updaters to with the latest
+"""Compares the commits this project pins its updaters to with the latest
 tag of each repository.
 
 The dependencies of pyproject.toml look like
@@ -95,7 +95,7 @@ def describe_abbreviated(report: PinReport) -> str:
 def describe(report: PinReport) -> str:
     pin = report.pin
     if report.latest is None:
-        return f"{pin.name}: pinned v{pin.version}, latest tag unknown (repository not reachable)"
+        return f"{pin.name}: pinned v{pin.version}, latest tag unknown (repository not reachable or without a version tag)"
     if report.behind:
         return f"{pin.name}: pinned v{pin.version} is behind the latest tag v{report.latest}"
     return f"{pin.name}: pinned v{pin.version} is the latest tag"

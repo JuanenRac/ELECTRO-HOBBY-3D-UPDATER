@@ -5,20 +5,20 @@
 #
 # This tool is deliberately a THIN dispatcher, never a fourth
 # implementation of manifest discovery/install/update: `--ecosystem
-# hydra-umc|urtc|armor|eh3d` picks which of the four real, independent,
-# already-tested ecosystem updaters (hydra_umc_updater, urtc_updater, eh3d_updater,
-# armor_updater) actually does the work, and this process runs it as a
+# <ecosystem>` picks which of the six independent,
+# ecosystem updaters (hydra_umc_updater, urtc_updater, armor_updater, eh3d_updater,
+# synwave_updater, nexuswave_updater) actually does the work, and this process runs it as a
 # genuinely separate Python interpreter subprocess (`python -m <module>
 # --cli ...`) - never imports its `main()` function directly into this
-# same process. Four independent argparse CLIs, each free to call
+# same process. Independent argparse CLIs, each free to call
 # `sys.exit()` and each parsing its own `sys.argv`, would corrupt each
 # other if composed in-process; a subprocess is the same isolation a user
 # gets running each command by hand, and is trivially testable by
 # replacing the `runner` this module's own `dispatch()` calls.
 #
-# SYNWAVE and NEXUSWAVE have no updater of their own yet: they are listed from
-# the manifests of the workspace as having no published versions, without
-# asking any source, and `install`/`update` refuse them.
+# SYNWAVE and NEXUSWAVE have updaters but no published release yet: that is said
+# before each of their actions, because on their default channel those updaters
+# install nothing.
 #
 # TOOLS has no updater package either: tools_ecosystem.py, a module of this
 # tool, installs the releases of its repositories and is run the same way.
@@ -62,9 +62,9 @@ from concurrent.futures import ThreadPoolExecutor
 from importlib import metadata
 from pathlib import Path
 
-from . import __version__, local, unpublished
+from . import __version__, local
 from .children import CAPTURED_TEXT, child_environment, print_whatever_the_console_holds
-from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED, WITH_UPDATER
+from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED
 from .pins import version_tuple
 
 #: Exit codes of the suite's command-line tools: 2 = done with warnings, 64 = wrong use.
@@ -96,7 +96,7 @@ def build_parser() -> argparse.ArgumentParser:
             "Detects, installs, and updates every one of JuanenRac's (Electro "
             "Hobby 3D) seven ecosystems - HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, "
             "NEXUSWAVE and TOOLS - by delegating to each ecosystem's own dedicated updater. "
-            "SYNWAVE and NEXUSWAVE have no updater yet and no published versions. "
+            "SYNWAVE and NEXUSWAVE have no published releases yet: their updaters install nothing on their default channel. "
             "TOOLS has no updater package: this tool installs the releases of its repositories."
         ),
     )
@@ -119,7 +119,7 @@ def build_parser() -> argparse.ArgumentParser:
         ("update", "pull + rebuild one project that IS installed"),
     ):
         action_parser = subparsers.add_parser(action_name, help=help_text)
-        action_parser.add_argument("--ecosystem", required=True, choices=ECOSYSTEM_KEYS, help="which ecosystem's own updater owns this project (one without an updater yet is refused)")
+        action_parser.add_argument("--ecosystem", required=True, choices=ECOSYSTEM_KEYS, help="which ecosystem's own updater owns this project")
         action_parser.add_argument("project", help="the exact project/repository name, as that ecosystem's own manifest declares it")
         action_parser.add_argument("--workspace", help="Workspace root (default: this tool's own parent directory).")
         action_parser.add_argument("--timeout-seconds", type=float, default=1800.0, help="stop an updater that has not finished after this long (0 = no limit; default 1800)")
@@ -175,25 +175,18 @@ def _timeout(args: argparse.Namespace) -> float | None:
     return value if value and value > 0 else None
 
 
-def _show_unpublished(ecosystem, args: argparse.Namespace) -> None:
-    """The `status` of an ecosystem without an updater: read from this computer only."""
-    chosen = getattr(args, "workspace", None)
-    workspace = Path(chosen) if chosen else default_workspace_root()
-    print(f"{ecosystem.display_name}: no published versions yet (it has no updater of its own yet; no source is asked)")
-    found = unpublished.repositories(workspace, ecosystem.manifest_file)
-    for name, version in found:
-        print(f"  {name:<34} {version:<9} no published versions")
-    print(f"  repositories in {workspace}: {len(found)}")
-    sys.stdout.flush()
+def _say_no_releases(ecosystem) -> None:
+    """What the person must know before reading what an updater answers for an ecosystem that has published nothing."""
+    if ecosystem.no_releases:
+        print(f"{ecosystem.display_name}: no published releases yet; on its default channel its updater installs nothing", file=sys.stderr)
+        sys.stderr.flush()
 
 
 def _run_one(ecosystem_key: str, args: argparse.Namespace, *, runner) -> int:
     ecosystem = ECOSYSTEMS_BY_KEY[ecosystem_key]
     name = ecosystem.display_name
     print(f"=== {name} ===", file=sys.stderr)
-    if not ecosystem.has_updater:
-        _show_unpublished(ecosystem, args)
-        return 0
+    _say_no_releases(ecosystem)
     try:
         return runner(_command_for(ecosystem_key, args), timeout=_timeout(args), env=child_environment(captured=False)).returncode
     except subprocess.TimeoutExpired:
@@ -215,22 +208,19 @@ def _status_all(args: argparse.Namespace, *, runner) -> int:
     """The sub-updaters run at the same time (they are independent
     processes, and each one spends most of its time waiting on GitHub);
     their captured output is printed whole, one ecosystem after another in
-    the fixed ECOSYSTEMS order, so the report reads the same as before. An
-    ecosystem without an updater starts no process."""
+    the fixed ECOSYSTEMS order, so the report reads the same as before."""
     def run(ecosystem):
         try:
             return runner(_command_for(ecosystem.key, args), capture_output=True, text=True, timeout=_timeout(args), env=child_environment(captured=True), **CAPTURED_TEXT)
         except subprocess.TimeoutExpired:
             return _TimedOut(f"{ecosystem.display_name}: did not finish within {_timeout(args):.0f} seconds and was stopped (change it with --timeout-seconds)")
 
-    with ThreadPoolExecutor(max_workers=len(WITH_UPDATER)) as pool:
-        results = dict(zip((item.key for item in WITH_UPDATER), pool.map(run, WITH_UPDATER), strict=True))
+    with ThreadPoolExecutor(max_workers=len(ECOSYSTEMS)) as pool:
+        results = dict(zip(ECOSYSTEM_KEYS, pool.map(run, ECOSYSTEMS), strict=True))
     failed = []
     for ecosystem in ECOSYSTEMS:
         print(f"=== {ecosystem.display_name} ===", file=sys.stderr)
-        if not ecosystem.has_updater:
-            _show_unpublished(ecosystem, args)
-            continue
+        _say_no_releases(ecosystem)
         result = results[ecosystem.key]
         if getattr(result, "stdout", None):
             sys.stdout.write(result.stdout)
@@ -305,9 +295,6 @@ def installed_version(distribution: str) -> str | None:
 def show_versions(args: argparse.Namespace, *, installed=installed_version, latest=latest_version_on_github) -> int:
     behind = 0
     for ecosystem in ECOSYSTEMS:
-        if not ecosystem.has_updater:
-            print(f"{ecosystem.display_name:<11} {'-':<18} no published versions yet")
-            continue
         if ecosystem.built_in:
             print(f"{ecosystem.display_name:<11} {'-':<18} part of this tool: `status --ecosystem {ecosystem.key}` compares each program with its newest release")
             continue
@@ -322,6 +309,8 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
                 if have is None or version_tuple(have) < version_tuple(newest):
                     line += "  <- BEHIND the source: this tool pins each updater to a reviewed commit in pyproject.toml; update the pin there, then run install-updaters"
                     behind += 1
+        if ecosystem.no_releases:
+            line += "  (no published releases yet: it installs nothing on its default channel)"
         print(line)
     return 0 if behind == 0 else EXIT_WARNINGS
 
@@ -410,10 +399,6 @@ def dispatch(args: argparse.Namespace, *, runner=run_with_tree_timeout) -> int:
         return show_pins(args)
     if args.action == "install-updaters":
         return install_updaters(args)
-    if args.action in ("install", "update") and not ECOSYSTEMS_BY_KEY[args.ecosystem].has_updater:
-        name = ECOSYSTEMS_BY_KEY[args.ecosystem].display_name
-        print(f"{name}: no published versions yet and no updater of its own; nothing was run", file=sys.stderr)
-        return EXIT_USAGE
     if args.action in ("install", "update") and not _PROJECT_NAME_RE.match(args.project):
         print(f"{args.project!r} is not the name of a project (letters, digits, dots, hyphens and underscores, not starting with a hyphen); nothing was run", file=sys.stderr)
         return EXIT_USAGE

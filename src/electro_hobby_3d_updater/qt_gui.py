@@ -6,7 +6,7 @@
 """The visual window of this tool, in the same family as the HYDRA-UMC, URTC, A.R.M.O.R. and EH3D updaters.
 
 It is still only a dispatcher: it shows the seven ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
-`python -m <module> --cli status` that main.py runs). An ecosystem without an updater yet is listed from the manifests of the workspace as having no published versions.
+`python -m <module> --cli status` that main.py runs). An ecosystem that has published nothing yet is marked as such on its card and in the log.
 TOOLS has no window of its own: its card installs or updates its programs after a confirmation. Nothing here installs or updates anything by itself.
 
 PySide6 is imported only when the window is opened; the command line keeps needing nothing but the standard library.
@@ -26,7 +26,7 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from . import __version__, tools_ecosystem, unpublished
+from . import __version__, tools_ecosystem
 from .children import CAPTURED_TEXT, child_environment
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
@@ -88,9 +88,9 @@ class Bridge(QObject):
                 "manifest": item.manifest_file,
                 "accent": ACCENTS.get(item.key, "#38d4e6"),
                 "stripes": STRIPES.get(item.key, [ACCENTS.get(item.key, "#38d4e6")]),
-                "hasUpdater": item.has_updater,
+                "noReleases": item.no_releases,
                 "builtIn": item.built_in,
-                "available": item.has_updater and installed(item.module),
+                "available": installed(item.module),
             }
             for item in ECOSYSTEMS
         ]
@@ -140,25 +140,24 @@ class Bridge(QObject):
         ecosystem = ECOSYSTEMS_BY_KEY.get(key)
         if ecosystem is None:
             return
-        if not ecosystem.has_updater:
-            self._add(f"{ecosystem.display_name}: {text(self._language, 'unpublished')}")
-            return
         if ecosystem.built_in:   # no window of its own: its card has a button that installs or updates
             return
         if not installed(ecosystem.module):
             self._add(f"{ecosystem.display_name}: {text(self._language, 'missing')}")
             return
         # a separate process with its own window: this one stays usable and the two never share a Qt application.
-        # It starts in the chosen workspace and is told about it (HYDRA-UMC-UPDATER and ARMOR-UPDATER read an
+        # It starts in the chosen workspace and is told about it (the HYDRA-UMC, A.R.M.O.R., SYNWAVE and NEXUSWAVE updaters read an
         # environment variable, URTC-UPDATER the current folder): started from this environment without a
         # workspace it would look for the projects inside this tool's own virtual environment.
-        workspace_env = {**os.environ, "HYDRA_UMC_WORKSPACE": self._workspace, "ARMOR_WORKSPACE": self._workspace}
+        workspace_env = {**os.environ, "HYDRA_UMC_WORKSPACE": self._workspace, "ARMOR_WORKSPACE": self._workspace, "SYNWAVE_WORKSPACE": self._workspace, "NEXUSWAVE_WORKSPACE": self._workspace}
         try:
             subprocess.Popen([sys.executable, "-m", ecosystem.module], close_fds=True, cwd=self._workspace, env=workspace_env)   # noqa: S603  (its window remembers its own folder)
         except OSError as error:   # the chosen folder is gone, or the system cannot start another process
             self._add(f"{ecosystem.display_name}: {text(self._language, 'failed')}: {error}")
             return
         self._add(f"{ecosystem.display_name}: {text(self._language, 'open')}")
+        if ecosystem.no_releases:
+            self._add(f"{ecosystem.display_name}: {text(self._language, 'unpublished')}")
 
     @Slot(str, bool)
     def check(self, key: str, offline: bool) -> None:
@@ -204,9 +203,8 @@ class Bridge(QObject):
             for key in keys:
                 ecosystem = ECOSYSTEMS_BY_KEY[key]
                 self._add(f"=== {ecosystem.display_name} ===")
-                if not ecosystem.has_updater:
-                    self._list_unpublished(ecosystem)
-                    continue
+                if ecosystem.no_releases:
+                    self._add(text(self._language, "unpublished"))
                 if not installed(ecosystem.module):
                     self._add(text(self._language, "missing"))
                     continue
@@ -223,14 +221,6 @@ class Bridge(QObject):
                 self._add(text(self._language, "done") if done.returncode == 0 else f"{text(self._language, 'failed')} ({done.returncode})")
         finally:
             self._set_busy(False)
-
-    def _list_unpublished(self, ecosystem) -> None:
-        """Reads the manifests of the workspace only: no process is started and no source is asked."""
-        self._add(text(self._language, "unpublished"))
-        found = unpublished.repositories(Path(self._workspace), ecosystem.manifest_file)
-        for name, version in found:
-            self._add(f"  {name}  {version}")
-        self._add(f"{text(self._language, 'repositories')}: {len(found)}")
 
     def _add(self, line: str) -> None:
         self._lineAdded.emit(line)

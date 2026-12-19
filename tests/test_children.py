@@ -54,7 +54,7 @@ def test_status_all_asks_for_utf8_and_reads_it_as_utf8():
 
     args = main_module.build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", "/ws"])
     assert main_module.dispatch(args, runner=runner) == 0
-    assert len(seen) == 5
+    assert len(seen) == 7
     assert all(k["encoding"] == "utf-8" and k["errors"] == "replace" and k["env"]["PYTHONIOENCODING"] == "utf-8:replace" for k in seen)
 
 

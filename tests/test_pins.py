@@ -35,7 +35,7 @@ def test_the_pins_are_read_with_their_version_comment():
 def test_the_pins_of_this_very_project_are_all_read():
     root = Path(__file__).resolve().parents[1]
     names = [p.name for p in pins.read_pins((root / "pyproject.toml").read_text(encoding="utf-8"))]
-    assert names == ["hydra-umc-updater", "urtc-updater", "armor-updater", "eh3d-updater"]
+    assert names == ["hydra-umc-updater", "urtc-updater", "armor-updater", "eh3d-updater", "synwave-updater", "nexuswave-updater"]
 
 
 def test_latest_tag_picks_the_highest_version_not_the_last_listed():
@@ -92,7 +92,7 @@ class _Runner:
 
 
 def test_no_build_is_forwarded_to_every_ecosystem():
-    for key in ("hydra-umc", "urtc", "armor", "eh3d"):
+    for key in ("hydra-umc", "urtc", "armor", "eh3d", "synwave", "nexuswave"):
         runner = _Runner()
         args = build_parser().parse_args(["install", "--ecosystem", key, "P", "--no-build", "--workspace", "/ws"])
         assert dispatch(args, runner=runner) == 0

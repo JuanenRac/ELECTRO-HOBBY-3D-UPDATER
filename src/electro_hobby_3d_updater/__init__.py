@@ -3,9 +3,9 @@
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""ELECTRO-HOBBY-3D-UPDATER - a thin dispatcher over the four real,
+"""ELECTRO-HOBBY-3D-UPDATER - a thin dispatcher over the six
 independent ecosystem updaters by the same author (JuanenRac / Electro
-Hobby 3D): hydra-umc-updater, urtc-updater, armor-updater and eh3d-updater. It holds no
+Hobby 3D): hydra-umc-updater, urtc-updater, armor-updater, eh3d-updater, synwave-updater and nexuswave-updater. It holds no
 discovery, manifest-parsing or install/update logic of its own - each
 ecosystem's own updater already has that, real and tested, and duplicating
 it here would create a second, independently-drifting implementation.

@@ -5,11 +5,10 @@
 # =============================================================================
 """The one place that names JuanenRac's (Electro Hobby 3D) seven independent
 software ecosystems, in the order they are shown everywhere, and which
-installed package/CLI module answers for each one. An ecosystem that has no
-updater of its own yet has no module, distribution nor repository: it is only
-shown as having no published versions (see unpublished.py). Giving it an
-updater is filling in those fields - main.py itself never hardcodes an
-ecosystem name. TOOLS has no updater package: its command line is a module of
+installed package/CLI module answers for each one. Adding an ecosystem is one
+entry here - main.py itself never hardcodes an ecosystem name. An ecosystem
+marked `no_releases` has an updater but no published release yet, and that is
+said wherever it is shown. TOOLS has no updater package: its command line is a module of
 this tool (tools_ecosystem.py), so it has a module but no distribution nor
 repository."""
 from __future__ import annotations
@@ -27,7 +26,7 @@ class Ecosystem:
     #: --cli ...` - never imported directly (see main.py's own module
     #: docstring for why: four independent argparse CLIs sharing one
     #: process's sys.argv/sys.exit would corrupt each other).
-    module: str | None
+    module: str
     #: The manifest filename this ecosystem's own updater discovers by -
     #: purely informational here (status --help text), matched inside
     #: that ecosystem's own updater, never re-checked by this dispatcher.
@@ -43,9 +42,8 @@ class Ecosystem:
     #: A folder of its own to install into: the workspace of the source checkouts is not forced on it.
     own_folder: bool = False
 
-    @property
-    def has_updater(self) -> bool:
-        return self.module is not None
+    #: No repository of the ecosystem has a published release yet, so its updater installs nothing on its default channel. It is said before every action.
+    no_releases: bool = False
 
     @property
     def pinned(self) -> bool:
@@ -55,7 +53,7 @@ class Ecosystem:
     @property
     def built_in(self) -> bool:
         """Its command line is a module of this tool."""
-        return self.has_updater and not self.pinned
+        return not self.pinned
 
 
 ECOSYSTEMS: tuple[Ecosystem, ...] = (
@@ -63,14 +61,12 @@ ECOSYSTEMS: tuple[Ecosystem, ...] = (
     Ecosystem("urtc", "URTC", "urtc_updater.main", "urtc.project.json", "urtc-updater", "URTC-UPDATER"),
     Ecosystem("armor", "A.R.M.O.R.", "armor_updater.main", "armor.project.json", "armor-updater", "ARMOR-UPDATER"),
     Ecosystem("eh3d", "EH3D", "eh3d_updater.main", "eh3d.project.json", "eh3d-updater", "EH3D-UPDATER", ("install", "update")),
-    Ecosystem("synwave", "SYNWAVE", None, "synwave.project.json", None, None),
-    Ecosystem("nexuswave", "NEXUSWAVE", None, "nexuswave.project.json", None, None),
+    Ecosystem("synwave", "SYNWAVE", "synwave_updater.main", "synwave.project.json", "synwave-updater", "SYNWAVE-UPDATER", no_releases=True),
+    Ecosystem("nexuswave", "NEXUSWAVE", "nexuswave_updater.main", "nexuswave.project.json", "nexuswave-updater", "NEXUSWAVE-UPDATER", no_releases=True),
     Ecosystem("tools", "TOOLS", "electro_hobby_3d_updater.tools_ecosystem", "electro-hobby-3d.project.json", None, None, ("install", "update"), own_folder=True),
 )
 
-#: The ecosystems that can be checked, installed and updated, in the same order.
-WITH_UPDATER: tuple[Ecosystem, ...] = tuple(ecosystem for ecosystem in ECOSYSTEMS if ecosystem.has_updater)
-#: Those of them whose updater is a package pinned in pyproject.toml.
+#: The ecosystems whose updater is a package pinned in pyproject.toml.
 PINNED: tuple[Ecosystem, ...] = tuple(ecosystem for ecosystem in ECOSYSTEMS if ecosystem.pinned)
 
 ECOSYSTEMS_BY_KEY: dict[str, Ecosystem] = {ecosystem.key: ecosystem for ecosystem in ECOSYSTEMS}

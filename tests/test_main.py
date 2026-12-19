@@ -69,10 +69,10 @@ def test_status_all_runs_every_ecosystem_once_and_prints_them_in_order(capsys):
 
     assert exit_code == 0
     # They run in parallel, so the call order is not fixed...
-    assert sorted(call[2] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "urtc_updater.main"]
+    assert sorted(call[2] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "nexuswave_updater.main", "synwave_updater.main", "urtc_updater.main"]
     # ...but the report always comes out in the fixed ECOSYSTEMS order.
     out = capsys.readouterr().out
-    assert out.index("hydra_umc_updater") < out.index("urtc_updater") < out.index("armor_updater") < out.index("eh3d_updater")
+    assert out.index("hydra_umc_updater") < out.index("urtc_updater") < out.index("armor_updater") < out.index("eh3d_updater") < out.index("synwave_updater") < out.index("nexuswave_updater")
 
 
 def test_status_all_never_stops_at_the_first_failure_and_reports_it():
@@ -83,7 +83,7 @@ def test_status_all_never_stops_at_the_first_failure_and_reports_it():
     exit_code = dispatch(args, runner=runner)
 
     # Every ecosystem still ran, even though URTC's own check failed...
-    assert len(runner.calls) == 5
+    assert len(runner.calls) == 7
     # ...and the overall result honestly reflects that one real failure.
     assert exit_code == 1
 
@@ -193,10 +193,10 @@ def test_the_window_has_its_icon_and_the_about_texts():
 
 def test_status_all_really_runs_them_all_at_the_same_time():
     import threading
-    started = threading.Barrier(5, timeout=5)
+    started = threading.Barrier(7, timeout=5)
 
     def runner(command, **_kwargs):
-        started.wait()  # only returns once all four are running at once
+        started.wait()  # only returns once all seven are running at once
         return _FakeResult(0)
 
     args = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", "/ws"])

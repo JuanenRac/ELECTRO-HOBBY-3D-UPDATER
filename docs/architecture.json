@@ -2,11 +2,11 @@
   "repo": "ELECTRO-HOBBY-3D-UPDATER",
   "ecosystem": "eh3d",
   "tagline": "One command line and one window over the updaters of the ecosystems: it dispatches; only TOOLS it installs from releases itself.",
-  "description": "ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher in Python. Four ecosystems have their own updater, which finds its projects through the manifest of each repository (hydra-umc.project.json, urtc.project.json, armor.project.json and eh3d.project.json); SYNWAVE and NEXUSWAVE have none yet and are only listed from their manifests as having no published versions. TOOLS has no updater package: a module of this tool installs the latest releases of its repositories after checking them, and is tested against made-up releases only. For the others this tool holds no install or update logic: it runs the chosen updater as a separate process, runs them at once for a status report, shows which updater is behind GitHub and opens a window with a card per ecosystem. The dispatching is tested against a fake process runner; the status report has run for real against three ecosystems, an install once, and the hand-over to the EH3D updater has not been run against a real checkout.",
+  "description": "ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher in Python. Six ecosystems have their own updater, which finds its projects through the manifest of each repository (hydra-umc.project.json, urtc.project.json, armor.project.json, eh3d.project.json, synwave.project.json and nexuswave.project.json); SYNWAVE and NEXUSWAVE have no published releases yet, so on their default channel their updaters install nothing. TOOLS has no updater package: a module of this tool installs the latest releases of its repositories after checking them, and is tested against made-up releases only. For the others this tool holds no install or update logic: it runs the chosen updater as a separate process, runs them at once for a status report, shows which updater is behind GitHub and opens a window with a card per ecosystem. The dispatching is tested against a fake process runner; the status report has run for real against three ecosystems, an install once, and the hand-over to the EH3D updater has not been run against a real checkout.",
   "columns": [
     "WHO USES IT",
     "THIS REPOSITORY",
-    "THE FOUR UPDATERS"
+    "THE SIX UPDATERS"
   ],
   "nodes": [
     {
@@ -28,7 +28,7 @@
       "lines": [
         "one place names each key, module,",
         "manifest file and repository;",
-        "two have no updater yet"
+        "two have no releases yet"
       ],
       "code": [
         "src/electro_hobby_3d_updater/ecosystems.py::ECOSYSTEMS"
@@ -92,30 +92,13 @@
       ]
     },
     {
-      "id": "hydra",
+      "id": "ran",
       "column": 2,
       "level": "external",
-      "title": "HYDRA-UMC-UPDATER",
+      "title": "HYDRA, URTC, ARMOR",
       "lines": [
-        "status ran for real"
-      ]
-    },
-    {
-      "id": "urtc",
-      "column": 2,
-      "level": "external",
-      "title": "URTC-UPDATER",
-      "lines": [
-        "status ran for real"
-      ]
-    },
-    {
-      "id": "armor",
-      "column": 2,
-      "level": "external",
-      "title": "ARMOR-UPDATER",
-      "lines": [
-        "status and one install ran for real"
+        "their updaters: status ran",
+        "for real; one install too"
       ]
     },
     {
@@ -127,6 +110,16 @@
         "added from its own tests;",
         "not run through this tool",
         "on a real checkout"
+      ]
+    },
+    {
+      "id": "new",
+      "column": 2,
+      "level": "untested",
+      "title": "SYNWAVE, NEXUSWAVE",
+      "lines": [
+        "no releases yet: install",
+        "nothing by default"
       ]
     }
   ],
@@ -155,22 +148,17 @@
     },
     {
       "from": "dispatch",
-      "to": "hydra",
-      "level": "tested"
-    },
-    {
-      "from": "dispatch",
-      "to": "urtc",
-      "level": "tested"
-    },
-    {
-      "from": "dispatch",
-      "to": "armor",
-      "level": "tested"
-    },
-    {
-      "from": "dispatch",
       "to": "eh3d",
+      "level": "untested"
+    },
+    {
+      "from": "dispatch",
+      "to": "ran",
+      "level": "tested"
+    },
+    {
+      "from": "dispatch",
+      "to": "new",
       "level": "untested"
     }
   ],

@@ -9,7 +9,7 @@ The register has 50 requirements: 45 implemented, 1 prototype, 4 planned and 0 v
 * **ID:** `EHUP-NNN`, never reused and never renumbered; a new capability takes the next number.
 * **State:** `implemented` is code that is complete and tested on a computer, `prototype` is part of the capability, `planned` is not written.
 * **Progress:** `done`, `partial`, `pending` (can be written without hardware) or `blocked` (waits for hardware or for another program of the suite).
-* **Evidence:** `simulator` when the test runs against a fake process runner in place of the four updaters, `host-test` when it checks a calculation, a reader or a screen-less piece, `none` when nothing is written yet.
+* **Evidence:** `simulator` when the test runs against a fake process runner in place of the updaters, `host-test` when it checks a calculation, a reader or a screen-less piece, `none` when nothing is written yet.
 * **Test:** the acceptance criterion: `file::name` is the test `name` of `tests/file.py`; a name with a slash, such as `tools/file::name`, is the path from the root without the extension. The test must exist. For a capability that is not written the cell says `planned:` and the name of the test that will show it; the day that test exists, the row must change.
 * **Limits:** what is not done or not proven; a row that is `partial` or `blocked` always says it.
 
@@ -83,14 +83,14 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-037 | An installed updater newer than its pin is not replaced unless the downgrade is asked for. | implemented | done | host-test | `test_local::test_a_newer_installed_updater_is_kept_unless_the_downgrade_is_asked_for` | - |
 | EHUP-038 | The validation refuses the address of a real machine in a tracked file. | implemented | done | host-test | `test_private_address::test_a_tracked_file_with_the_real_address_is_refused` | It knows one address. |
 
-## Ecosystems without an updater
+## Ecosystems without a release
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-039 | The ecosystems are shown in one fixed order and only those with a pinned updater have a repository. | implemented | done | host-test | `test_unpublished::test_the_ecosystems_are_in_the_same_order_everywhere_and_two_have_no_updater` | - |
-| EHUP-040 | `status` of an ecosystem without an updater lists its repositories as having no published versions, with no process and no request. | implemented | done | host-test | `test_unpublished::test_status_lists_the_repositories_as_having_no_published_versions` | Read from the manifests of the workspace; a repository that is not cloned there is not listed. |
-| EHUP-041 | `install` and `update` of an ecosystem without an updater are refused and nothing runs. | implemented | done | host-test | `test_unpublished::test_install_and_update_are_refused_and_nothing_runs` | - |
-| EHUP-042 | `versions` says that such an ecosystem has no published versions without asking the source. | implemented | done | host-test | `test_unpublished::test_versions_says_it_without_asking_the_source` | - |
+| EHUP-039 | The ecosystems are shown in one fixed order and every one but TOOLS has a pinned updater. | implemented | done | host-test | `test_no_releases::test_the_ecosystems_are_in_the_same_order_everywhere_and_two_have_no_releases` | - |
+| EHUP-040 | `status` of an ecosystem without a release says so and then runs the updater of that ecosystem. | implemented | done | simulator | `test_no_releases::test_status_says_there_is_no_release_and_runs_the_updater` | Against a fake runner. |
+| EHUP-041 | `install` and `update` of an ecosystem without a release say that nothing is installed by default and are handed to its updater. | implemented | done | simulator | `test_no_releases::test_install_and_update_say_it_and_are_handed_over` | What the updater refuses on its default channel is tested in its own repository. |
+| EHUP-042 | `versions` says that such an ecosystem has no published release. | implemented | done | host-test | `test_no_releases::test_versions_says_which_ecosystems_have_no_release` | - |
 
 ## The TOOLS ecosystem
 

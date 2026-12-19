@@ -10,7 +10,7 @@ ELECTRO-HOBBY-3D-UPDATER: one command line and one window for the updaters of th
 
 ## 2. Build and test
 
-- The repository needs Python 3.10 or newer; the window also needs PySide6. The four updaters are pinned in `pyproject.toml` to a reviewed commit, never to a branch. TOOLS has no updater package: `tools_ecosystem.py` installs its releases, and uses a file only after checking it.
+- The repository needs Python 3.10 or newer; the window also needs PySide6. The six updaters are pinned in `pyproject.toml` to a reviewed commit, never to a branch. TOOLS has no updater package: `tools_ecosystem.py` installs its releases, and uses a file only after checking it.
 - Run before every commit, with the same flags as the CI: `python -m pytest tests -q`, `python -I tools/ci_validate.py` and `python tools/make_structure.py --check --readmes`.
 - A heavy build runs in the CI, not on a machine that is short of memory; a change that adds a file adds it to `docs/structure.json` and regenerates the tree and the picture.
 

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "electro-hobby-3d-updater"
 version = "0.1.9"
-description = "Thin dispatcher over JuanenRac's (Electro Hobby 3D) independent ecosystem updaters (hydra-umc-updater, urtc-updater, armor-updater, eh3d-updater) - pick an ecosystem, download and update its packages; SYNWAVE and NEXUSWAVE are listed as having no published versions yet. TOOLS is installed from the releases of its repositories by this tool; for the others it holds no install or update logic of its own."
+description = "Thin dispatcher over JuanenRac's (Electro Hobby 3D) independent ecosystem updaters (hydra-umc-updater, urtc-updater, armor-updater, eh3d-updater, synwave-updater, nexuswave-updater) - pick an ecosystem and hand the job to its updater; SYNWAVE and NEXUSWAVE have no published releases yet, so theirs install nothing on their default channel. TOOLS is installed from the releases of its repositories by this tool; for the others it holds no install or update logic of its own."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { file = "LICENSE" }
@@ -13,7 +13,7 @@ authors = [
     { name = "JuanenRac (Electro Hobby 3D)", email = "electrohobby3d@gmail.com" },
 ]
 keywords = ["hydra-umc", "urtc", "armor", "eh3d", "synwave", "nexuswave", "updater", "installer", "fleet-management"]
-# Each of the four real sub-updaters (see ecosystems.py) is a real, public,
+# Each of the six sub-updaters (see ecosystems.py) is a real, public,
 # pip-installable package already - depending on them here rather than
 # re-vendoring or re-implementing their discovery/install logic is
 # deliberate: this project has exactly one job, dispatch, and each
@@ -26,10 +26,12 @@ keywords = ["hydra-umc", "urtc", "armor", "eh3d", "synwave", "nexuswave", "updat
 # project's version (`electro-hobby-3d-updater versions` shows which ones
 # are behind GitHub).
 dependencies = [
-    "hydra-umc-updater @ git+https://github.com/JuanenRac/HYDRA-UMC-UPDATER.git@1067a0574d3af068a28a68a9a0abea3a790f1471",  # v0.6.1
-    "urtc-updater @ git+https://github.com/JuanenRac/URTC-UPDATER.git@6dd4983f2b37d0e0575b2c0d9476fbc7b59b5e77",  # v0.3.7
-    "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@99f3add52f6b00272ee9259673f7585aac58228b",  # v0.2.7
+    "hydra-umc-updater @ git+https://github.com/JuanenRac/HYDRA-UMC-UPDATER.git@d0392a3fc3255749523daa4501550c496ea22359",  # v0.6.2
+    "urtc-updater @ git+https://github.com/JuanenRac/URTC-UPDATER.git@dc5ca64cbba5f4f7c8d5343f627fa1d430c987c4",  # v0.3.8
+    "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@477dab88ae3430df516df55ecbccb20017950117",  # v0.2.8
     "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@86036dbe678b52120493e4955c96a4f5a45a358c",  # v0.1.3
+    "synwave-updater @ git+https://github.com/JuanenRac/SYNWAVE-UPDATER.git@aa53e1deb5fa719a8f040313ee085ab9474c20a3",  # v0.0.1
+    "nexuswave-updater @ git+https://github.com/JuanenRac/NEXUSWAVE-UPDATER.git@a22e9812743165f37f09d6a55676ce34f9ec8213",  # v0.0.1
 ]
 
 [project.optional-dependencies]

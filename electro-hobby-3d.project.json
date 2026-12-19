@@ -10,7 +10,9 @@
     "hydra-umc-updater",
     "urtc-updater",
     "eh3d-updater",
-    "armor-updater"
+    "armor-updater",
+    "synwave-updater",
+    "nexuswave-updater"
   ],
   "deployment_target": "user-pc",
   "maturity": "functional",

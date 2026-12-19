@@ -88,19 +88,6 @@
           }
         },
         {
-          "name": "unpublished.py",
-          "desc": {
-            "en": "lists the ecosystems that have no updater yet",
-            "es": "lista los ecosistemas que aún no tienen actualizador",
-            "de": "listet Ökosysteme ohne eigenen Updater auf",
-            "fr": "liste les écosystèmes encore sans outil",
-            "it": "elenca gli ecosistemi ancora senza aggiornatore",
-            "ja": "更新ツールがまだないエコシステムの一覧",
-            "zh": "列出尚无更新器的生态系统",
-            "pt": "lista os ecossistemas ainda sem atualizador"
-          }
-        },
-        {
           "desc": {
             "en": "the Qt Quick window and its QML",
             "es": "la ventana Qt Quick y su QML",
@@ -184,16 +171,16 @@
           }
         },
         {
-          "name": "test_unpublished.py",
+          "name": "test_no_releases.py",
           "desc": {
-            "en": "tests of the ecosystems without an updater",
-            "es": "pruebas de los ecosistemas sin actualizador",
-            "de": "Tests der Ökosysteme ohne Updater",
-            "fr": "tests des écosystèmes sans outil",
-            "it": "test degli ecosistemi senza aggiornatore",
-            "ja": "更新ツールのないエコシステムのテスト",
-            "zh": "无更新器生态系统的测试",
-            "pt": "testes dos ecossistemas sem atualizador"
+            "en": "tests of the ecosystems without a release",
+            "es": "pruebas de los ecosistemas sin releases",
+            "de": "Tests der Ökosysteme ohne Release",
+            "fr": "tests des écosystèmes sans version publiée",
+            "it": "test degli ecosistemi senza release",
+            "ja": "リリースのないエコシステムのテスト",
+            "zh": "无发布版本生态系统的测试",
+            "pt": "testes dos ecossistemas sem releases"
           }
         },
         {
@@ -440,14 +427,14 @@
         },
         {
           "desc": {
-            "en": "the package and the four pinned updaters",
-            "es": "el paquete y los cuatro actualizadores fijados",
-            "de": "das Paket und die vier festgelegten Updater",
-            "fr": "le paquet et les quatre outils épinglés",
-            "it": "il pacchetto e i quattro aggiornatori fissati",
-            "ja": "パッケージと固定された 4 つの更新ツール",
-            "zh": "包及四个固定版本的更新器",
-            "pt": "o pacote e os quatro atualizadores fixados"
+            "en": "the package and the six pinned updaters",
+            "es": "el paquete y los seis actualizadores fijados",
+            "de": "das Paket und die sechs festgelegten Updater",
+            "fr": "le paquet et les six outils épinglés",
+            "it": "il pacchetto e i sei aggiornatori fissati",
+            "ja": "パッケージと固定された 6 つの更新ツール",
+            "zh": "包及六个固定版本的更新器",
+            "pt": "o pacote e os seis atualizadores fixados"
           },
           "name": "pyproject.toml"
         },

@@ -12,7 +12,7 @@
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
   <img src="https://img.shields.io/badge/Stack-Python%203.10%2B-3776AB.svg" alt="Python">
   <img src="https://img.shields.io/badge/Languages-8-00E5FF.svg" alt="Languages">
-  <img src="https://img.shields.io/badge/Version-0.1.9-0f6cbd.svg" alt="Version">
+  <img src="https://img.shields.io/badge/Version-0.2.0-0f6cbd.svg" alt="Version">
   <img src="https://img.shields.io/badge/Maturity-functional-4CAF50.svg" alt="Maturity">
 </p>
 
@@ -28,7 +28,7 @@
 
 | | |
 |---|---|
-| バージョン | `0.1.9` |
+| バージョン | `0.2.0` |
 | 成熟度 | 機能する |
 | 技術 | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater / synwave-updater / nexuswave-updater |
 | 対象 | 利用者の PC |
@@ -134,7 +134,7 @@ ELECTRO-HOBBY-3D-UPDATER は Electro Hobby 3D の更新ツール ファミリー
 | `--timeout-seconds` | `status` は 900、`install` と `update` は 1800 | 秒数。0 以下は無制限 | 終わらない更新ツールを止める |
 | 固定（ピン） | `pyproject.toml` の 6 つのコミット | 各更新ツールのレビュー済みコミット | インストールされる更新ツールのコード。新しいものをレビューしてからのみ変更 |
 
-このリリースの固定は、HYDRA-UMC-UPDATER 0.6.2、URTC-UPDATER 0.3.8、ARMOR-UPDATER 0.2.8、EH3D-UPDATER 0.1.3、SYNWAVE-UPDATER 0.0.1、NEXUSWAVE-UPDATER 0.0.1 です（後の 2 つはリポジトリにバージョンタグがないためコミットで固定）。
+このリリースの固定は、HYDRA-UMC-UPDATER 0.6.2、URTC-UPDATER 0.3.9、ARMOR-UPDATER 0.2.8、EH3D-UPDATER 0.1.3、SYNWAVE-UPDATER 0.0.1、NEXUSWAVE-UPDATER 0.0.1 です（後の 2 つはリポジトリにバージョンタグがないためコミットで固定）。
 
 ## 🚀 クイックスタート
 

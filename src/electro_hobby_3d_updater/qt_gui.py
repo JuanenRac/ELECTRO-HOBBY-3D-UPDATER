@@ -5,9 +5,9 @@
 # =============================================================================
 """The visual window of this tool, in the same family as the HYDRA-UMC, URTC, A.R.M.O.R. and EH3D updaters.
 
-It is still only a dispatcher: it shows the six ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
+It is still only a dispatcher: it shows the seven ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
 `python -m <module> --cli status` that main.py runs). An ecosystem without an updater yet is listed from the manifests of the workspace as having no published versions.
-Nothing here installs or updates anything by itself.
+TOOLS has no window of its own: its card installs or updates its programs after a confirmation. Nothing here installs or updates anything by itself.
 
 PySide6 is imported only when the window is opened; the command line keeps needing nothing but the standard library.
 """
@@ -26,13 +26,13 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from . import __version__, unpublished
+from . import __version__, tools_ecosystem, unpublished
 from .children import CAPTURED_TEXT, child_environment
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
-from .main import workspace_arguments
+from .main import run_with_tree_timeout, workspace_arguments
 
-ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "synwave": "#ff5a5f", "nexuswave": "#4d9bff"}
+ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "synwave": "#ff5a5f", "nexuswave": "#4d9bff", "tools": "#f3ba55"}
 #: The colours of the bar at the top of a card, for the ecosystems that have several (white, silver and their own).
 STRIPES = {"synwave": ["#ffffff", "#c0c7d0", "#e5383b", "#05070a"], "nexuswave": ["#ffffff", "#c0c7d0", "#2f7de1"]}
 
@@ -89,6 +89,7 @@ class Bridge(QObject):
                 "accent": ACCENTS.get(item.key, "#38d4e6"),
                 "stripes": STRIPES.get(item.key, [ACCENTS.get(item.key, "#38d4e6")]),
                 "hasUpdater": item.has_updater,
+                "builtIn": item.built_in,
                 "available": item.has_updater and installed(item.module),
             }
             for item in ECOSYSTEMS
@@ -105,6 +106,10 @@ class Bridge(QObject):
     @Property(str, notify=workspaceChanged)
     def workspace(self) -> str:
         return self._workspace
+
+    @Property(str, notify=workspaceChanged)
+    def toolsFolder(self) -> str:
+        return str(tools_ecosystem.tools_folder(self._workspace if self._workspace_chosen else None))
 
     @Slot(str, str, result=str)
     def tr(self, language: str, key: str) -> str:   # noqa: D102 - the window passes the language so its labels refresh when it changes
@@ -138,6 +143,8 @@ class Bridge(QObject):
         if not ecosystem.has_updater:
             self._add(f"{ecosystem.display_name}: {text(self._language, 'unpublished')}")
             return
+        if ecosystem.built_in:   # no window of its own: its card has a button that installs or updates
+            return
         if not installed(ecosystem.module):
             self._add(f"{ecosystem.display_name}: {text(self._language, 'missing')}")
             return
@@ -163,6 +170,35 @@ class Bridge(QObject):
         keys = [item.key for item in ECOSYSTEMS] if key == "all" else [key]
         threading.Thread(target=self._check, args=(keys, offline), daemon=True).start()
 
+    @Slot(str)
+    def installLatest(self, key: str) -> None:
+        """Install or update the programs of a built-in ecosystem; the window has asked for confirmation before calling this."""
+        ecosystem = ECOSYSTEMS_BY_KEY.get(key)
+        if self._busy or ecosystem is None or not ecosystem.built_in:
+            return
+        self._apply_busy(True)
+        threading.Thread(target=self._install, args=(ecosystem,), daemon=True).start()
+
+    def _install(self, ecosystem) -> None:
+        try:
+            self._add(f"=== {ecosystem.display_name} ===")
+            workspace = workspace_arguments(ecosystem.key, self._workspace if self._workspace_chosen else None)
+            command = [sys.executable, "-m", ecosystem.module, "--cli", "apply", "--yes", *workspace]
+            self._run(command, 1800)
+        finally:
+            self._set_busy(False)
+
+    def _run(self, command: list[str], seconds: float) -> None:
+        """Runs one command line and puts what it answers in the log."""
+        try:
+            done = run_with_tree_timeout(command, capture_output=True, timeout=seconds, env=child_environment(captured=True), **CAPTURED_TEXT)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            self._add(f"{text(self._language, 'failed')}: {error}")
+            return
+        for line in (done.stdout + done.stderr).splitlines():
+            self._add(line)
+        self._add(text(self._language, "done") if done.returncode == 0 else f"{text(self._language, 'failed')} ({done.returncode})")
+
     def _check(self, keys: list[str], offline: bool) -> None:
         try:
             for key in keys:
@@ -174,7 +210,8 @@ class Bridge(QObject):
                 if not installed(ecosystem.module):
                     self._add(text(self._language, "missing"))
                     continue
-                workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or key != "eh3d" else None)
+                follows = key != "eh3d" and not ecosystem.own_folder   # those two keep their own install folder unless one is chosen here
+                workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or follows else None)
                 command = [sys.executable, "-m", ecosystem.module, "--cli", "status", *(["--offline"] if offline else []), *workspace]
                 try:
                     done = subprocess.run(command, capture_output=True, timeout=300, check=False, env=child_environment(captured=True), **CAPTURED_TEXT)   # noqa: S603

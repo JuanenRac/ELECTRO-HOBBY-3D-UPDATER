@@ -3,8 +3,9 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Six cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
-// status (one without an updater yet lists its repositories as having no published versions).
+// Seven cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
+// status (one without an updater yet lists its repositories as having no published versions;
+// TOOLS has no window of its own, so its card installs or updates after a confirmation).
 // Everything shown comes from the Python bridge: nothing is decided here.
 import QtQuick
 import QtQuick.Controls
@@ -109,7 +110,7 @@ ApplicationWindow {
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            columns: 3
+            columns: 4
             columnSpacing: 16
             rowSpacing: 12
             Repeater {
@@ -117,7 +118,7 @@ ApplicationWindow {
                 delegate: Rectangle {
                     required property var modelData
                     Layout.fillWidth: true
-                    Layout.preferredWidth: 1   // the three columns share the width equally
+                    Layout.preferredWidth: 1   // the columns share the width equally
                     Layout.preferredHeight: 172
                     radius: 16
                     color: window.panel
@@ -137,7 +138,7 @@ ApplicationWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             LabelText { text: modelData.name; font.pixelSize: 20; font.bold: true; color: modelData.accent; Layout.fillWidth: true }
-                            LabelText { text: modelData.manifest; font.family: "Consolas"; font.pixelSize: 10; color: window.textMuted }
+                            LabelText { text: modelData.manifest; visible: !modelData.builtIn; font.family: "Consolas"; font.pixelSize: 10; color: window.textMuted }
                         }
                         LabelText { text: ui("tag_" + modelData.key); color: window.textMuted; font.pixelSize: 12; Layout.fillWidth: true }
                         LabelText { visible: modelData.hasUpdater && !modelData.available; text: ui("missing"); color: "#f3ba55"; font.pixelSize: 10; Layout.fillWidth: true }
@@ -146,7 +147,7 @@ ApplicationWindow {
                         RowLayout {
                             Layout.fillWidth: true
                             spacing: 8
-                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: modelData.accent; text: ui("open"); enabled: modelData.available; onClicked: backend.openUpdater(modelData.key) }
+                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: modelData.accent; text: modelData.builtIn ? ui("get_latest") : ui("open"); enabled: modelData.available && !(modelData.builtIn && backend.busy); onClicked: { if (modelData.builtIn) { toolsDialog.key = modelData.key; toolsDialog.open() } else { backend.openUpdater(modelData.key) } } }
                             GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: "#397dff"; text: ui("check"); enabled: (modelData.available || !modelData.hasUpdater) && !backend.busy; onClicked: backend.check(modelData.key, window.offline) }
                         }
                     }
@@ -312,6 +313,27 @@ ApplicationWindow {
                 GameButton { text: ui("open_github"); Layout.preferredWidth: 200; accent: "#264966"; onClicked: Qt.openUrlExternally("https://github.com/JuanenRac/ELECTRO-HOBBY-3D-UPDATER") }
                 Item { Layout.fillWidth: true }
                 GameButton { text: ui("close"); Layout.preferredWidth: 140; accent: "#38d4e6"; onClicked: aboutDialog.close() }
+            }
+        }
+    }
+
+    Dialog {
+        id: toolsDialog
+        property string key: ""
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 24
+        background: Rectangle { color: window.panel; radius: 16; border.color: window.border; border.width: 1 }
+        contentItem: ColumnLayout {
+            spacing: 12
+            LabelText { Layout.fillWidth: true; text: ui("confirm_tools") }
+            LabelText { Layout.fillWidth: true; text: backend.toolsFolder; font.family: "Consolas"; font.pixelSize: 11; color: window.textMuted; wrapMode: Text.WrapAnywhere }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                GameButton { text: ui("close"); Layout.preferredWidth: 120; accent: "#294965"; onClicked: toolsDialog.close() }
+                GameButton { text: ui("get_latest"); Layout.preferredWidth: 170; accent: "#43db9b"; onClicked: { toolsDialog.close(); backend.installLatest(toolsDialog.key) } }
             }
         }
     }

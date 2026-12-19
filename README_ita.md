@@ -18,11 +18,11 @@
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** questo è un dispatcher sottile, non una quinta implementazione del rilevamento degli ecosistemi: non ha logica propria di analisi dei manifesti, installazione o aggiornamento. Quattro degli ecosistemi hanno il proprio aggiornatore, che trova i suoi progetti tramite il manifesto `<ecosistema>.project.json` di ogni repository; questo strumento installa i quattro come dipendenze fissate ed esegue quello che scegli come processo separato (`status` per tutti e quattro insieme). Il dispatching e i comandi che costruisce sono provati (passano 124 test, con un esecutore di processi finto). `status --ecosystem all` è stato eseguito davvero su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito (un progetto clonato, costruito, provato e promosso dall'aggiornatore di A.R.M.O.R.); `update` non è stato eseguito davvero, e il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo strumento su una copia reale.
+**Verifica di onestà - cosa funziona oggi:** questo è un dispatcher sottile, non una quinta implementazione del rilevamento degli ecosistemi: non ha logica propria di analisi dei manifesti, installazione o aggiornamento. Quattro degli ecosistemi hanno il proprio aggiornatore, che trova i suoi progetti tramite il manifesto `<ecosistema>.project.json` di ogni repository; questo strumento installa i quattro come dipendenze fissate ed esegue quello che scegli come processo separato (`status` per tutti e quattro insieme). Il dispatching e i comandi che costruisce sono provati (passano 124 test, con un esecutore di processi finto). `status --ecosystem all` è stato eseguito davvero su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito (un progetto clonato, costruito, provato e promosso dall'aggiornatore di A.R.M.O.R.); `update` non è stato eseguito davvero, e il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo strumento su una copia reale. TOOLS è l'eccezione: non ha un pacchetto di aggiornamento, quindi un modulo di questo strumento installa l'ultima release dei suoi repository dopo aver controllato che cosa pubblica ciascuna release; è provato con release inventate e nessun programma di TOOLS è ancora stato installato o aggiornato davvero con esso.
 
 ---
 
-> **Stato di sicurezza funzionale e informatica:** sostituisce file sulla tua macchina tramite gli aggiornatori che esegue, quindi fa solo ciò che fa ciascuno di essi, un progetto alla volta e dopo la conferma che quell'aggiornatore chiede. Non esegue nulla da solo, non aggiorna mai «tutto attraverso gli ecosistemi» e non controlla alcuna macchina. Ogni aggiornatore è fissato a un commit rivisto, mai a un ramo che si muove; le revisioni non firmate (tranne in URTC-UPDATER, che le rifiuta per impostazione predefinita) vengono installate con un avviso a meno che quell'aggiornatore sia impostato per richiedere le firme.
+> **Stato di sicurezza funzionale e informatica:** sostituisce file sulla tua macchina tramite gli aggiornatori che esegue, quindi fa solo ciò che fa ciascuno di essi, un progetto alla volta e dopo la conferma che quell'aggiornatore chiede. Non esegue nulla da solo, non aggiorna mai «tutto attraverso gli ecosistemi» e non controlla alcuna macchina. Ogni aggiornatore è fissato a un commit rivisto, mai a un ramo che si muove; le revisioni non firmate (tranne in URTC-UPDATER, che le rifiuta per impostazione predefinita) vengono installate con un avviso a meno che quell'aggiornatore sia impostato per richiedere le firme. Per TOOLS è questo strumento a scaricare dalle release di GitHub in una cartella propria, mai sopra una copia del codice sorgente, e usa un file solo se corrisponde il suo SHA-256 pubblicato (e, per il monitor, la firma Ed25519).
 
 ## 📋 In breve
 
@@ -44,25 +44,26 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 
 | Area | Stato | Cosa significa qui |
 |---|---|---|
-| Software | 🟡 | Un dispatcher sottile: non ha logica propria di rilevamento, installazione o aggiornamento e passa `--ecosystem hydra-umc\|urtc\|armor\|eh3d` all'aggiornatore di ciascun ecosistema, che installa come dipendenze fissate. SYNWAVE e NEXUSWAVE non hanno ancora un aggiornatore e vengono solo elencati. |
-| Test | 🟢 | Passano 124 test (`pytest`) contro un esecutore di processi finto; altri tre vengono saltati quando PySide6 non è installato. |
-| Uso reale | 🟠 | `status` è stato eseguito su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito; `update` non è stato eseguito davvero. |
-| Finestra | 🟡 | La finestra (una scheda per ecosistema, un registro, otto lingue) apre l'aggiornatore proprio di ogni ecosistema; i suoi testi e le sue regole sui thread sono provati, il resto solo a mano. |
+| Software | 🟡 | Un dispatcher sottile: non ha logica propria di rilevamento, installazione o aggiornamento e passa `--ecosystem hydra-umc\|urtc\|armor\|eh3d` all'aggiornatore di ciascun ecosistema, che installa come dipendenze fissate. SYNWAVE e NEXUSWAVE non hanno ancora un aggiornatore e vengono solo elencati. TOOLS è l'eccezione: un modulo di questo strumento installa le release dei suoi repository. |
+| Test | 🟢 | Passano 145 test (`pytest`) contro un esecutore di processi finto; altri tre vengono saltati quando PySide6 non è installato. |
+| Uso reale | 🟠 | `status` è stato eseguito su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito; `update` non è stato eseguito davvero. Nessuna release di TOOLS è ancora stata installata con questo strumento. |
+| Finestra | 🟡 | La finestra (una scheda per ecosistema, un registro, otto lingue) apre l'aggiornatore proprio di ogni ecosistema; i suoi testi e le sue regole sui thread sono provati, il resto solo a mano. TOOLS non ha una finestra propria: la sua scheda installa o aggiorna i suoi programmi dopo una conferma. |
 | Integrazione | 🟠 | Il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo dispatcher su una copia reale. |
-| Sicurezza | 🟡 | Ogni sotto-aggiornatore è fissato a un commit rivisto, mai a un ramo che si muove; ogni esecuzione è un processo a sé con un limite di tempo; le revisioni non firmate (tranne in URTC-UPDATER, che le rifiuta per impostazione predefinita) sono installate con un avviso e non c'è stata una revisione indipendente. |
+| Sicurezza | 🟡 | Ogni sotto-aggiornatore è fissato a un commit rivisto, mai a un ramo che si muove; ogni esecuzione è un processo a sé con un limite di tempo; le revisioni non firmate (tranne in URTC-UPDATER, che le rifiuta per impostazione predefinita) sono installate con un avviso e non c'è stata una revisione indipendente. Le release di TOOLS si usano solo se corrisponde lo SHA-256, e quella del monitor anche con una firma valida; la release dell'APK Android non è firmata. |
 | Hardware reale | 🟡 | Il manutentore lo usa sul proprio computer con i suoi repository reali. |
 | Documentazione | 🟢 | README in otto lingue, verificato a ogni modifica contro il manifesto e il registro delle modifiche. |
 
 ## 🎯 Panoramica
 
-* **Uno strumento, sei ecosistemi:** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) ed [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) hanno ciascuno il proprio aggiornatore, provato separatamente. Questo progetto non reimplementa nulla di ciò: installa tutti e quattro come dipendenze e passa `--ecosystem hydra-umc|urtc|armor|eh3d` a quello corrispondente.
+* **Uno strumento, sette ecosistemi:** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) ed [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) hanno ciascuno il proprio aggiornatore, provato separatamente. Questo progetto non reimplementa nulla di ciò: installa tutti e quattro come dipendenze e passa `--ecosystem hydra-umc|urtc|armor|eh3d` a quello corrispondente.
 * **Il rilevamento resta in ogni aggiornatore:** ogni ecosistema trova i suoi progetti tramite il manifesto di ogni repository (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), quindi un nuovo repository compare nel suo ecosistema avendo un manifesto e nulla in questo strumento elenca i progetti. Il manifesto di questo strumento, `electro-hobby-3d.project.json`, non appartiene a nessuno degli ecosistemi per progetto.
 * **Dipendenze fissate e riviste:** `pyproject.toml` fissa ogni aggiornatore a un commit rivisto, mai a un `main` che si muove. `versions` mostra la versione installata di ciascuno e segnala quelli indietro rispetto a GitHub.
 * **Un processo separato ogni volta:** ogni chiamata esegue `python -m <modulo di quell'ecosistema> --cli ...` come interprete a sé; quattro programmi argparse che possono chiamare `sys.exit()` si disturberebbero a vicenda in un solo processo.
 * **SYNWAVE e NEXUSWAVE non hanno ancora versioni pubblicate:** nessuno dei due ha un aggiornatore proprio, quindi `status` elenca soltanto i repository dell'area di lavoro che contengono `synwave.project.json` o `nexuswave.project.json`, con la versione di ogni manifesto, senza avviare processi né interrogare GitHub; `versions` dice lo stesso, e `install` e `update` li rifiutano con il codice di uscita 64.
+* **TOOLS si installa dalle release:** `status`, `install` e `update` coprono il monitor di GitHub Actions, la sua app Android e la sua app Wear OS. La release del monitor viene controllata (firma di `SHA256SUMS`, poi SHA-256) e aggiornata dal suo aggiornatore pubblicato, che chiede prima di cambiare qualcosa; l'APK viene controllato e conservato, da installare a mano sul telefono; una release che non pubblica nulla di installabile (oggi quella di Wear OS) è mostrata come tale. I programmi vanno in `~/ElectroHobby3D/tools`.
 * **`status --ecosystem all`:** esegue i quattro controlli di stato insieme, stampa ogni rapporto per intero in un ordine fisso e dice quali sono falliti senza fermarsi al primo.
 * **`install` e `update` richiedono sempre un ecosistema e un nome di progetto:** non esiste «aggiorna tutto in tutti gli ecosistemi», la stessa posizione di ogni aggiornatore.
-* **Una finestra:** senza argomenti, una finestra Qt Quick mostra una scheda per ecosistema (sei) e un registro, apre l'aggiornatore proprio di ogni ecosistema e gli chiede il suo stato, in otto lingue.
+* **Una finestra:** senza argomenti, una finestra Qt Quick mostra una scheda per ecosistema (sette) e un registro, apre l'aggiornatore proprio di ogni ecosistema e gli chiede il suo stato, in otto lingue. TOOLS non ha una finestra propria: la sua scheda installa o aggiorna i suoi programmi dopo una conferma.
 
 ### 📦 Senza GitHub (predefinito)
 
@@ -71,6 +72,7 @@ Lo strumento lavora con i repository di una cartella di questo computer o di una
 * **`install-updaters`** installa ciascuno dei quattro aggiornatori dal suo repository locale esattamente al commit fissato da `pyproject.toml` (l'identificativo di un commit ne indica il contenuto, quindi è il codice revisionato). Non scarica altre dipendenze, e un aggiornatore più nuovo del suo pin resta com'è salvo con `--allow-downgrade`.
 * I progetti **EH3D** li installa EH3D-UPDATER (0.1.3 o successivo) dalle loro release firmate nella propria cartella, perciò `--workspace` gli viene passato solo se lo indichi tu.
 * Gli aggiornatori degli altri tre ecosistemi hanno le proprie origini; questo strumento li esegue soltanto. Nulla di questo è stato ancora eseguito sul serio: è coperto dai test.
+* Le release di **TOOLS** si leggono sempre da GitHub, qualunque cosa dica `update_source`; `status --offline` non chiede nulla.
 
 Impostazioni in `~/.electro_hobby_3d_updater_settings.json`: `update_source` (`local`, predefinito, o `github`) e `local_root` (per impostazione la cartella che contiene questa); `ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE` e `ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT` hanno la precedenza. Un mirror impostato con `source_base_url` continua a essere usato.
 
@@ -105,17 +107,18 @@ Come si incastrano le parti di questo repository: chi lo usa, che cosa contiene 
 | Guardare la cartella sbagliata | l'area di lavoro viene sempre inoltrata esplicitamente (per impostazione predefinita la cartella madre di questo strumento), perché altrimenti un aggiornatore installato cercherebbe sotto l'ambiente virtuale di questo e non troverebbe nulla in silenzio |
 | Un commit di origine ignota | lasciato a ogni aggiornatore: le revisioni non firmate (tranne in URTC-UPDATER, che le rifiuta per impostazione predefinita) sono installate con un avviso a meno che a quell'aggiornatore si dica di richiedere le firme (EH3D-UPDATER e URTC-UPDATER hanno questa opzione) |
 | Il fallimento di un ecosistema che nasconde gli altri | `status --ecosystem all` esegue tutti e quattro, stampa ogni rapporto e nomina quelli falliti |
+| Una release di TOOLS alterata o che non corrisponde | il monitor richiede una firma Ed25519 valida di `SHA256SUMS` rispetto alla chiave fissata qui e somme SHA-256 corrispondenti; l'APK richiede lo SHA-256 corrispondente; altrimenti non si installa nulla |
 
-**Ciò che non è difeso:** questo strumento esegue ciò che fa ogni aggiornatore, con i tuoi diritti, compreso lo script di build del progetto che installi; l'aggiornatore di A.R.M.O.R. rompe ancora la propria installazione quando aggiorna se stesso, quindi aggiorna ARMOR-UPDATER a mano; e lo strumento non ha avuto una revisione indipendente. Segnala una vulnerabilità in privato (vedi [SECURITY.md](SECURITY.md)).
+**Ciò che non è difeso:** questo strumento esegue ciò che fa ogni aggiornatore, con i tuoi diritti, compreso lo script di build del progetto che installi; l'aggiornatore di A.R.M.O.R. rompe ancora la propria installazione quando aggiorna se stesso, quindi aggiorna ARMOR-UPDATER a mano; e lo strumento non ha avuto una revisione indipendente. Segnala una vulnerabilità in privato (vedi [SECURITY.md](SECURITY.md)). L'APK è affidabile solo quanto la release che lo pubblica con la sua somma.
 
 ## 🔌 Interfacce
 
 | Interfaccia | Che cos'è | Dove |
 |---|---|---|
-| Riga di comando | `electro-hobby-3d-updater` con `status`, `install`, `update` e `versions`; `--version`; codici di uscita 0, 1 (un'esecuzione è fallita o ha superato il tempo) e 2 (`versions`: un aggiornatore è indietro rispetto a GitHub) | `main.py` |
-| Finestra | senza argomenti apre una finestra Qt Quick (una scheda per ecosistema e un registro); richiede l'extra facoltativo `PySide6` | `qt_gui.py`, `qml/Main.qml` |
-| Verso ogni aggiornatore | un processo separato: `python -m <hydra_umc_updater.main, urtc_updater.main, armor_updater.main o eh3d_updater.main> --cli <azione> [progetto] --workspace <cartella>` | `ecosystems.py` |
-| GitHub | `versions` legge il `pyproject.toml` del repository di ogni aggiornatore su `main` per confrontare le versioni; nient'altro | `main.py` |
+| Riga di comando | `electro-hobby-3d-updater` con `status`, `install`, `update` e `versions`; `--version`; codici di uscita 0, 1 (un'esecuzione è fallita o ha superato il tempo) e 2 (`versions`: un aggiornatore è indietro rispetto a GitHub) | `main.py` Per `tools`, `install` e `update` prendono il nome del repository; `--preview` non cambia nulla. |
+| Finestra | senza argomenti apre una finestra Qt Quick (una scheda per ecosistema e un registro); richiede l'extra facoltativo `PySide6` | `qt_gui.py`, `qml/Main.qml` TOOLS non ha una finestra propria: la sua scheda installa o aggiorna i suoi programmi dopo una conferma. |
+| Verso ogni aggiornatore | un processo separato: `python -m <hydra_umc_updater.main, urtc_updater.main, armor_updater.main o eh3d_updater.main> --cli <azione> [progetto] --workspace <cartella>` | `ecosystems.py` Per TOOLS: `python -m electro_hobby_3d_updater.tools_ecosystem`. |
+| GitHub | `versions` legge il `pyproject.toml` del repository di ogni aggiornatore su `main` per confrontare le versioni; nient'altro | `main.py` Per TOOLS legge le release di ogni repository e ne scarica i file. |
 
 ## ⚙️ Configurazione
 
@@ -123,14 +126,15 @@ Non c'è nulla da configurare; le opzioni della riga di comando sono l'intera co
 
 | Opzione | Predefinito | Intervallo | Cosa fa |
 |---|---|---|---|
-| `--ecosystem` | nessuno | `hydra-umc`, `urtc`, `armor`, `eh3d`, `synwave` o `nexuswave` (gli ultimi due ancora senza aggiornatore); `all` solo per `status` | quale aggiornatore fa il lavoro |
+| `--ecosystem` | nessuno | `hydra-umc`, `urtc`, `armor`, `eh3d`, `synwave` o `nexuswave`, `tools` (gli ultimi due ancora senza aggiornatore); `all` solo per `status` | quale aggiornatore fa il lavoro |
 | `--workspace` | la cartella madre di questo strumento | una cartella | l'area di lavoro che ogni aggiornatore scansiona (sempre inoltrata) |
+| `tools_folder` nel file delle impostazioni / `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` / `--workspace` | `~/ElectroHobby3D/tools` | una cartella | dove si installano i programmi di TOOLS |
 | `--offline` (`status`, `versions`) | disattivato | attivato o disattivato | saltare il controllo di GitHub |
 | `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | un indirizzo `https://` o una cartella di questo computer | da dove `versions` legge il `pyproject.toml` di ogni aggiornatore (`<base>/<repository>/main/pyproject.toml`, o `<cartella>/<repository>/pyproject.toml`), per un mirror; qualsiasi altro valore non è usato. Le dipendenze fissate le scarica git, quindi `git config url.<mirror>.insteadOf https://github.com/` manda anche loro a un mirror, e il commit fissato deve continuare a corrispondere |
 | `--timeout-seconds` | 900 per `status`, 1800 per `install` e `update` | un numero di secondi; 0 o meno significa nessun limite | fermare un aggiornatore che non ha finito |
 | i blocchi | quattro commit in `pyproject.toml` | un commit rivisto di ciascun aggiornatore | quale codice di aggiornatore viene installato; cambia solo dopo aver rivisto uno più nuovo |
 
-I blocchi di questa versione sono HYDRA-UMC-UPDATER 0.5.9, URTC-UPDATER 0.3.4, ARMOR-UPDATER 0.2.5 ed EH3D-UPDATER 0.1.3.
+I blocchi di questa versione sono HYDRA-UMC-UPDATER 0.6.1, URTC-UPDATER 0.3.7, ARMOR-UPDATER 0.2.7 ed EH3D-UPDATER 0.1.3.
 
 ## 🚀 Avvio rapido
 
@@ -144,13 +148,15 @@ electro-hobby-3d-updater status --ecosystem all
 electro-hobby-3d-updater versions
 electro-hobby-3d-updater install --ecosystem urtc URTC-TESTER
 electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
+electro-hobby-3d-updater status  --ecosystem tools
+electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 ```
 
 `run.bat` / `run.sh` senza argomenti aprono la finestra. `install` e `update` richiedono un ecosistema e un nome di progetto, scritto come lo dichiara il manifesto di quell'ecosistema.
 
 ## 🧪 Test
 
-La suite ha 124 test che passano (`pytest tests`), e tre che vengono saltati quando PySide6 non è installato. Girano contro un esecutore di processi finto, senza rete né sottoprocessi reali, e coprono: il registro ha i sei ecosistemi in ordine, e i due senza aggiornatore sono elencati come senza versioni pubblicate, non avviano processi e rifiutano `install` e `update`; `status` esegue il modulo giusto e inoltra `--offline`; `status --ecosystem all` esegue ogni ecosistema una volta, li stampa in ordine, li esegue insieme e non si ferma mai al primo fallimento; `install` e `update` richiedono un ecosistema e un progetto e rifiutano `all`; un aggiornatore che fallisce passa il proprio codice di uscita; l'area di lavoro è per impostazione predefinita la cartella madre; `versions` riporta le versioni installate, segnala un aggiornatore indietro e non contatta mai GitHub con `--offline`; un aggiornatore che si blocca viene fermato con un messaggio chiaro e un limite di tempo pari a zero significa nessun limite; e i testi della finestra esistono in tutte e otto le lingue. La CI esegue `python tools/ci_validate.py` (manifesto, versione, registro delle modifiche e parità dei README) e poi `python tools/build_test.py`, che compila ogni sorgente ed esegue la suite. La CI esegue anche la suite su Python 3.10 e 3.13, la più vecchia e la più nuova che il pacchetto promette, e un test in `tools/` verifica che il codice sia ancora letto dalla grammatica della più vecchia.
+La suite ha 145 test che passano (`pytest tests`), e tre che vengono saltati quando PySide6 non è installato. Girano contro un esecutore di processi finto, senza rete né sottoprocessi reali, e coprono: il registro ha i sette ecosistemi in ordine, e i due senza aggiornatore sono elencati come senza versioni pubblicate, non avviano processi e rifiutano `install` e `update`; `status` esegue il modulo giusto e inoltra `--offline`; `status --ecosystem all` esegue ogni ecosistema una volta, li stampa in ordine, li esegue insieme e non si ferma mai al primo fallimento; `install` e `update` richiedono un ecosistema e un progetto e rifiutano `all`; un aggiornatore che fallisce passa il proprio codice di uscita; l'area di lavoro è per impostazione predefinita la cartella madre; `versions` riporta le versioni installate, segnala un aggiornatore indietro e non contatta mai GitHub con `--offline`; un aggiornatore che si blocca viene fermato con un messaggio chiaro e un limite di tempo pari a zero significa nessun limite; e i testi della finestra esistono in tutte e otto le lingue. La CI esegue `python tools/ci_validate.py` (manifesto, versione, registro delle modifiche e parità dei README) e poi `python tools/build_test.py`, che compila ogni sorgente ed esegue la suite. La CI esegue anche la suite su Python 3.10 e 3.13, la più vecchia e la più nuova che il pacchetto promette, e un test in `tools/` verifica che il codice sia ancora letto dalla grammatica della più vecchia. I test di TOOLS usano release inventate e coprono i controlli di firma e somme, gli zip pericolosi, installazione, aggiornamento, anteprima e il rifiuto di installare sopra una copia del codice sorgente.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -178,10 +184,11 @@ La versione sta in `pyproject.toml`, in `electro-hobby-3d.project.json` e nel pa
 ```text
 ELECTRO-HOBBY-3D-UPDATER/
 ├── src/electro_hobby_3d_updater/
-│   ├── ecosystems.py                            l'unico posto che nomina i sei ecosistemi
+│   ├── ecosystems.py                            l'unico posto che nomina i sette ecosistemi
 │   ├── main.py                                  la riga di comando, il dispatching e le versioni
 │   ├── children.py                              come si scrive e si legge il testo degli aggiornatori
 │   ├── local.py                                 senza GitHub: l'origine locale e install-updaters
+│   ├── tools_ecosystem.py                       TOOLS: verifica, installa e aggiorna le sue release
 │   ├── unpublished.py                           elenca gli ecosistemi ancora senza aggiornatore
 │   ├── qt_gui.py qml/                           la finestra Qt Quick e il suo QML
 │   ├── i18n.py                                  le parole della finestra in otto lingue
@@ -210,6 +217,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 **Limiti noti oggi**
 
 * `update` non è stato eseguito davvero, e `install` solo una volta; `status` è stato eseguito su una copia reale di tre ecosistemi.
+* Nessun programma di TOOLS è ancora stato installato o aggiornato davvero con questo strumento, e la finestra di questa modifica è stata solo caricata senza schermo.
 * Il passaggio a EH3D-UPDATER non è stato eseguito tramite questo strumento su una copia reale.
 * Non esiste «aggiorna tutto in tutti gli ecosistemi», per scelta di progetto.
 * Se un commit debba essere firmato spetta a ciascun aggiornatore, e l'aggiornatore di A.R.M.O.R. rompe la propria installazione quando aggiorna se stesso.

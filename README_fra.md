@@ -6,7 +6,7 @@
 
 <p align="center"><a href="README.md">🇺🇸 English</a> | <a href="README_spa.md">🇪🇸 Español</a> | 🇫🇷 <b>Français</b> | <a href="README_ita.md">🇮🇹 Italiano</a> | <a href="README_deu.md">🇩🇪 Deutsch</a> | <a href="README_zho.md">🇨🇳 中文</a> | <a href="README_jpn.md">🇯🇵 日本語</a> | <a href="README_por.md">🇵🇹 Português</a></p>
 
-### Une ligne de commande et une fenêtre pour les quatre écosystèmes d'Electro Hobby 3D : choisir un système, télécharger et mettre à jour ses paquets avec l'outil de mise à jour que ce système possède déjà
+### Une ligne de commande et une fenêtre pour les écosystèmes d'Electro Hobby 3D : choisir un système, télécharger et mettre à jour ses paquets avec l'outil de mise à jour que ce système possède déjà
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
@@ -18,7 +18,7 @@
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** ceci est un répartiteur mince, pas une cinquième implémentation de la découverte des écosystèmes : il n'a aucune logique propre d'analyse de manifestes, d'installation ou de mise à jour. Chacun des quatre écosystèmes a son propre outil de mise à jour, qui trouve ses projets par le manifeste `<écosystème>.project.json` de chaque dépôt ; cet outil installe les quatre comme dépendances épinglées et lance celui que tu choisis comme un processus séparé (`status` pour les quatre à la fois). Le routage et les commandes qu'il construit sont testés (118 tests réussissent, avec un exécuteur de processus simulé). `status --ecosystem all` a été exécuté pour de vrai sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre (un projet cloné, construit, testé et promu par l'outil de mise à jour d'A.R.M.O.R.) ; `update` n'a pas été exécuté pour de vrai, et le passage à l'outil de mise à jour d'EH3D a été ajouté à partir des tests de celui-ci et n'a pas été exécuté par cet outil sur une vraie copie.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** ceci est un répartiteur mince, pas une cinquième implémentation de la découverte des écosystèmes : il n'a aucune logique propre d'analyse de manifestes, d'installation ou de mise à jour. Quatre des écosystèmes ont leur propre outil de mise à jour, qui trouve ses projets par le manifeste `<écosystème>.project.json` de chaque dépôt ; cet outil installe les quatre comme dépendances épinglées et lance celui que tu choisis comme un processus séparé (`status` pour les quatre à la fois). Le routage et les commandes qu'il construit sont testés (124 tests réussissent, avec un exécuteur de processus simulé). `status --ecosystem all` a été exécuté pour de vrai sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre (un projet cloné, construit, testé et promu par l'outil de mise à jour d'A.R.M.O.R.) ; `update` n'a pas été exécuté pour de vrai, et le passage à l'outil de mise à jour d'EH3D a été ajouté à partir des tests de celui-ci et n'a pas été exécuté par cet outil sur une vraie copie.
 
 ---
 
@@ -44,8 +44,8 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
-| Logiciel | 🟡 | Un répartiteur mince : il n'a aucune logique propre de découverte, d'installation ou de mise à jour et passe `--ecosystem hydra-umc\|urtc\|armor\|eh3d` à l'outil de mise à jour de chaque écosystème, qu'il installe comme dépendances épinglées. |
-| Tests | 🟢 | 118 tests réussissent (`pytest`) contre un exécuteur de processus simulé ; deux autres sont ignorés quand PySide6 n'est pas installé. |
+| Logiciel | 🟡 | Un répartiteur mince : il n'a aucune logique propre de découverte, d'installation ou de mise à jour et passe `--ecosystem hydra-umc\|urtc\|armor\|eh3d` à l'outil de mise à jour de chaque écosystème, qu'il installe comme dépendances épinglées. SYNWAVE et NEXUSWAVE n'ont pas encore d'outil et sont seulement listés. |
+| Tests | 🟢 | 124 tests réussissent (`pytest`) contre un exécuteur de processus simulé ; trois autres sont ignorés quand PySide6 n'est pas installé. |
 | Usage réel | 🟠 | `status` a tourné sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre ; `update` n'a pas été exécuté pour de vrai. |
 | Fenêtre | 🟡 | La fenêtre (une carte par écosystème, un journal, huit langues) ouvre l'outil de mise à jour propre à chaque écosystème ; ses textes et ses règles de threads sont testés, le reste seulement à la main. |
 | Intégration | 🟠 | Le passage à l'outil de mise à jour d'EH3D a été ajouté à partir des tests de celui-ci et n'a pas été exécuté par ce répartiteur sur une vraie copie. |
@@ -55,13 +55,14 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 ## 🎯 Présentation
 
-* **Un outil, quatre écosystèmes :** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) et [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) ont chacun leur propre outil de mise à jour, testé séparément. Ce projet n'en réimplémente rien : il installe les quatre comme dépendances et passe `--ecosystem hydra-umc|urtc|armor|eh3d` à celui qui convient.
-* **La découverte reste dans chaque outil :** chaque écosystème trouve ses projets par le manifeste de chaque dépôt (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), donc un nouveau dépôt apparaît dans son écosystème en ayant un manifeste et rien dans cet outil ne liste les projets. Le manifeste de cet outil, `electro-hobby-3d.project.json`, n'appartient à aucun des quatre par conception.
+* **Un outil, six écosystèmes :** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) et [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) ont chacun leur propre outil de mise à jour, testé séparément. Ce projet n'en réimplémente rien : il installe les quatre comme dépendances et passe `--ecosystem hydra-umc|urtc|armor|eh3d` à celui qui convient.
+* **La découverte reste dans chaque outil :** chaque écosystème trouve ses projets par le manifeste de chaque dépôt (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), donc un nouveau dépôt apparaît dans son écosystème en ayant un manifeste et rien dans cet outil ne liste les projets. Le manifeste de cet outil, `electro-hobby-3d.project.json`, n'appartient à aucun des écosystèmes par conception.
 * **Dépendances épinglées et relues :** `pyproject.toml` épingle chaque outil sur un commit relu, jamais sur un `main` mobile. `versions` montre la version installée de chacun et signale ceux qui sont en retard sur GitHub.
 * **Un processus séparé à chaque fois :** chaque appel lance `python -m <module de cet écosystème> --cli ...` comme son propre interpréteur ; quatre programmes argparse pouvant chacun appeler `sys.exit()` se gêneraient dans un même processus.
+* **SYNWAVE et NEXUSWAVE n'ont pas encore de version publiée :** aucun n'a son propre outil, donc `status` liste seulement les dépôts de l'espace de travail qui contiennent `synwave.project.json` ou `nexuswave.project.json`, avec la version de chaque manifeste, sans lancer de processus ni interroger GitHub ; `versions` dit la même chose, et `install` et `update` les refusent avec le code de sortie 64.
 * **`status --ecosystem all` :** lance les quatre contrôles d'état en même temps, imprime chaque rapport en entier dans un ordre fixe et dit lesquels ont échoué sans s'arrêter au premier.
 * **`install` et `update` exigent toujours un écosystème et un nom de projet :** il n'y a pas de « tout mettre à jour dans tous les écosystèmes », la même position que chaque outil.
-* **Une fenêtre :** sans argument, une fenêtre Qt Quick montre une carte par écosystème et un journal, ouvre l'outil de mise à jour propre à chaque écosystème et lui demande son état, en huit langues.
+* **Une fenêtre :** sans argument, une fenêtre Qt Quick montre une carte par écosystème (six) et un journal, ouvre l'outil de mise à jour propre à chaque écosystème et lui demande son état, en huit langues.
 
 ### 📦 Sans GitHub (par défaut)
 
@@ -83,7 +84,7 @@ electro-hobby-3d-updater status --ecosystem eh3d
 
 ## 🧩 Rôle dans Electro Hobby 3D
 
-ELECTRO-HOBBY-3D-UPDATER est la cinquième pièce de la famille des outils de mise à jour d'Electro Hobby 3D et se place au-dessus des quatre écosystèmes : il enveloppe les quatre autres au lieu d'en remplacer un. C'est le seul endroit où une personne qui travaille avec plus d'un écosystème peut les voir tous et choisir celui à mettre à jour.
+ELECTRO-HOBBY-3D-UPDATER est la cinquième pièce de la famille des outils de mise à jour d'Electro Hobby 3D et se place au-dessus des écosystèmes : il enveloppe les quatre autres au lieu d'en remplacer un. C'est le seul endroit où une personne qui travaille avec plus d'un écosystème peut les voir tous et choisir celui à mettre à jour.
 
 ## 🏛️ Architecture
 
@@ -122,7 +123,7 @@ Rien n'est à configurer ; les options de la ligne de commande sont toute la con
 
 | Option | Défaut | Plage | Ce qu'elle fait |
 |---|---|---|---|
-| `--ecosystem` | aucun | `hydra-umc`, `urtc`, `armor` ou `eh3d` ; `all` seulement pour `status` | quel outil fait le travail |
+| `--ecosystem` | aucun | `hydra-umc`, `urtc`, `armor`, `eh3d`, `synwave` ou `nexuswave` (les deux derniers sans outil pour l'instant) ; `all` seulement pour `status` | quel outil fait le travail |
 | `--workspace` | le dossier parent de cet outil | un dossier | l'espace de travail que chaque outil parcourt (toujours transmis) |
 | `--offline` (`status`, `versions`) | désactivé | activé ou désactivé | sauter le contrôle de GitHub |
 | `source_base_url` dans `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | une adresse `https://` ou un dossier de cet ordinateur | d'où `versions` lit le `pyproject.toml` de chaque outil de mise à jour (`<base>/<dépôt>/main/pyproject.toml`, ou `<dossier>/<dépôt>/pyproject.toml`), pour un miroir ; toute autre valeur n'est pas utilisée. Les dépendances épinglées sont récupérées par git, donc `git config url.<miroir>.insteadOf https://github.com/` les envoie aussi vers un miroir, et le commit épinglé doit toujours correspondre |
@@ -149,7 +150,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 Tests
 
-La suite compte 118 tests qui réussissent (`pytest tests`), et deux autres qui sont ignorés quand PySide6 n'est pas installé. Ils tournent contre un exécuteur de processus simulé, sans réseau ni vrai sous-processus, et couvrent : le registre a exactement les quatre écosystèmes ; `status` lance le bon module et transmet `--offline` ; `status --ecosystem all` lance chaque écosystème une fois, les imprime dans l'ordre, les lance en même temps et ne s'arrête jamais au premier échec ; `install` et `update` exigent un écosystème et un projet et rejettent `all` ; un outil qui échoue transmet son propre code de sortie ; l'espace de travail est par défaut le dossier parent ; `versions` indique les versions installées, signale un outil en retard et ne contacte jamais GitHub avec `--offline` ; un outil qui se bloque est arrêté avec un message clair et un délai de zéro veut dire sans limite ; et les textes de la fenêtre existent dans les huit langues. La CI exécute `python tools/ci_validate.py` (manifeste, version, journal des modifications et parité des README) puis `python tools/build_test.py`, qui compile chaque source et exécute la suite. La CI exécute aussi la suite sous Python 3.10 et 3.13, la plus ancienne et la plus récente que le paquet promet, et un test de `tools/` vérifie que le code se lit toujours avec la grammaire de la plus ancienne.
+La suite compte 124 tests qui réussissent (`pytest tests`), et trois autres qui sont ignorés quand PySide6 n'est pas installé. Ils tournent contre un exécuteur de processus simulé, sans réseau ni vrai sous-processus, et couvrent : le registre a les six écosystèmes dans l'ordre, et les deux sans outil sont listés comme sans version publiée, ne lancent aucun processus et refusent `install` et `update` ; `status` lance le bon module et transmet `--offline` ; `status --ecosystem all` lance chaque écosystème une fois, les imprime dans l'ordre, les lance en même temps et ne s'arrête jamais au premier échec ; `install` et `update` exigent un écosystème et un projet et rejettent `all` ; un outil qui échoue transmet son propre code de sortie ; l'espace de travail est par défaut le dossier parent ; `versions` indique les versions installées, signale un outil en retard et ne contacte jamais GitHub avec `--offline` ; un outil qui se bloque est arrêté avec un message clair et un délai de zéro veut dire sans limite ; et les textes de la fenêtre existent dans les huit langues. La CI exécute `python tools/ci_validate.py` (manifeste, version, journal des modifications et parité des README) puis `python tools/build_test.py`, qui compile chaque source et exécute la suite. La CI exécute aussi la suite sous Python 3.10 et 3.13, la plus ancienne et la plus récente que le paquet promet, et un test de `tools/` vérifie que le code se lit toujours avec la grammaire de la plus ancienne.
 
 ## 🏗️ Compilation et publication
 
@@ -177,10 +178,11 @@ La version se trouve dans `pyproject.toml`, dans `electro-hobby-3d.project.json`
 ```text
 ELECTRO-HOBBY-3D-UPDATER/
 ├── src/electro_hobby_3d_updater/
-│   ├── ecosystems.py                            le seul endroit qui nomme les quatre écosystèmes
+│   ├── ecosystems.py                            le seul endroit qui nomme les six écosystèmes
 │   ├── main.py                                  la ligne de commande, le routage et les versions
 │   ├── children.py                              comment le texte des programmes de mise à jour est écrit et lu
 │   ├── local.py                                 sans GitHub : la source locale et install-updaters
+│   ├── unpublished.py                           liste les écosystèmes encore sans outil
 │   ├── qt_gui.py qml/                           la fenêtre Qt Quick et son QML
 │   ├── i18n.py                                  les mots de la fenêtre en huit langues
 │   └── assets/                                  l'icône du programme

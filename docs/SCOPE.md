@@ -1,6 +1,6 @@
 # ELECTRO-HOBBY-3D-UPDATER: scope
 
-Status: **host-test**. ELECTRO-HOBBY-3D-UPDATER is a command line and a window that hand a job to the updater of one of the four ecosystems. It is tried on a computer against a fake process runner, and by hand by the maintainer on his own repositories: `status` has run for real and `install` once; `update` has not. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
+Status: **host-test**. ELECTRO-HOBBY-3D-UPDATER is a command line and a window that hand a job to the updater of one of the ecosystems. It is tried on a computer against a fake process runner, and by hand by the maintainer on his own repositories: `status` has run for real and `install` once; `update` has not. This page says what it is for, what it will not do and where it sits among the other programs of the suite.
 
 ## Purpose
 
@@ -8,17 +8,18 @@ The one place from which a person who works with more than one ecosystem of Elec
 
 ## What it does
 
-* Runs `status` for one ecosystem, or for all four at the same time, and prints each report whole in a fixed order, saying which failed without stopping at the first.
+* Runs `status` for one ecosystem, or for all of them (the updaters at the same time), and prints each report whole in a fixed order, saying which failed without stopping at the first.
 * Hands `install` and `update` over to the updater of exactly one ecosystem with exactly one project name, and passes on the exit code of that updater.
 * Refuses a project name that looks like an option before anything runs, and forwards the workspace explicitly (by default the parent folder of the tool).
 * Stops an updater that does not finish within a time limit, together with the processes it started.
 * Shows with `versions` the installed version of each updater and flags one that is behind the published one; `tools/check_pins.py` does the same for the pins of the repository.
+* Lists the repositories of an ecosystem that has no updater yet (SYNWAVE, NEXUSWAVE) as having no published versions, from the manifests of the workspace only.
 * Opens a window (a card per ecosystem and a log, in eight languages) when it is run without arguments.
 
 ## What it will not do
 
 * No update of everything across the ecosystems: `install` and `update` take one ecosystem and one project, and `all` is only for `status`.
-* No discovery of projects: each ecosystem finds its own through the manifest of each repository.
+* No discovery of projects to install or update: each ecosystem finds its own through the manifest of each repository.
 * No signature check of its own: unsigned revisions are left to the updater that is run, which asks for its own confirmation.
 * No control of any machine, and no change of anything on its own.
 

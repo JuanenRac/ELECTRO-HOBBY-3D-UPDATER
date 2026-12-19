@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **SYNWAVE and NEXUSWAVE are covered, with no published versions yet:** they follow EH3D in the registry, the command line and the window (HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, NEXUSWAVE). Neither has an updater of its own, so `status` only lists the repositories of the workspace that hold their manifest, with its version; `versions` says they have no published versions; `install` and `update` refuse them with exit code 64. No process is started and nothing is asked of GitHub for them.
+- **The window has six cards in three columns,** with the colours of the two new ecosystems (SYNWAVE: white, silver, red and black; NEXUSWAVE: white, silver and blue) and a larger minimum size.
+
 ## [0.1.9] - Pinned to the latest releases of the four updaters
 
 - **No workflow runs on a timer any more:** the scheduled triggers (and the notice sent to the central dashboard, where there was one) are removed, so GitHub Actions only works on the software of this repository when it changes or when a person starts it.

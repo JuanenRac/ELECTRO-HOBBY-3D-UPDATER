@@ -6,7 +6,7 @@
 
 <p align="center"><a href="README.md">🇺🇸 English</a> | <a href="README_spa.md">🇪🇸 Español</a> | <a href="README_fra.md">🇫🇷 Français</a> | <a href="README_ita.md">🇮🇹 Italiano</a> | <a href="README_deu.md">🇩🇪 Deutsch</a> | 🇨🇳 <b>中文</b> | <a href="README_jpn.md">🇯🇵 日本語</a> | <a href="README_por.md">🇵🇹 Português</a></p>
 
-### 面向 Electro Hobby 3D 全部四个生态系统的一个命令行和一个窗口：选择一个系统，通过该系统已有的更新器下载并更新其软件包
+### 面向 Electro Hobby 3D 各个生态系统的一个命令行和一个窗口：选择一个系统，通过该系统已有的更新器下载并更新其软件包
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
@@ -18,7 +18,7 @@
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行四个）。分派及其构造的命令已测试（用模拟的进程运行器，118 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。
+**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。其中四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行四个）。分派及其构造的命令已测试（用模拟的进程运行器，124 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。
 
 ---
 
@@ -44,8 +44,8 @@
 
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
-| 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。 |
-| 测试 | 🟢 | 118 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 2 个被跳过。 |
+| 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。SYNWAVE 和 NEXUSWAVE 尚无更新器，仅列出。 |
+| 测试 | 🟢 | 124 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过。 |
 | 真实使用 | 🟠 | `status` 已对其中三个生态系统的真实检出运行过，`install` 在干净环境中运行过一次；`update` 尚未真实运行。 |
 | 窗口 | 🟡 | 窗口（每个生态系统一张卡片、一个日志、八种语言）会打开每个生态系统自己的更新器；其文本和线程规则已测试，其余只靠手工检查。 |
 | 集成 | 🟠 | 对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本分派器在真实检出上运行过。 |
@@ -55,13 +55,14 @@
 
 ## 🎯 概述
 
-* **一个工具，四个生态系统：** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER)、[URTC](https://github.com/JuanenRac/URTC-UPDATER)、[A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) 和 [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) 各有自己的、独立测试过的更新器。本项目不重新实现其中任何一个：它把四个都作为依赖安装，并把 `--ecosystem hydra-umc|urtc|armor|eh3d` 分派给对应的那一个。
-* **发现仍由各个更新器负责：** 每个生态系统通过每个仓库的清单（`hydra-umc.project.json`、`urtc.project.json`、`armor.project.json`、`eh3d.project.json`）找到自己的项目，所以新仓库只要有清单就会出现在它的生态系统中，这个工具里没有任何项目列表。本工具自己的清单 `electro-hobby-3d.project.json` 按设计不属于四者中的任何一个。
+* **一个工具，六个生态系统：** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER)、[URTC](https://github.com/JuanenRac/URTC-UPDATER)、[A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) 和 [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) 各有自己的、独立测试过的更新器。本项目不重新实现其中任何一个：它把四个都作为依赖安装，并把 `--ecosystem hydra-umc|urtc|armor|eh3d` 分派给对应的那一个。
+* **发现仍由各个更新器负责：** 每个生态系统通过每个仓库的清单（`hydra-umc.project.json`、`urtc.project.json`、`armor.project.json`、`eh3d.project.json`）找到自己的项目，所以新仓库只要有清单就会出现在它的生态系统中，这个工具里没有任何项目列表。本工具自己的清单 `electro-hobby-3d.project.json` 按设计不属于任何一个生态系统。
 * **固定且经过审阅的依赖：** `pyproject.toml` 把每个更新器固定到经过审阅的提交，而不是移动的 `main`。`versions` 显示每个更新器已安装的版本，并标出落后于 GitHub 的。
 * **每次都是独立进程：** 每次调用都把 `python -m <该生态系统的模块> --cli ...` 作为独立解释器运行；四个都可能调用 `sys.exit()` 的 argparse 程序若放在同一进程中会互相破坏。
+* **SYNWAVE 和 NEXUSWAVE 尚无已发布的版本：** 两者都没有自己的更新器，因此 `status` 只列出工作区中包含 `synwave.project.json` 或 `nexuswave.project.json` 的仓库及各清单中的版本，不启动任何进程，也不查询 GitHub；`versions` 给出同样的说明，`install` 和 `update` 会以退出码 64 拒绝它们。
 * **`status --ecosystem all`：** 同时运行四个状态检查，按固定顺序完整打印每份报告，并说明哪些失败了，而不是在第一个失败处停下。
 * **`install` 和 `update` 始终需要一个生态系统和一个项目名称：** 没有“跨所有生态系统更新全部”，与每个更新器的立场相同。
-* **窗口：** 不带参数时，Qt Quick 窗口为每个生态系统显示一张卡片和一个日志，打开每个生态系统自己的更新器并询问其状态，支持八种语言。
+* **窗口：** 不带参数时，Qt Quick 窗口为每个生态系统（共六个）显示一张卡片和一个日志，打开每个生态系统自己的更新器并询问其状态，支持八种语言。
 
 ### 📦 无需 GitHub（默认）
 
@@ -83,7 +84,7 @@ electro-hobby-3d-updater status --ecosystem eh3d
 
 ## 🧩 在 Electro Hobby 3D 中的角色
 
-ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员，位于四个生态系统之上：它包装另外四个而不是取代其中任何一个。对于同时使用多个生态系统的人来说，这是能看到全部并选择要更新哪个的唯一地方。
+ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员，位于各生态系统之上：它包装另外四个而不是取代其中任何一个。对于同时使用多个生态系统的人来说，这是能看到全部并选择要更新哪个的唯一地方。
 
 ## 🏛️ 架构
 
@@ -122,7 +123,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员�
 
 | 选项 | 默认值 | 范围 | 作用 |
 |---|---|---|---|
-| `--ecosystem` | 无 | `hydra-umc`、`urtc`、`armor` 或 `eh3d`；`all` 仅用于 `status` | 由哪个更新器来工作 |
+| `--ecosystem` | 无 | `hydra-umc`、`urtc`、`armor`、`eh3d`、`synwave` 或 `nexuswave`（后两者尚无更新器）；`all` 仅用于 `status` | 由哪个更新器来工作 |
 | `--workspace` | 本工具的上级文件夹 | 一个文件夹 | 每个更新器扫描的工作区（总是被转发） |
 | `--offline`（`status`、`versions`） | 关 | 开或关 | 跳过 GitHub 检查 |
 | `~/.electro_hobby_3d_updater_settings.json` 中的 `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | 一个 `https://` 地址或本机的一个文件夹 | `versions` 读取各更新器 `pyproject.toml` 的位置（`<base>/<仓库>/main/pyproject.toml` 或 `<文件夹>/<仓库>/pyproject.toml`），用于镜像；其他值不会被使用。固定的依赖由 git 获取，因此 `git config url.<镜像>.insteadOf https://github.com/` 也会把它们转向镜像，而固定的提交仍须一致 |
@@ -149,7 +150,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 测试
 
-测试共 118 个通过（`pytest tests`），另有 2 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表恰好包含四个生态系统；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。
+测试共 124 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含六个生态系统，没有更新器的两个显示为尚无已发布版本、不启动进程并拒绝 `install` 和 `update`；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。
 
 ## 🏗️ 构建与发布
 
@@ -177,10 +178,11 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 ```text
 ELECTRO-HOBBY-3D-UPDATER/
 ├── src/electro_hobby_3d_updater/
-│   ├── ecosystems.py                            唯一命名四个生态系统的地方
+│   ├── ecosystems.py                            唯一命名六个生态系统的地方
 │   ├── main.py                                  命令行、分派和版本
 │   ├── children.py                              更新器的文本如何写出和读取
 │   ├── local.py                                 无需 GitHub：本地来源与 install-updaters
+│   ├── unpublished.py                           列出尚无更新器的生态系统
 │   ├── qt_gui.py qml/                           Qt Quick 窗口及其 QML
 │   ├── i18n.py                                  八种语言的窗口文字
 │   └── assets/                                  程序图标

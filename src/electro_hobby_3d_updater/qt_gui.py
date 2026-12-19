@@ -5,8 +5,9 @@
 # =============================================================================
 """The visual window of this tool, in the same family as the HYDRA-UMC, URTC, A.R.M.O.R. and EH3D updaters.
 
-It is still only a dispatcher: it shows the four ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
-`python -m <module> --cli status` that main.py runs). Nothing here discovers, installs or updates anything by itself.
+It is still only a dispatcher: it shows the six ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
+`python -m <module> --cli status` that main.py runs). An ecosystem without an updater yet is listed from the manifests of the workspace as having no published versions.
+Nothing here installs or updates anything by itself.
 
 PySide6 is imported only when the window is opened; the command line keeps needing nothing but the standard library.
 """
@@ -25,13 +26,15 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from . import __version__
+from . import __version__, unpublished
 from .children import CAPTURED_TEXT, child_environment
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
 from .main import workspace_arguments
 
-ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff"}
+ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "synwave": "#ff5a5f", "nexuswave": "#4d9bff"}
+#: The colours of the bar at the top of a card, for the ecosystems that have several (white, silver and their own).
+STRIPES = {"synwave": ["#ffffff", "#c0c7d0", "#e5383b", "#05070a"], "nexuswave": ["#ffffff", "#c0c7d0", "#2f7de1"]}
 
 
 def installed(module: str) -> bool:
@@ -78,7 +81,18 @@ class Bridge(QObject):
 
     @Property("QVariantList", constant=True)
     def ecosystems(self) -> list:
-        return [{"key": item.key, "name": item.display_name, "manifest": item.manifest_file, "accent": ACCENTS.get(item.key, "#38d4e6"), "available": installed(item.module)} for item in ECOSYSTEMS]
+        return [
+            {
+                "key": item.key,
+                "name": item.display_name,
+                "manifest": item.manifest_file,
+                "accent": ACCENTS.get(item.key, "#38d4e6"),
+                "stripes": STRIPES.get(item.key, [ACCENTS.get(item.key, "#38d4e6")]),
+                "hasUpdater": item.has_updater,
+                "available": item.has_updater and installed(item.module),
+            }
+            for item in ECOSYSTEMS
+        ]
 
     @Property(str, notify=logChanged)
     def log(self) -> str:
@@ -121,6 +135,9 @@ class Bridge(QObject):
         ecosystem = ECOSYSTEMS_BY_KEY.get(key)
         if ecosystem is None:
             return
+        if not ecosystem.has_updater:
+            self._add(f"{ecosystem.display_name}: {text(self._language, 'unpublished')}")
+            return
         if not installed(ecosystem.module):
             self._add(f"{ecosystem.display_name}: {text(self._language, 'missing')}")
             return
@@ -151,6 +168,9 @@ class Bridge(QObject):
             for key in keys:
                 ecosystem = ECOSYSTEMS_BY_KEY[key]
                 self._add(f"=== {ecosystem.display_name} ===")
+                if not ecosystem.has_updater:
+                    self._list_unpublished(ecosystem)
+                    continue
                 if not installed(ecosystem.module):
                     self._add(text(self._language, "missing"))
                     continue
@@ -166,6 +186,14 @@ class Bridge(QObject):
                 self._add(text(self._language, "done") if done.returncode == 0 else f"{text(self._language, 'failed')} ({done.returncode})")
         finally:
             self._set_busy(False)
+
+    def _list_unpublished(self, ecosystem) -> None:
+        """Reads the manifests of the workspace only: no process is started and no source is asked."""
+        self._add(text(self._language, "unpublished"))
+        found = unpublished.repositories(Path(self._workspace), ecosystem.manifest_file)
+        for name, version in found:
+            self._add(f"  {name}  {version}")
+        self._add(f"{text(self._language, 'repositories')}: {len(found)}")
 
     def _add(self, line: str) -> None:
         self._lineAdded.emit(line)

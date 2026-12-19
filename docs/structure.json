@@ -24,14 +24,14 @@
       "rows": [
         {
           "desc": {
-            "en": "the one place that names the four ecosystems",
-            "es": "el único sitio que nombra los cuatro ecosistemas",
-            "de": "der eine Ort, der die vier Ökosysteme benennt",
-            "fr": "le seul endroit qui nomme les quatre écosystèmes",
-            "it": "l'unico posto che nomina i quattro ecosistemi",
-            "ja": "4 つのエコシステムの名前を定める唯一の場所",
-            "zh": "唯一命名四个生态系统的地方",
-            "pt": "o único sítio que nomeia os quatro ecossistemas"
+            "en": "the one place that names the six ecosystems",
+            "es": "el único sitio que nombra los seis ecosistemas",
+            "de": "der eine Ort, der die sechs Ökosysteme benennt",
+            "fr": "le seul endroit qui nomme les six écosystèmes",
+            "it": "l'unico posto che nomina i sei ecosistemi",
+            "ja": "6 つのエコシステムの名前を定める唯一の場所",
+            "zh": "唯一命名六个生态系统的地方",
+            "pt": "o único sítio que nomeia os seis ecossistemas"
           },
           "name": "ecosystems.py"
         },
@@ -72,6 +72,19 @@
             "ja": "GitHub なし：ローカル取得元と install-updaters",
             "zh": "无需 GitHub：本地来源与 install-updaters",
             "pt": "sem o GitHub: a origem local e install-updaters"
+          }
+        },
+        {
+          "name": "unpublished.py",
+          "desc": {
+            "en": "lists the ecosystems that have no updater yet",
+            "es": "lista los ecosistemas que aún no tienen actualizador",
+            "de": "listet Ökosysteme ohne eigenen Updater auf",
+            "fr": "liste les écosystèmes encore sans outil",
+            "it": "elenca gli ecosistemi ancora senza aggiornatore",
+            "ja": "更新ツールがまだないエコシステムの一覧",
+            "zh": "列出尚无更新器的生态系统",
+            "pt": "lista os ecossistemas ainda sem atualizador"
           }
         },
         {
@@ -143,6 +156,19 @@
             "pt": "o registo, status, install, update, versions, limites de tempo e textos da janela"
           },
           "name": "test_main.py"
+        },
+        {
+          "name": "test_unpublished.py",
+          "desc": {
+            "en": "tests of the ecosystems without an updater",
+            "es": "pruebas de los ecosistemas sin actualizador",
+            "de": "Tests der Ökosysteme ohne Updater",
+            "fr": "tests des écosystèmes sans outil",
+            "it": "test degli ecosistemi senza aggiornatore",
+            "ja": "更新ツールのないエコシステムのテスト",
+            "zh": "无更新器生态系统的测试",
+            "pt": "testes dos ecossistemas sem atualizador"
+          }
         },
         {
           "name": "test_requirements.py",

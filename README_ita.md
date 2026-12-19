@@ -6,7 +6,7 @@
 
 <p align="center"><a href="README.md">🇺🇸 English</a> | <a href="README_spa.md">🇪🇸 Español</a> | <a href="README_fra.md">🇫🇷 Français</a> | 🇮🇹 <b>Italiano</b> | <a href="README_deu.md">🇩🇪 Deutsch</a> | <a href="README_zho.md">🇨🇳 中文</a> | <a href="README_jpn.md">🇯🇵 日本語</a> | <a href="README_por.md">🇵🇹 Português</a></p>
 
-### Una riga di comando e una finestra per tutti e quattro gli ecosistemi di Electro Hobby 3D: scegli un sistema, scarica e aggiorna i suoi pacchetti con l'aggiornatore che quel sistema ha già
+### Una riga di comando e una finestra per gli ecosistemi di Electro Hobby 3D: scegli un sistema, scarica e aggiorna i suoi pacchetti con l'aggiornatore che quel sistema ha già
 
 <p align="center">
   <img src="https://img.shields.io/badge/License-GPL%203.0--or--later-blue.svg" alt="GPL 3.0 or later">
@@ -18,7 +18,7 @@
 
 ---
 
-**Verifica di onestà - cosa funziona oggi:** questo è un dispatcher sottile, non una quinta implementazione del rilevamento degli ecosistemi: non ha logica propria di analisi dei manifesti, installazione o aggiornamento. Ciascuno dei quattro ecosistemi ha il proprio aggiornatore, che trova i suoi progetti tramite il manifesto `<ecosistema>.project.json` di ogni repository; questo strumento installa i quattro come dipendenze fissate ed esegue quello che scegli come processo separato (`status` per tutti e quattro insieme). Il dispatching e i comandi che costruisce sono provati (passano 118 test, con un esecutore di processi finto). `status --ecosystem all` è stato eseguito davvero su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito (un progetto clonato, costruito, provato e promosso dall'aggiornatore di A.R.M.O.R.); `update` non è stato eseguito davvero, e il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo strumento su una copia reale.
+**Verifica di onestà - cosa funziona oggi:** questo è un dispatcher sottile, non una quinta implementazione del rilevamento degli ecosistemi: non ha logica propria di analisi dei manifesti, installazione o aggiornamento. Quattro degli ecosistemi hanno il proprio aggiornatore, che trova i suoi progetti tramite il manifesto `<ecosistema>.project.json` di ogni repository; questo strumento installa i quattro come dipendenze fissate ed esegue quello che scegli come processo separato (`status` per tutti e quattro insieme). Il dispatching e i comandi che costruisce sono provati (passano 124 test, con un esecutore di processi finto). `status --ecosystem all` è stato eseguito davvero su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito (un progetto clonato, costruito, provato e promosso dall'aggiornatore di A.R.M.O.R.); `update` non è stato eseguito davvero, e il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo strumento su una copia reale.
 
 ---
 
@@ -44,8 +44,8 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 
 | Area | Stato | Cosa significa qui |
 |---|---|---|
-| Software | 🟡 | Un dispatcher sottile: non ha logica propria di rilevamento, installazione o aggiornamento e passa `--ecosystem hydra-umc\|urtc\|armor\|eh3d` all'aggiornatore di ciascun ecosistema, che installa come dipendenze fissate. |
-| Test | 🟢 | Passano 118 test (`pytest`) contro un esecutore di processi finto; altri due vengono saltati quando PySide6 non è installato. |
+| Software | 🟡 | Un dispatcher sottile: non ha logica propria di rilevamento, installazione o aggiornamento e passa `--ecosystem hydra-umc\|urtc\|armor\|eh3d` all'aggiornatore di ciascun ecosistema, che installa come dipendenze fissate. SYNWAVE e NEXUSWAVE non hanno ancora un aggiornatore e vengono solo elencati. |
+| Test | 🟢 | Passano 124 test (`pytest`) contro un esecutore di processi finto; altri tre vengono saltati quando PySide6 non è installato. |
 | Uso reale | 🟠 | `status` è stato eseguito su una copia reale di tre degli ecosistemi e `install` una volta da un ambiente pulito; `update` non è stato eseguito davvero. |
 | Finestra | 🟡 | La finestra (una scheda per ecosistema, un registro, otto lingue) apre l'aggiornatore proprio di ogni ecosistema; i suoi testi e le sue regole sui thread sono provati, il resto solo a mano. |
 | Integrazione | 🟠 | Il passaggio all'aggiornatore di EH3D è stato aggiunto dai test di quell'aggiornatore e non è stato eseguito tramite questo dispatcher su una copia reale. |
@@ -55,13 +55,14 @@ Ogni riga è una parte di questo repository e il semaforo dice a che punto è og
 
 ## 🎯 Panoramica
 
-* **Uno strumento, quattro ecosistemi:** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) ed [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) hanno ciascuno il proprio aggiornatore, provato separatamente. Questo progetto non reimplementa nulla di ciò: installa tutti e quattro come dipendenze e passa `--ecosystem hydra-umc|urtc|armor|eh3d` a quello corrispondente.
-* **Il rilevamento resta in ogni aggiornatore:** ogni ecosistema trova i suoi progetti tramite il manifesto di ogni repository (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), quindi un nuovo repository compare nel suo ecosistema avendo un manifesto e nulla in questo strumento elenca i progetti. Il manifesto di questo strumento, `electro-hobby-3d.project.json`, non appartiene a nessuno dei quattro per progetto.
+* **Uno strumento, sei ecosistemi:** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) ed [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) hanno ciascuno il proprio aggiornatore, provato separatamente. Questo progetto non reimplementa nulla di ciò: installa tutti e quattro come dipendenze e passa `--ecosystem hydra-umc|urtc|armor|eh3d` a quello corrispondente.
+* **Il rilevamento resta in ogni aggiornatore:** ogni ecosistema trova i suoi progetti tramite il manifesto di ogni repository (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), quindi un nuovo repository compare nel suo ecosistema avendo un manifesto e nulla in questo strumento elenca i progetti. Il manifesto di questo strumento, `electro-hobby-3d.project.json`, non appartiene a nessuno degli ecosistemi per progetto.
 * **Dipendenze fissate e riviste:** `pyproject.toml` fissa ogni aggiornatore a un commit rivisto, mai a un `main` che si muove. `versions` mostra la versione installata di ciascuno e segnala quelli indietro rispetto a GitHub.
 * **Un processo separato ogni volta:** ogni chiamata esegue `python -m <modulo di quell'ecosistema> --cli ...` come interprete a sé; quattro programmi argparse che possono chiamare `sys.exit()` si disturberebbero a vicenda in un solo processo.
+* **SYNWAVE e NEXUSWAVE non hanno ancora versioni pubblicate:** nessuno dei due ha un aggiornatore proprio, quindi `status` elenca soltanto i repository dell'area di lavoro che contengono `synwave.project.json` o `nexuswave.project.json`, con la versione di ogni manifesto, senza avviare processi né interrogare GitHub; `versions` dice lo stesso, e `install` e `update` li rifiutano con il codice di uscita 64.
 * **`status --ecosystem all`:** esegue i quattro controlli di stato insieme, stampa ogni rapporto per intero in un ordine fisso e dice quali sono falliti senza fermarsi al primo.
 * **`install` e `update` richiedono sempre un ecosistema e un nome di progetto:** non esiste «aggiorna tutto in tutti gli ecosistemi», la stessa posizione di ogni aggiornatore.
-* **Una finestra:** senza argomenti, una finestra Qt Quick mostra una scheda per ecosistema e un registro, apre l'aggiornatore proprio di ogni ecosistema e gli chiede il suo stato, in otto lingue.
+* **Una finestra:** senza argomenti, una finestra Qt Quick mostra una scheda per ecosistema (sei) e un registro, apre l'aggiornatore proprio di ogni ecosistema e gli chiede il suo stato, in otto lingue.
 
 ### 📦 Senza GitHub (predefinito)
 
@@ -83,7 +84,7 @@ electro-hobby-3d-updater status --ecosystem eh3d
 
 ## 🧩 Ruolo in Electro Hobby 3D
 
-ELECTRO-HOBBY-3D-UPDATER è il quinto pezzo della famiglia di aggiornatori di Electro Hobby 3D e sta sopra i quattro ecosistemi: avvolge gli altri quattro invece di sostituirne uno. È l'unico posto in cui chi lavora con più di un ecosistema può vederli tutti e scegliere quale aggiornare.
+ELECTRO-HOBBY-3D-UPDATER è il quinto pezzo della famiglia di aggiornatori di Electro Hobby 3D e sta sopra gli ecosistemi: avvolge gli altri quattro invece di sostituirne uno. È l'unico posto in cui chi lavora con più di un ecosistema può vederli tutti e scegliere quale aggiornare.
 
 ## 🏛️ Architettura
 
@@ -122,7 +123,7 @@ Non c'è nulla da configurare; le opzioni della riga di comando sono l'intera co
 
 | Opzione | Predefinito | Intervallo | Cosa fa |
 |---|---|---|---|
-| `--ecosystem` | nessuno | `hydra-umc`, `urtc`, `armor` o `eh3d`; `all` solo per `status` | quale aggiornatore fa il lavoro |
+| `--ecosystem` | nessuno | `hydra-umc`, `urtc`, `armor`, `eh3d`, `synwave` o `nexuswave` (gli ultimi due ancora senza aggiornatore); `all` solo per `status` | quale aggiornatore fa il lavoro |
 | `--workspace` | la cartella madre di questo strumento | una cartella | l'area di lavoro che ogni aggiornatore scansiona (sempre inoltrata) |
 | `--offline` (`status`, `versions`) | disattivato | attivato o disattivato | saltare il controllo di GitHub |
 | `source_base_url` in `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | un indirizzo `https://` o una cartella di questo computer | da dove `versions` legge il `pyproject.toml` di ogni aggiornatore (`<base>/<repository>/main/pyproject.toml`, o `<cartella>/<repository>/pyproject.toml`), per un mirror; qualsiasi altro valore non è usato. Le dipendenze fissate le scarica git, quindi `git config url.<mirror>.insteadOf https://github.com/` manda anche loro a un mirror, e il commit fissato deve continuare a corrispondere |
@@ -149,7 +150,7 @@ electro-hobby-3d-updater update  --ecosystem hydra-umc HYDRA-UMC-SERVER
 
 ## 🧪 Test
 
-La suite ha 118 test che passano (`pytest tests`), e due che vengono saltati quando PySide6 non è installato. Girano contro un esecutore di processi finto, senza rete né sottoprocessi reali, e coprono: il registro ha esattamente i quattro ecosistemi; `status` esegue il modulo giusto e inoltra `--offline`; `status --ecosystem all` esegue ogni ecosistema una volta, li stampa in ordine, li esegue insieme e non si ferma mai al primo fallimento; `install` e `update` richiedono un ecosistema e un progetto e rifiutano `all`; un aggiornatore che fallisce passa il proprio codice di uscita; l'area di lavoro è per impostazione predefinita la cartella madre; `versions` riporta le versioni installate, segnala un aggiornatore indietro e non contatta mai GitHub con `--offline`; un aggiornatore che si blocca viene fermato con un messaggio chiaro e un limite di tempo pari a zero significa nessun limite; e i testi della finestra esistono in tutte e otto le lingue. La CI esegue `python tools/ci_validate.py` (manifesto, versione, registro delle modifiche e parità dei README) e poi `python tools/build_test.py`, che compila ogni sorgente ed esegue la suite. La CI esegue anche la suite su Python 3.10 e 3.13, la più vecchia e la più nuova che il pacchetto promette, e un test in `tools/` verifica che il codice sia ancora letto dalla grammatica della più vecchia.
+La suite ha 124 test che passano (`pytest tests`), e tre che vengono saltati quando PySide6 non è installato. Girano contro un esecutore di processi finto, senza rete né sottoprocessi reali, e coprono: il registro ha i sei ecosistemi in ordine, e i due senza aggiornatore sono elencati come senza versioni pubblicate, non avviano processi e rifiutano `install` e `update`; `status` esegue il modulo giusto e inoltra `--offline`; `status --ecosystem all` esegue ogni ecosistema una volta, li stampa in ordine, li esegue insieme e non si ferma mai al primo fallimento; `install` e `update` richiedono un ecosistema e un progetto e rifiutano `all`; un aggiornatore che fallisce passa il proprio codice di uscita; l'area di lavoro è per impostazione predefinita la cartella madre; `versions` riporta le versioni installate, segnala un aggiornatore indietro e non contatta mai GitHub con `--offline`; un aggiornatore che si blocca viene fermato con un messaggio chiaro e un limite di tempo pari a zero significa nessun limite; e i testi della finestra esistono in tutte e otto le lingue. La CI esegue `python tools/ci_validate.py` (manifesto, versione, registro delle modifiche e parità dei README) e poi `python tools/build_test.py`, che compila ogni sorgente ed esegue la suite. La CI esegue anche la suite su Python 3.10 e 3.13, la più vecchia e la più nuova che il pacchetto promette, e un test in `tools/` verifica che il codice sia ancora letto dalla grammatica della più vecchia.
 
 ## 🏗️ Compilazione e rilascio
 
@@ -177,10 +178,11 @@ La versione sta in `pyproject.toml`, in `electro-hobby-3d.project.json` e nel pa
 ```text
 ELECTRO-HOBBY-3D-UPDATER/
 ├── src/electro_hobby_3d_updater/
-│   ├── ecosystems.py                            l'unico posto che nomina i quattro ecosistemi
+│   ├── ecosystems.py                            l'unico posto che nomina i sei ecosistemi
 │   ├── main.py                                  la riga di comando, il dispatching e le versioni
 │   ├── children.py                              come si scrive e si legge il testo degli aggiornatori
 │   ├── local.py                                 senza GitHub: l'origine locale e install-updaters
+│   ├── unpublished.py                           elenca gli ecosistemi ancora senza aggiornatore
 │   ├── qt_gui.py qml/                           la finestra Qt Quick e il suo QML
 │   ├── i18n.py                                  le parole della finestra in otto lingue
 │   └── assets/                                  l'icona del programma

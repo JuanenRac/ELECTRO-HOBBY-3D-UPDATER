@@ -1,6 +1,6 @@
 # AGENTS.md: rules for anyone who changes ELECTRO-HOBBY-3D-UPDATER
 
-ELECTRO-HOBBY-3D-UPDATER: one command line and one window for the four updaters of the ecosystems. Software licence: GPL-3.0-or-later; every source file starts with its header.
+ELECTRO-HOBBY-3D-UPDATER: one command line and one window for the updaters of the ecosystems. Software licence: GPL-3.0-or-later; every source file starts with its header.
 
 ## 1. Before you start
 

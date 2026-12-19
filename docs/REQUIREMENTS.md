@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 38 requirements: 33 implemented, 1 prototype, 4 planned and 0 validated. By progress: 33 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 42 requirements: 37 implemented, 1 prototype, 4 planned and 0 validated. By progress: 37 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -19,7 +19,7 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-001 | The registry holds exactly the four ecosystems of the family. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_four_real_ecosystems` | - |
+| EHUP-001 | The registry holds exactly the six ecosystems of the family. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_six_ecosystems` | - |
 | EHUP-002 | `status` for one ecosystem runs the own module of that updater. | implemented | done | host-test | `test_main::test_status_for_one_ecosystem_runs_that_ecosystems_own_cli_module` | Against a fake runner; `status` has also run by hand on three ecosystems. |
 | EHUP-003 | `--offline` is forwarded to the updater. | implemented | done | host-test | `test_main::test_status_offline_forwards_the_flag_to_the_sub_updater` | - |
 | EHUP-004 | `status --ecosystem all` runs every ecosystem once and prints them in a fixed order. | implemented | done | host-test | `test_main::test_status_all_runs_every_ecosystem_once_and_prints_them_in_order` | - |
@@ -82,3 +82,12 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-036 | `install-updaters` installs an updater from its local repository at exactly the pinned commit. | implemented | done | simulator | `test_local::test_install_updaters_takes_the_local_repository_at_exactly_the_pinned_commit` | With a fake pip: the updaters have not been installed this way for real. |
 | EHUP-037 | An installed updater newer than its pin is not replaced unless the downgrade is asked for. | implemented | done | host-test | `test_local::test_a_newer_installed_updater_is_kept_unless_the_downgrade_is_asked_for` | - |
 | EHUP-038 | The validation refuses the address of a real machine in a tracked file. | implemented | done | host-test | `test_private_address::test_a_tracked_file_with_the_real_address_is_refused` | It knows one address. |
+
+## Ecosystems without an updater
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| EHUP-039 | The ecosystems are shown in one fixed order and only those with an updater have a module and a repository. | implemented | done | host-test | `test_unpublished::test_the_ecosystems_are_in_the_same_order_everywhere_and_only_the_first_four_have_an_updater` | - |
+| EHUP-040 | `status` of an ecosystem without an updater lists its repositories as having no published versions, with no process and no request. | implemented | done | host-test | `test_unpublished::test_status_lists_the_repositories_as_having_no_published_versions` | Read from the manifests of the workspace; a repository that is not cloned there is not listed. |
+| EHUP-041 | `install` and `update` of an ecosystem without an updater are refused and nothing runs. | implemented | done | host-test | `test_unpublished::test_install_and_update_are_refused_and_nothing_runs` | - |
+| EHUP-042 | `versions` says that such an ecosystem has no published versions without asking the source. | implemented | done | host-test | `test_unpublished::test_versions_says_it_without_asking_the_source` | - |

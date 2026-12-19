@@ -20,8 +20,11 @@
 # the manifests of the workspace as having no published versions, without
 # asking any source, and `install`/`update` refuse them.
 #
+# TOOLS has no updater package either: tools_ecosystem.py, a module of this
+# tool, installs the releases of its repositories and is run the same way.
+#
 # `status --ecosystem all` is the one thing this tool does that no single
-# sub-updater does on its own: run all four (in parallel - they are
+# sub-updater does on its own: run all of them (in parallel - they are
 # independent processes - with each one's output printed whole and in a
 # fixed order) and report which ones failed, without stopping at the first.
 # `versions` shows which version of each sub-updater is installed and
@@ -61,7 +64,7 @@ from pathlib import Path
 
 from . import __version__, local, unpublished
 from .children import CAPTURED_TEXT, child_environment, print_whatever_the_console_holds
-from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, WITH_UPDATER
+from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED, WITH_UPDATER
 from .pins import version_tuple
 
 #: Exit codes of the suite's command-line tools: 2 = done with warnings, 64 = wrong use.
@@ -91,10 +94,10 @@ def build_parser() -> argparse.ArgumentParser:
         prog="electro-hobby-3d-updater",
         description=(
             "Detects, installs, and updates every one of JuanenRac's (Electro "
-            "Hobby 3D) six ecosystems - HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE and "
-            "NEXUSWAVE - by delegating to each ecosystem's own dedicated updater. "
+            "Hobby 3D) seven ecosystems - HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, "
+            "NEXUSWAVE and TOOLS - by delegating to each ecosystem's own dedicated updater. "
             "SYNWAVE and NEXUSWAVE have no updater yet and no published versions. "
-            "This tool holds no install or update logic of its own."
+            "TOOLS has no updater package: this tool installs the releases of its repositories."
         ),
     )
     parser.add_argument("--version", action="version", version=f"electro-hobby-3d-updater {__version__}")
@@ -130,7 +133,7 @@ def build_parser() -> argparse.ArgumentParser:
     pins.add_argument("--pyproject", help="the pyproject.toml to read (default: the one of this project's checkout)")
 
     updaters = subparsers.add_parser("install-updaters", help="install the pinned updaters from the local repositories (no GitHub), each at exactly its pinned commit")
-    updaters.add_argument("--ecosystem", choices=tuple(ecosystem.key for ecosystem in WITH_UPDATER), help="only this ecosystem's updater (default: every one that exists)")
+    updaters.add_argument("--ecosystem", choices=tuple(ecosystem.key for ecosystem in PINNED), help="only this ecosystem's updater (default: every one that exists)")
     updaters.add_argument("--pyproject", help="the pyproject.toml to read the pins from (default: the one of this project's checkout)")
     updaters.add_argument("--dry-run", action="store_true", help="only show what would be installed")
     updaters.add_argument("--allow-downgrade", action="store_true", help="install the pinned version also over a newer installed one")
@@ -158,6 +161,8 @@ def workspace_arguments(ecosystem_key: str, chosen_workspace: str | None) -> lis
     folder: giving it the folder of the source checkouts would make it install there."""
     if chosen_workspace:
         return ["--workspace", chosen_workspace]
+    if ECOSYSTEMS_BY_KEY[ecosystem_key].own_folder:
+        return []
     if ecosystem_key == "eh3d" and local.eh3d_uses_releases(installed_version("eh3d-updater"), EH3D_SETTINGS_PATH):
         return []
     return ["--workspace", str(default_workspace_root())]
@@ -302,6 +307,9 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
     for ecosystem in ECOSYSTEMS:
         if not ecosystem.has_updater:
             print(f"{ecosystem.display_name:<11} {'-':<18} no published versions yet")
+            continue
+        if ecosystem.built_in:
+            print(f"{ecosystem.display_name:<11} {'-':<18} part of this tool: `status --ecosystem {ecosystem.key}` compares each program with its newest release")
             continue
         have = installed(ecosystem.distribution)
         line = f"{ecosystem.display_name:<11} {ecosystem.distribution:<18} installed {have or 'NOT INSTALLED'}"

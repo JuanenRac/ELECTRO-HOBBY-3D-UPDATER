@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 42 requirements: 37 implemented, 1 prototype, 4 planned and 0 validated. By progress: 37 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 50 requirements: 45 implemented, 1 prototype, 4 planned and 0 validated. By progress: 45 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -19,11 +19,11 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-001 | The registry holds exactly the six ecosystems of the family. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_six_ecosystems` | - |
+| EHUP-001 | The registry holds exactly the seven ecosystems of the family. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_seven_ecosystems` | - |
 | EHUP-002 | `status` for one ecosystem runs the own module of that updater. | implemented | done | host-test | `test_main::test_status_for_one_ecosystem_runs_that_ecosystems_own_cli_module` | Against a fake runner; `status` has also run by hand on three ecosystems. |
 | EHUP-003 | `--offline` is forwarded to the updater. | implemented | done | host-test | `test_main::test_status_offline_forwards_the_flag_to_the_sub_updater` | - |
 | EHUP-004 | `status --ecosystem all` runs every ecosystem once and prints them in a fixed order. | implemented | done | host-test | `test_main::test_status_all_runs_every_ecosystem_once_and_prints_them_in_order` | - |
-| EHUP-005 | The four checks of `status --ecosystem all` run at the same time. | implemented | done | host-test | `test_main::test_status_all_really_runs_the_four_at_the_same_time` | - |
+| EHUP-005 | The checks of `status --ecosystem all` run at the same time. | implemented | done | host-test | `test_main::test_status_all_really_runs_them_all_at_the_same_time` | - |
 | EHUP-006 | One failed ecosystem does not stop the others and is reported. | implemented | done | host-test | `test_main::test_status_all_never_stops_at_the_first_failure_and_reports_it` | - |
 | EHUP-007 | `install` needs exactly one ecosystem and one project name. | implemented | done | host-test | `test_main::test_install_requires_exactly_one_project_name_and_one_ecosystem` | - |
 | EHUP-008 | `update` goes to the right ecosystem with the project name. | implemented | done | host-test | `test_main::test_update_dispatches_to_the_right_ecosystem_with_the_project_name` | Against a fake runner; `update` has not been run for real. |
@@ -87,7 +87,20 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-039 | The ecosystems are shown in one fixed order and only those with an updater have a module and a repository. | implemented | done | host-test | `test_unpublished::test_the_ecosystems_are_in_the_same_order_everywhere_and_only_the_first_four_have_an_updater` | - |
+| EHUP-039 | The ecosystems are shown in one fixed order and only those with a pinned updater have a repository. | implemented | done | host-test | `test_unpublished::test_the_ecosystems_are_in_the_same_order_everywhere_and_two_have_no_updater` | - |
 | EHUP-040 | `status` of an ecosystem without an updater lists its repositories as having no published versions, with no process and no request. | implemented | done | host-test | `test_unpublished::test_status_lists_the_repositories_as_having_no_published_versions` | Read from the manifests of the workspace; a repository that is not cloned there is not listed. |
 | EHUP-041 | `install` and `update` of an ecosystem without an updater are refused and nothing runs. | implemented | done | host-test | `test_unpublished::test_install_and_update_are_refused_and_nothing_runs` | - |
 | EHUP-042 | `versions` says that such an ecosystem has no published versions without asking the source. | implemented | done | host-test | `test_unpublished::test_versions_says_it_without_asking_the_source` | - |
+
+## The TOOLS ecosystem
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| EHUP-043 | A release of the monitor is used only when the signature of its `SHA256SUMS` and the SHA-256 of every file used are right. | implemented | done | simulator | `test_tools::test_a_file_that_does_not_match_installs_nothing` | Against made-up releases; no release has been installed through this tool for real. |
+| EHUP-044 | A first install of the monitor unpacks the verified zip and refuses one with an unsafe path. | implemented | done | simulator | `test_tools::test_a_zip_with_an_unsafe_member_is_refused` | Against made-up releases. |
+| EHUP-045 | An update of the monitor is done by its own published updater, which keeps its confirmation on the command line. | implemented | done | simulator | `test_tools::test_an_update_hands_the_verified_zip_to_the_published_updater` | With a fake process runner: the published updater has not been run through this tool. |
+| EHUP-046 | An APK is kept only with the published SHA-256, and earlier versions are not removed. | implemented | done | simulator | `test_tools::test_install_update_and_already_latest` | No signature of the release is published for it; installing on a phone is done by hand. |
+| EHUP-047 | A release that publishes nothing installable is said so and nothing is downloaded. | implemented | done | simulator | `test_tools::test_what_publishes_nothing_installable_is_said_and_nothing_is_downloaded` | - |
+| EHUP-048 | Releases are never installed over a source checkout or a folder with other files. | implemented | done | simulator | `test_tools::test_a_source_checkout_is_never_installed_over` | - |
+| EHUP-049 | A preview and an offline status change nothing and ask nothing they need not. | implemented | done | simulator | `test_tools::test_a_preview_and_an_offline_status_change_and_ask_nothing` | A preview reads the release list. |
+| EHUP-050 | TOOLS releases are read from the local release folders or from GitHub as `update_source` says, with the same checks. | implemented | done | simulator | `test_tools::test_the_local_releases_are_installed_with_the_same_checks` | With made-up release folders; a local folder does not say whether a release is preliminary. |

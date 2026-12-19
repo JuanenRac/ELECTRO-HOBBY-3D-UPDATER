@@ -24,14 +24,14 @@
       "rows": [
         {
           "desc": {
-            "en": "the one place that names the six ecosystems",
-            "es": "el único sitio que nombra los seis ecosistemas",
-            "de": "der eine Ort, der die sechs Ökosysteme benennt",
-            "fr": "le seul endroit qui nomme les six écosystèmes",
-            "it": "l'unico posto che nomina i sei ecosistemi",
-            "ja": "6 つのエコシステムの名前を定める唯一の場所",
-            "zh": "唯一命名六个生态系统的地方",
-            "pt": "o único sítio que nomeia os seis ecossistemas"
+            "en": "the one place that names the seven ecosystems",
+            "es": "el único sitio que nombra los siete ecosistemas",
+            "de": "der eine Ort, der die sieben Ökosysteme benennt",
+            "fr": "le seul endroit qui nomme les sept écosystèmes",
+            "it": "l'unico posto che nomina i sette ecosistemi",
+            "ja": "7 つのエコシステムの名前を定める唯一の場所",
+            "zh": "唯一命名七个生态系统的地方",
+            "pt": "o único sítio que nomeia os sete ecossistemas"
           },
           "name": "ecosystems.py"
         },
@@ -72,6 +72,19 @@
             "ja": "GitHub なし：ローカル取得元と install-updaters",
             "zh": "无需 GitHub：本地来源与 install-updaters",
             "pt": "sem o GitHub: a origem local e install-updaters"
+          }
+        },
+        {
+          "name": "tools_ecosystem.py",
+          "desc": {
+            "en": "TOOLS: verifies, installs and updates its releases",
+            "es": "TOOLS: verifica, instala y actualiza sus releases",
+            "de": "TOOLS: prüft, installiert und aktualisiert seine Releases",
+            "fr": "TOOLS : vérifie, installe et met à jour ses versions",
+            "it": "TOOLS: verifica, installa e aggiorna le sue release",
+            "ja": "TOOLS：リリースの検証、インストール、更新",
+            "zh": "TOOLS：校验、安装和更新其发布版本",
+            "pt": "TOOLS: verifica, instala e atualiza as suas releases"
           }
         },
         {
@@ -156,6 +169,19 @@
             "pt": "o registo, status, install, update, versions, limites de tempo e textos da janela"
           },
           "name": "test_main.py"
+        },
+        {
+          "name": "test_tools.py",
+          "desc": {
+            "en": "tests of the TOOLS ecosystem",
+            "es": "pruebas del ecosistema TOOLS",
+            "de": "Tests des Ökosystems TOOLS",
+            "fr": "tests de l'écosystème TOOLS",
+            "it": "test dell'ecosistema TOOLS",
+            "ja": "TOOLS エコシステムのテスト",
+            "zh": "TOOLS 生态系统的测试",
+            "pt": "testes do ecossistema TOOLS"
+          }
         },
         {
           "name": "test_unpublished.py",

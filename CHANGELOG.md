@@ -4,6 +4,9 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+- **TOOLS is the seventh ecosystem and installs from releases:** `status`, `install` and `update` cover the GitHub Actions monitor, its Android app and its Wear OS app, from the latest release of each repository. The monitor is used only with a valid Ed25519 signature of `SHA256SUMS` and matching SHA-256 sums, and is updated by its own published updater, which asks before changing anything; the APK is checked and kept, to be installed on the phone by hand; a release that publishes nothing installable is shown as such. The programs go to `~/ElectroHobby3D/tools` (`tools_folder`, `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` or `--workspace`), never over a source checkout.
+- **The window has seven cards in four columns;** the TOOLS card has a button that installs or updates its programs after a confirmation.
+- **TOOLS releases can come from a local folder:** they follow `update_source` as the other ecosystems do. With `local`, the default, they are read from `<local_root>/<repository>/dist/release-X.Y.Z/` or `<local_root>/<repository>/release-X.Y.Z/` and nothing is asked of GitHub; the signature and SHA-256 checks are the same. A local folder does not say whether a release is preliminary.
 - **SYNWAVE and NEXUSWAVE are covered, with no published versions yet:** they follow EH3D in the registry, the command line and the window (HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, NEXUSWAVE). Neither has an updater of its own, so `status` only lists the repositories of the workspace that hold their manifest, with its version; `versions` says they have no published versions; `install` and `update` refuse them with exit code 64. No process is started and nothing is asked of GitHub for them.
 - **The window has six cards in three columns,** with the colours of the two new ecosystems (SYNWAVE: white, silver, red and black; NEXUSWAVE: white, silver and blue) and a larger minimum size.
 

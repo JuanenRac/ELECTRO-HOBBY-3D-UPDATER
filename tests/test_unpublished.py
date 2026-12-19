@@ -14,7 +14,7 @@ import urllib.request
 import pytest
 
 from electro_hobby_3d_updater import i18n, unpublished
-from electro_hobby_3d_updater.ecosystems import ECOSYSTEMS, WITH_UPDATER
+from electro_hobby_3d_updater.ecosystems import ECOSYSTEMS, PINNED, WITH_UPDATER
 from electro_hobby_3d_updater.main import build_parser, dispatch, show_versions
 
 NEW = ("synwave", "nexuswave")
@@ -50,12 +50,15 @@ def _runner(calls):
     return run
 
 
-def test_the_ecosystems_are_in_the_same_order_everywhere_and_only_the_first_four_have_an_updater():
-    assert [e.display_name for e in ECOSYSTEMS] == ["HYDRA-UMC", "URTC", "A.R.M.O.R.", "EH3D", "SYNWAVE", "NEXUSWAVE"]
-    assert [e.key for e in WITH_UPDATER] == ["hydra-umc", "urtc", "armor", "eh3d"]
+def test_the_ecosystems_are_in_the_same_order_everywhere_and_two_have_no_updater():
+    assert [e.display_name for e in ECOSYSTEMS] == ["HYDRA-UMC", "URTC", "A.R.M.O.R.", "EH3D", "SYNWAVE", "NEXUSWAVE", "TOOLS"]
+    assert [e.key for e in WITH_UPDATER] == ["hydra-umc", "urtc", "armor", "eh3d", "tools"]
+    assert [e.key for e in PINNED] == ["hydra-umc", "urtc", "armor", "eh3d"]
+    assert [e.key for e in ECOSYSTEMS if e.built_in] == ["tools"]
     for ecosystem in ECOSYSTEMS:
+        assert ecosystem.pinned == (ecosystem.repository is not None)
+    for ecosystem in ECOSYSTEMS[:-1]:
         assert ecosystem.manifest_file == f"{ecosystem.key}.project.json"
-        assert ecosystem.has_updater == (ecosystem.distribution is not None) == (ecosystem.repository is not None)
 
 
 @pytest.mark.parametrize("key", NEW)
@@ -90,7 +93,7 @@ def test_status_all_runs_only_the_updaters_and_keeps_the_order(tmp_path, capsys,
 
     assert dispatch(args, runner=_runner(calls)) == 0
     captured = capsys.readouterr()
-    assert sorted(calls) == ["armor_updater.main", "eh3d_updater.main", "hydra_umc_updater.main", "urtc_updater.main"]
+    assert sorted(calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "urtc_updater.main"]
     heads = [line.strip("= ") for line in captured.err.splitlines() if line.startswith("===")]
     assert heads == [e.display_name for e in ECOSYSTEMS]
     assert "NEXUSWAVE-CORE" in captured.out and "FAILED" not in captured.err
@@ -113,9 +116,10 @@ def test_versions_says_it_without_asking_the_source(capsys):
 
     assert show_versions(args, installed=lambda _d: "1.0.0", latest=lambda repository: asked.append(repository) or "1.0.0") == 0
     lines = capsys.readouterr().out.splitlines()
-    assert asked == [e.repository for e in WITH_UPDATER]
+    assert asked == [e.repository for e in PINNED]
     assert [line.split()[0] for line in lines] == [e.display_name for e in ECOSYSTEMS]
-    assert all("no published versions yet" in line for line in lines[4:])
+    assert all("no published versions yet" in line for line in lines[4:6])
+    assert "part of this tool" in lines[6]
 
 
 def test_install_updaters_takes_only_the_ecosystems_that_have_one():
@@ -124,7 +128,7 @@ def test_install_updaters_takes_only_the_ecosystems_that_have_one():
 
 
 def test_the_window_has_its_texts_and_lists_without_starting_anything(tmp_path, monkeypatch):
-    for key in ("unpublished", "repositories", "tag_synwave", "tag_nexuswave"):
+    for key in ("unpublished", "repositories", "tag_synwave", "tag_nexuswave", "tag_tools", "get_latest", "confirm_tools"):
         assert key in i18n.keys()
     qtcore = pytest.importorskip("PySide6.QtCore")
     from electro_hobby_3d_updater.qt_gui import Bridge
@@ -136,8 +140,9 @@ def test_the_window_has_its_texts_and_lists_without_starting_anything(tmp_path, 
     monkeypatch.setattr(subprocess, "Popen", lambda *_a, **_k: pytest.fail("no process for an ecosystem without an updater"))
     cards = bridge.ecosystems
     assert [card["name"] for card in cards] == [e.display_name for e in ECOSYSTEMS]
-    assert [card["available"] for card in cards[4:]] == [False, False]
-    assert [len(card["stripes"]) for card in cards] == [1, 1, 1, 1, 4, 3]
+    assert [card["available"] for card in cards[4:]] == [False, False, True]
+    assert [card["builtIn"] for card in cards] == [False] * 6 + [True]
+    assert [len(card["stripes"]) for card in cards] == [1, 1, 1, 1, 4, 3, 1]
     bridge.openUpdater("nexuswave")
     bridge._check(["synwave"], False)
     app.processEvents()

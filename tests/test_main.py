@@ -32,8 +32,8 @@ class _FakeRunner:
         return _FakeResult(self._returncode_by_module.get(module, 0), stdout=f"report from {module}\n")
 
 
-def test_ecosystems_registry_has_exactly_the_four_real_ecosystems():
-    assert {ecosystem.key for ecosystem in ECOSYSTEMS} == {"hydra-umc", "urtc", "armor", "eh3d"}
+def test_ecosystems_registry_has_exactly_the_six_ecosystems():
+    assert {ecosystem.key for ecosystem in ECOSYSTEMS} == {"hydra-umc", "urtc", "armor", "eh3d", "synwave", "nexuswave"}
     assert ECOSYSTEMS_BY_KEY["armor"].module == "armor_updater.main"
 
 

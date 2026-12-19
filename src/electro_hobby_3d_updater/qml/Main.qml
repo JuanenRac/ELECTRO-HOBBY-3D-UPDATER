@@ -3,8 +3,9 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Four cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
-// status. Everything shown comes from the Python bridge: nothing is decided here.
+// Six cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
+// status (one without an updater yet lists its repositories as having no published versions).
+// Everything shown comes from the Python bridge: nothing is decided here.
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -13,9 +14,9 @@ import QtQuick.Dialogs
 ApplicationWindow {
     id: window
     width: 1180
-    height: 760
-    minimumWidth: 860
-    minimumHeight: 600
+    height: 820
+    minimumWidth: 1100
+    minimumHeight: 680
     visible: true
     title: ui("title")
     color: "#07111e"
@@ -105,32 +106,49 @@ ApplicationWindow {
             }
         }
 
-        RowLayout {
+        GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            spacing: 16
+            columns: 3
+            columnSpacing: 16
+            rowSpacing: 12
             Repeater {
                 model: backend.ecosystems
                 delegate: Rectangle {
                     required property var modelData
                     Layout.fillWidth: true
-                    Layout.preferredHeight: 290
+                    Layout.preferredWidth: 1   // the three columns share the width equally
+                    Layout.preferredHeight: 172
                     radius: 16
                     color: window.panel
                     border.width: 1
                     border.color: Qt.rgba(Qt.color(modelData.accent).r, Qt.color(modelData.accent).g, Qt.color(modelData.accent).b, 0.55)
                     ColumnLayout {
                         anchors.fill: parent
-                        anchors.margins: 18
-                        spacing: 10
-                        Rectangle { Layout.preferredWidth: 46; Layout.preferredHeight: 4; radius: 2; color: modelData.accent }
-                        LabelText { text: modelData.name; font.pixelSize: 24; font.bold: true; color: modelData.accent }
-                        LabelText { text: ui("tag_" + modelData.key); color: window.textMuted; Layout.fillWidth: true }
-                        LabelText { text: modelData.manifest; font.family: "Consolas"; font.pixelSize: 11; color: window.textMuted }
-                        LabelText { visible: !modelData.available; text: ui("missing"); color: "#f3ba55"; font.pixelSize: 11; Layout.fillWidth: true }
+                        anchors.margins: 12
+                        spacing: 5
+                        Row {
+                            Repeater {
+                                model: modelData.stripes
+                                delegate: Rectangle { required property var modelData; width: 46 / parent.stripeCount; height: 4; color: modelData }
+                            }
+                            readonly property int stripeCount: modelData.stripes.length
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            LabelText { text: modelData.name; font.pixelSize: 20; font.bold: true; color: modelData.accent; Layout.fillWidth: true }
+                            LabelText { text: modelData.manifest; font.family: "Consolas"; font.pixelSize: 10; color: window.textMuted }
+                        }
+                        LabelText { text: ui("tag_" + modelData.key); color: window.textMuted; font.pixelSize: 12; Layout.fillWidth: true }
+                        LabelText { visible: modelData.hasUpdater && !modelData.available; text: ui("missing"); color: "#f3ba55"; font.pixelSize: 10; Layout.fillWidth: true }
+                        LabelText { visible: !modelData.hasUpdater; text: ui("unpublished"); color: "#c0c7d0"; font.pixelSize: 11; Layout.fillWidth: true }
                         Item { Layout.fillHeight: true }
-                        GameButton { Layout.fillWidth: true; accent: modelData.accent; text: ui("open"); enabled: modelData.available; onClicked: backend.openUpdater(modelData.key) }
-                        GameButton { Layout.fillWidth: true; accent: "#397dff"; text: ui("check"); enabled: modelData.available && !backend.busy; onClicked: backend.check(modelData.key, window.offline) }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            spacing: 8
+                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: modelData.accent; text: ui("open"); enabled: modelData.available; onClicked: backend.openUpdater(modelData.key) }
+                            GameButton { Layout.fillWidth: true; Layout.preferredWidth: 1; implicitHeight: 34; leftPadding: 3; rightPadding: 3; accent: "#397dff"; text: ui("check"); enabled: (modelData.available || !modelData.hasUpdater) && !backend.busy; onClicked: backend.check(modelData.key, window.offline) }
+                        }
                     }
                 }
             }

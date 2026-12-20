@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- The README now starts with the name and e-mail of the author.
+
 ## [0.2.0] - TOOLS as the seventh ecosystem, SYNWAVE and NEXUSWAVE covered, updated pins
 
 - **TOOLS is the seventh ecosystem and installs from releases:** `status`, `install` and `update` cover the GitHub Actions monitor, its Android app and its Wear OS app, from the latest release of each repository. The monitor is used only with a valid Ed25519 signature of `SHA256SUMS` and matching SHA-256 sums, and is updated by its own published updater, which asks before changing anything; the APK is checked and kept, to be installed on the phone by hand; a release that publishes nothing installable is shown as such. The programs go to `~/ElectroHobby3D/tools` (`tools_folder`, `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` or `--workspace`), never over a source checkout.

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from electro_hobby_3d_updater.children import module_command
 from electro_hobby_3d_updater import local
 from electro_hobby_3d_updater import main as main_module
 
@@ -99,7 +100,7 @@ def test_install_updaters_takes_the_local_repository_at_exactly_the_pinned_commi
     code = local.install_updaters(_pyproject(tmp_path, sha), tmp_path / "repos", installed=lambda _name: None, runner=runner)
     assert code == 0
     address = (tmp_path / "repos" / "EH3D-UPDATER").resolve().as_uri()
-    assert runner.calls == [[main_module.sys.executable, "-m", "pip", "install", "--no-deps", "--force-reinstall", f"eh3d-updater @ git+{address}@{sha}"]]
+    assert runner.calls == [[*module_command("pip"), "install", "--no-deps", "--force-reinstall", f"eh3d-updater @ git+{address}@{sha}"]]
 
 
 @needs_git

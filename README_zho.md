@@ -24,7 +24,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第七种实现：它没有自己的清单解析、安装或更新逻辑。其中六个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这六个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，149 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器（版本 0.0.1）在默认通道上不安装任何内容。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
+**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第七种实现：它没有自己的清单解析、安装或更新逻辑。其中六个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这六个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，158 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器（版本 0.0.1）在默认通道上不安装任何内容。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
 
 ---
 
@@ -51,7 +51,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d\|synwave\|nexuswave` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器默认不安装任何内容。TOOLS 是例外：由本工具的一个模块安装其仓库的发布版本。 |
-| 测试 | 🟢 | 149 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过。 |
+| 测试 | 🟢 | 158 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过。 |
 | 真实使用 | 🟠 | `status` 已对其中三个生态系统的真实检出运行过，`install` 在干净环境中运行过一次；`update` 尚未真实运行。还没有用本工具安装过任何 TOOLS 发布版本。 |
 | 窗口 | 🟡 | 窗口（每个生态系统一张卡片、一个日志、八种语言）会打开每个生态系统自己的更新器；其文本和线程规则已测试，其余只靠手工检查。TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。 |
 | 集成 | 🟠 | 对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本分派器在真实检出上运行过。 |
@@ -64,7 +64,7 @@ GPL-3.0-or-later - see LICENSE
 * **一个工具，七个生态系统：** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER)、[URTC](https://github.com/JuanenRac/URTC-UPDATER)、[A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) [EH3D](https://github.com/JuanenRac/EH3D-UPDATER)、[SYNWAVE](https://github.com/JuanenRac/SYNWAVE-UPDATER) 和 [NEXUSWAVE](https://github.com/JuanenRac/NEXUSWAVE-UPDATER) 各有自己的更新器，并在各自的仓库中测试。本项目不重新实现其中任何一个：它把六个都作为依赖安装，并把 `--ecosystem hydra-umc|urtc|armor|eh3d|synwave|nexuswave` 分派给对应的那一个。
 * **发现仍由各个更新器负责：** 每个生态系统通过每个仓库的清单（`hydra-umc.project.json`、`urtc.project.json`、`armor.project.json`、`eh3d.project.json`, `synwave.project.json`, `nexuswave.project.json`）找到自己的项目，所以新仓库只要有清单就会出现在它的生态系统中，这个工具里没有任何项目列表。本工具自己的清单 `electro-hobby-3d.project.json` 按设计不属于任何一个生态系统。
 * **固定且经过审阅的依赖：** `pyproject.toml` 把每个更新器固定到经过审阅的提交，而不是移动的 `main`。`versions` 显示每个更新器已安装的版本，并标出落后于 GitHub 的。
-* **每次都是独立进程：** 每次调用都把 `python -m <该生态系统的模块> --cli ...` 作为独立解释器运行；多个都可能调用 `sys.exit()` 的 argparse 程序若放在同一进程中会互相破坏。
+* **每次都是独立进程：** 每次调用都把 `python -m <该生态系统的模块> --cli ...` 作为独立解释器运行；多个都可能调用 `sys.exit()` 的 argparse 程序若放在同一进程中会互相破坏。每个进程启动时模块搜索路径中都不含当前文件夹（`-P`；Python 3.10 上以等效方式处理），从命令行运行时还以您的主文件夹为工作目录，因此放在工作区中的模块不会代替更新程序运行。
 * **SYNWAVE 和 NEXUSWAVE 尚无正式发布版本：** 两者各有自己的更新器（仅为框架），本工具像运行其他更新器一样运行它们。这两个系列的任何仓库都没有发布版本，它们的更新器也没有签名密钥，因此在默认通道上 `install` 和 `update` 不安装任何内容；对它们执行任何操作之前，本工具都会说明这一点。
 * **TOOLS 从发布版本安装：**`status`、`install` 和 `update` 涵盖 GitHub Actions 监视器、其 Android 应用和 Wear OS 应用。监视器的发布版本经过检查（先验 `SHA256SUMS` 的签名，再验 SHA-256），并由其自身公布的更新器更新，改动前会先询问；APK 经检查后保存，需手动安装到手机；没有可安装内容的发布版本（目前是 Wear OS 版）会如实显示。程序安装在 `~/ElectroHobby3D/tools`。
 * **`status --ecosystem all`：** 同时运行七个生态系统的状态检查，按固定顺序完整打印每份报告，并说明哪些失败了，而不是在第一个失败处停下。
@@ -162,7 +162,7 @@ electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 
 ## 🧪 测试
 
-测试共 149 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含七个生态系统，SYNWAVE 和 NEXUSWAVE 在运行其更新器之前会提示尚无正式发布版本；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
+测试共 158 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含七个生态系统，SYNWAVE 和 NEXUSWAVE 在运行其更新器之前会提示尚无正式发布版本；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
 
 ## 🏗️ 构建与发布
 

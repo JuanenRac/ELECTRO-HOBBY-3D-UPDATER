@@ -27,7 +27,7 @@ from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
 from . import __version__, tools_ecosystem
-from .children import CAPTURED_TEXT, child_environment
+from .children import CAPTURED_TEXT, child_environment, module_command, neutral_folder
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
 from .main import run_with_tree_timeout, workspace_arguments
@@ -147,11 +147,11 @@ class Bridge(QObject):
             return
         # a separate process with its own window: this one stays usable and the two never share a Qt application.
         # It starts in the chosen workspace and is told about it (the HYDRA-UMC, A.R.M.O.R., SYNWAVE and NEXUSWAVE updaters read an
-        # environment variable, URTC-UPDATER the current folder): started from this environment without a
+        # environment variable, URTC-UPDATER the current folder, which is not on the module path): started from this environment without a
         # workspace it would look for the projects inside this tool's own virtual environment.
         workspace_env = {**os.environ, "HYDRA_UMC_WORKSPACE": self._workspace, "ARMOR_WORKSPACE": self._workspace, "SYNWAVE_WORKSPACE": self._workspace, "NEXUSWAVE_WORKSPACE": self._workspace}
         try:
-            subprocess.Popen([sys.executable, "-m", ecosystem.module], close_fds=True, cwd=self._workspace, env=workspace_env)   # noqa: S603  (its window remembers its own folder)
+            subprocess.Popen(module_command(ecosystem.module), close_fds=True, cwd=self._workspace, env=workspace_env)   # noqa: S603  (its window remembers its own folder)
         except OSError as error:   # the chosen folder is gone, or the system cannot start another process
             self._add(f"{ecosystem.display_name}: {text(self._language, 'failed')}: {error}")
             return
@@ -182,7 +182,7 @@ class Bridge(QObject):
         try:
             self._add(f"=== {ecosystem.display_name} ===")
             workspace = workspace_arguments(ecosystem.key, self._workspace if self._workspace_chosen else None)
-            command = [sys.executable, "-m", ecosystem.module, "--cli", "apply", "--yes", *workspace]
+            command = [*module_command(ecosystem.module), "--cli", "apply", "--yes", *workspace]
             self._run(command, 1800)
         finally:
             self._set_busy(False)
@@ -190,7 +190,7 @@ class Bridge(QObject):
     def _run(self, command: list[str], seconds: float) -> None:
         """Runs one command line and puts what it answers in the log."""
         try:
-            done = run_with_tree_timeout(command, capture_output=True, timeout=seconds, env=child_environment(captured=True), **CAPTURED_TEXT)
+            done = run_with_tree_timeout(command, capture_output=True, timeout=seconds, env=child_environment(captured=True), cwd=neutral_folder(), **CAPTURED_TEXT)
         except (OSError, subprocess.TimeoutExpired) as error:
             self._add(f"{text(self._language, 'failed')}: {error}")
             return
@@ -210,9 +210,9 @@ class Bridge(QObject):
                     continue
                 follows = key != "eh3d" and not ecosystem.own_folder   # those two keep their own install folder unless one is chosen here
                 workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or follows else None)
-                command = [sys.executable, "-m", ecosystem.module, "--cli", "status", *(["--offline"] if offline else []), *workspace]
+                command = [*module_command(ecosystem.module), "--cli", "status", *(["--offline"] if offline else []), *workspace]
                 try:
-                    done = subprocess.run(command, capture_output=True, timeout=300, check=False, env=child_environment(captured=True), **CAPTURED_TEXT)   # noqa: S603
+                    done = subprocess.run(command, capture_output=True, timeout=300, check=False, env=child_environment(captured=True), cwd=neutral_folder(), **CAPTURED_TEXT)   # noqa: S603
                 except (OSError, subprocess.TimeoutExpired) as error:
                     self._add(f"{text(self._language, 'failed')}: {error}")
                     continue

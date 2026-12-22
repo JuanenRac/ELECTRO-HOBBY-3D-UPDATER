@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import sys
 
+from electro_hobby_3d_updater.children import module_command
 from electro_hobby_3d_updater.ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from electro_hobby_3d_updater.main import build_parser, default_workspace_root, dispatch
 
@@ -28,7 +29,7 @@ class _FakeRunner:
 
     def __call__(self, command: list[str], **_kwargs) -> _FakeResult:
         self.calls.append(command)
-        module = command[2]
+        module = command[command.index("--cli") - 1]
         return _FakeResult(self._returncode_by_module.get(module, 0), stdout=f"report from {module}\n")
 
 
@@ -45,7 +46,7 @@ def test_status_for_one_ecosystem_runs_that_ecosystems_own_cli_module():
     exit_code = dispatch(args, runner=runner)
 
     assert exit_code == 0
-    assert runner.calls == [[sys.executable, "-m", "urtc_updater.main", "--cli", "status", "--workspace", "/ws"]]
+    assert runner.calls == [[*module_command("urtc_updater.main"), "--cli", "status", "--workspace", "/ws"]]
 
 
 def test_status_offline_forwards_the_flag_to_the_sub_updater():
@@ -56,7 +57,7 @@ def test_status_offline_forwards_the_flag_to_the_sub_updater():
     dispatch(args, runner=runner)
 
     assert runner.calls == [
-        [sys.executable, "-m", "hydra_umc_updater.main", "--cli", "status", "--offline", "--workspace", "/ws"]
+        [*module_command("hydra_umc_updater.main"), "--cli", "status", "--offline", "--workspace", "/ws"]
     ]
 
 
@@ -69,7 +70,7 @@ def test_status_all_runs_every_ecosystem_once_and_prints_them_in_order(capsys):
 
     assert exit_code == 0
     # They run in parallel, so the call order is not fixed...
-    assert sorted(call[2] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "nexuswave_updater.main", "synwave_updater.main", "urtc_updater.main"]
+    assert sorted(call[call.index("--cli") - 1] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "nexuswave_updater.main", "synwave_updater.main", "urtc_updater.main"]
     # ...but the report always comes out in the fixed ECOSYSTEMS order.
     out = capsys.readouterr().out
     assert out.index("hydra_umc_updater") < out.index("urtc_updater") < out.index("armor_updater") < out.index("eh3d_updater") < out.index("synwave_updater") < out.index("nexuswave_updater")
@@ -97,7 +98,7 @@ def test_install_requires_exactly_one_project_name_and_one_ecosystem():
 
     assert exit_code == 0
     assert runner.calls == [
-        [sys.executable, "-m", "armor_updater.main", "--cli", "install", "ARMOR-NETWORK", "--workspace", "/ws"]
+        [*module_command("armor_updater.main"), "--cli", "install", "ARMOR-NETWORK", "--workspace", "/ws"]
     ]
 
 
@@ -109,7 +110,7 @@ def test_update_dispatches_to_the_right_ecosystem_with_the_project_name():
     dispatch(args, runner=runner)
 
     assert runner.calls == [
-        [sys.executable, "-m", "hydra_umc_updater.main", "--cli", "update", "HYDRA-UMC-SERVER", "--workspace", "/ws"]
+        [*module_command("hydra_umc_updater.main"), "--cli", "update", "HYDRA-UMC-SERVER", "--workspace", "/ws"]
     ]
 
 

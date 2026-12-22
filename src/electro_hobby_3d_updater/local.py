@@ -24,6 +24,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from .children import module_command, neutral_folder
 from .pins import Pin, read_pins, version_tuple
 
 SOURCE_LOCAL = "local"
@@ -93,7 +94,7 @@ def has_commit(folder: Path, sha: str) -> bool:
 
 def install_command(pin: Pin, repository: str) -> list[str]:
     """The pip command that installs one updater from `repository` (a file: or https: address) at the pinned commit. No dependency is fetched."""
-    return [sys.executable, "-m", "pip", "install", "--no-deps", "--force-reinstall", f"{pin.name} @ git+{repository}@{pin.sha}"]
+    return [*module_command("pip"), "install", "--no-deps", "--force-reinstall", f"{pin.name} @ git+{repository}@{pin.sha}"]
 
 
 def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=subprocess.run, only: str | None = None, dry_run: bool = False, allow_downgrade: bool = False) -> int:
@@ -133,7 +134,7 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
             print(f"WOULD {pin.name} v{pin.version} from {address} at {pin.sha[:12]}")
             continue
         print(f"Installing {pin.name} v{pin.version} from {address} at {pin.sha[:12]} ...", flush=True)
-        if runner(command, check=False).returncode != 0:
+        if runner(command, check=False, cwd=neutral_folder()).returncode != 0:
             print(f"FAIL {pin.name}: pip did not install it", file=sys.stderr)
             failed += 1
         else:

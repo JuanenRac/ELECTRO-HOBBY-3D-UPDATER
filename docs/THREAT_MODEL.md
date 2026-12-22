@@ -20,7 +20,7 @@ The tool does two different things. For six ecosystems it **hands the job to the
 
 ## Entry points
 
-1. **Handing over** (`status`, `install`, `update`; `main.py`). The updater is one of a fixed list (`ecosystems.py`) and is run with the Python of the tool as `python -m <module> --cli ...`, with no shell. A project name has only letters, digits, `.`, `_` and `-` and does not start with `-`. There is no "update everything": `all` is only for `status`.
+1. **Handing over** (`status`, `install`, `update`; `main.py`). The updater is one of a fixed list (`ecosystems.py`) and is run with the Python of the tool as `python -m <module> --cli ...`, with no shell, never with the current folder on the module path (`-P`; on Python 3.10, where it does not exist, the folder is taken off the path before the module is imported) and, from the command line, from the home folder of the person; `pip` is started the same way (`children.py`). A project name has only letters, digits, `.`, `_` and `-` and does not start with `-`. There is no "update everything": `all` is only for `status`.
 2. **Time.** An updater is stopped, with every process it started, after `--timeout-seconds` (900 for `status`, 1800 to install or update).
 3. **Installing the updaters** (`install-updaters`; `local.py`, `pins.py`). Each pin must be a whole 40-character commit id; the source, a local repository (the default) or GitHub over HTTPS, must hold that commit; `pip` installs it with `--no-deps`. A newer installed updater is kept unless `--allow-downgrade`.
 4. **The TOOLS releases** (`tools_ecosystem.py`). Read from release folders (the default, no network) or from GitHub. From GitHub only HTTPS addresses of GitHub hosts are opened, checked again after a redirect; files are limited to 300 MiB.
@@ -34,14 +34,15 @@ The tool does two different things. For six ecosystems it **hands the job to the
 * Local sources are the default; a source value that is not recognised is `local`.
 * Pinned commits for the updaters.
 * A refusal before anything runs for a wrong name or an option an updater does not have.
+* A module put in the current folder is not run in place of an updater (`tests/test_current_folder.py`).
 * Tests: project names, timeouts, pins, the local source and the TOOLS releases (`tests/`).
 
 ## What is left open
 
-* **The APK is not authenticated.** Its `SHA256SUMS` is not signed here: the check finds a damaged file, not one replaced together with its sum. Whoever can write the releases folder or publish the release chooses the file. The phone still checks the signature of the APK when it updates an app.
+* **The APK is not authenticated.** Its `SHA256SUMS` is not signed here: the check finds a damaged file, not one replaced together with its sum. Whoever can write the releases folder or publish the release chooses the file. No release of the Android app up to 0.1.4 publishes a signature of its `SHA256SUMS`, so there is none to check; the Android signature inside the APK is not read by this tool. The phone still checks it when it updates an app.
 * **Running the monitor's updater is running code** of the release, with the rights of the person; the signature says who released it, not that it is harmless. On an update the tool does not check the version inside the zip.
 * **A source can withhold or repeat.** An older signed release shown as the only one is installed in a new folder, if the version inside matches. A preliminary release counts, and a folder does not say that it is one.
-* **Python finds the updaters by name.** `python -m` looks first in the current folder (the chosen workspace when the window opens an updater), so a module of the same name put there is run instead. What is installed is not compared with the pin when it is run.
+* **Python finds the updaters by name,** in the installation and in what `PYTHONPATH` names (an entry that is relative there still means the folder of the run, which is the chosen workspace when the window opens an updater). What is installed is not compared with the pin when it is run.
 * **The pin names the commit, not the whole supply chain.** `pip` builds the package and may fetch its build tools from the package index, also with a local source.
 * **The environment is passed on.** The updaters receive the whole environment, including any token in it.
 * **No signature check of its own for the other ecosystems:** whether a revision is good to install belongs to their updater and to the person.

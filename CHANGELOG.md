@@ -4,6 +4,11 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- **A module in the current folder can no longer run in place of an updater:** the updaters and `pip` are started without the current folder on the module path (`-P`, and an equivalent on Python 3.10), and from the command line in the home folder of the person. A relative `--workspace` is made absolute first; a relative path in a setting is now read from the home folder.
+- The threat model says that the Android releases publish no signature of `SHA256SUMS`, so the APK is still checked only against its SHA-256.
+
 ### Added
 
 - **A threat model** (`docs/THREAT_MODEL.md`, linked from the README files in the eight languages and listed in the Repository Structure): what the program protects, what it does not trust, the entry points (handing over to the updaters, installing them at their pins, the TOOLS releases, the monitor and the APKs), the controls that stand and what stays open, among it that the APKs are checked against an unsigned `SHA256SUMS` and that Python finds the updaters by name, the current folder first.

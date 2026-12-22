@@ -256,6 +256,7 @@ Esta herramienta es la séptima pieza de la familia de actualizadores de JuanenR
 * [Alcance](docs/SCOPE.md): para qué sirve el programa, qué no hará y qué no decide nunca.
 * [Requisitos](docs/REQUIREMENTS.md): el registro de capacidades, el estado de cada una y la prueba que la muestra.
 * [Estado](docs/STATUS.md): qué existe, qué falta y qué sigue abierto.
+* [Modelo de amenazas](docs/THREAT_MODEL.md): qué protege el programa, de qué no se fía y qué queda abierto.
 * [Todavía no](docs/NOT_YET.md): buenas ideas que quedan fuera de esta versión.
 * [Reglas para cambiar el repositorio](AGENTS.md): las reglas para quien cambie el repositorio.
 * [Contribuir](CONTRIBUTING.md), [Política de seguridad](SECURITY.md) y [Soporte](SUPPORT.md).

@@ -256,6 +256,7 @@ This tool is the seventh piece of the updater family of JuanenRac (Electro Hobby
 * [Scope](docs/SCOPE.md): what the program is for, what it will not do and what it never decides.
 * [Requirements](docs/REQUIREMENTS.md): the register of capabilities, the state of each and the test that shows it.
 * [Status](docs/STATUS.md): what exists, what is missing and what is still open.
+* [Threat model](docs/THREAT_MODEL.md): what the program protects, what it does not trust and what stays open.
 * [Not yet](docs/NOT_YET.md): good ideas that are left out of this version.
 * [Rules for changing the repository](AGENTS.md): the rules for anyone who changes the repository.
 * [Contributing](CONTRIBUTING.md), [Security policy](SECURITY.md) and [Support](SUPPORT.md).

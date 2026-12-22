@@ -256,6 +256,7 @@ Cet outil est la septième pièce de la famille des outils de mise à jour de Ju
 * [Périmètre](docs/SCOPE.md): à quoi sert le programme, ce qu'il ne fera pas et ce qu'il ne décide jamais.
 * [Exigences](docs/REQUIREMENTS.md): le registre des capacités, l'état de chacune et le test qui la montre.
 * [État](docs/STATUS.md): ce qui existe, ce qui manque et ce qui reste ouvert.
+* [Modèle de menaces](docs/THREAT_MODEL.md) : ce que le programme protège, ce dont il se méfie et ce qui reste ouvert.
 * [Pas encore](docs/NOT_YET.md): de bonnes idées laissées de côté dans cette version.
 * [Règles pour modifier le dépôt](AGENTS.md): les règles pour qui modifie le dépôt.
 * [Contribuer](CONTRIBUTING.md), [Politique de sécurité](SECURITY.md) et [Assistance](SUPPORT.md).

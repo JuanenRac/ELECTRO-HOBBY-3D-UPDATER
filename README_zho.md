@@ -256,6 +256,7 @@ README 和文本提供英语、西班牙语、法语、意大利语、德语、�
 * [范围](docs/SCOPE.md)： 程序的用途、不做什么，以及永远不由它决定的事。
 * [需求](docs/REQUIREMENTS.md)： 功能登记表、每项的状态以及证明它的测试。
 * [状态](docs/STATUS.md)： 已有的、缺少的和仍未决定的。
+* [威胁模型](docs/THREAT_MODEL.md)： 程序保护什么、不信任什么以及仍未解决的问题。
 * [暂不包含](docs/NOT_YET.md)： 本版本暂不包含的好想法。
 * [修改仓库的规则](AGENTS.md)： 修改本仓库的人需要遵守的规则。
 * [贡献指南](CONTRIBUTING.md)、[安全政策](SECURITY.md)和[支持](SUPPORT.md)。

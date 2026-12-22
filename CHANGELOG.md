@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **A threat model** (`docs/THREAT_MODEL.md`, linked from the README files in the eight languages and listed in the Repository Structure): what the program protects, what it does not trust, the entry points (handing over to the updaters, installing them at their pins, the TOOLS releases, the monitor and the APKs), the controls that stand and what stays open, among it that the APKs are checked against an unsigned `SHA256SUMS` and that Python finds the updaters by name, the current folder first.
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.

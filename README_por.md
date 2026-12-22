@@ -256,6 +256,7 @@ Esta ferramenta é a sétima peça da família de atualizadores de JuanenRac (El
 * [Âmbito](docs/SCOPE.md): para que serve o programa, o que não fará e o que nunca decide.
 * [Requisitos](docs/REQUIREMENTS.md): o registo das capacidades, o estado de cada uma e o teste que a mostra.
 * [Estado](docs/STATUS.md): o que existe, o que falta e o que continua em aberto.
+* [Modelo de ameaças](docs/THREAT_MODEL.md): o que o programa protege, em que não confia e o que fica em aberto.
 * [Ainda não](docs/NOT_YET.md): boas ideias que ficam fora desta versão.
 * [Regras para alterar o repositório](AGENTS.md): as regras para quem altera o repositório.
 * [Contribuir](CONTRIBUTING.md), [Política de segurança](SECURITY.md) e [Suporte](SUPPORT.md).

@@ -54,3 +54,10 @@ def test_every_updater_is_run_from_the_neutral_folder_with_an_absolute_workspace
     for command, kwargs in seen:
         assert kwargs["cwd"] == neutral_folder()
         assert command[command.index("--workspace") + 1] == str(tmp_path / "projects")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="a root with no drive is a Windows path")
+def test_a_workspace_with_a_root_and_no_drive_takes_the_drive_of_the_current_folder(monkeypatch, tmp_path: Path):
+    monkeypatch.chdir(tmp_path)
+    chosen = main_module.workspace_arguments("urtc", "\\projects")[1]
+    assert chosen == tmp_path.drive + "\\projects"

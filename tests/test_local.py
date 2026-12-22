@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -148,4 +149,4 @@ def test_the_workspace_is_not_forced_on_an_eh3d_updater_that_installs_releases(m
     default = ["--workspace", str(main_module.default_workspace_root())]
     assert main_module.workspace_arguments("eh3d", None) == (default if forced else [])
     assert main_module.workspace_arguments("urtc", None) == default
-    assert main_module.workspace_arguments("eh3d", "/chosen") == ["--workspace", "/chosen"]
+    assert main_module.workspace_arguments("eh3d", "/chosen") == ["--workspace", os.path.abspath("/chosen")]

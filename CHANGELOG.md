@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Security
 
+- **A `--workspace` such as `\projects` keeps the drive of the current folder on Windows:** it was handed over as it was, and the updater, which runs from the home folder, read it on the drive of that folder.
 - **A module in the current folder can no longer run in place of an updater:** the updaters and `pip` are started without the current folder on the module path (`-P`, and an equivalent on Python 3.10), and from the command line in the home folder of the person. A relative `--workspace` is made absolute first; a relative path in a setting is now read from the home folder.
 - The threat model says that the Android releases publish no signature of `SHA256SUMS`, so the APK is still checked only against its SHA-256.
 

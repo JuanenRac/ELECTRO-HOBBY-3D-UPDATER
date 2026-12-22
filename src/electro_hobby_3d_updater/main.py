@@ -161,7 +161,9 @@ def workspace_arguments(ecosystem_key: str, chosen_workspace: str | None) -> lis
     folder: giving it the folder of the source checkouts would make it install there."""
     if chosen_workspace:
         # made absolute here: the updater is run from another folder than this one
-        return ["--workspace", chosen_workspace if Path(chosen_workspace).root else os.path.abspath(chosen_workspace)]
+        # on Windows a folder with a root and no drive (`\\projects`) belongs to the drive of this folder, not to the one of the folder the updater runs from
+        keep = os.name != "nt" and Path(chosen_workspace).root
+        return ["--workspace", chosen_workspace if keep else os.path.abspath(chosen_workspace)]
     if ECOSYSTEMS_BY_KEY[ecosystem_key].own_folder:
         return []
     if ecosystem_key == "eh3d" and local.eh3d_uses_releases(installed_version("eh3d-updater"), EH3D_SETTINGS_PATH):

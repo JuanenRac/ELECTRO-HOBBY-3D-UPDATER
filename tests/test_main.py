@@ -5,11 +5,14 @@
 # =============================================================================
 from __future__ import annotations
 
+import os
 import sys
 
 from electro_hobby_3d_updater.children import module_command
 from electro_hobby_3d_updater.ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from electro_hobby_3d_updater.main import build_parser, default_workspace_root, dispatch
+
+WS = os.path.abspath("/ws")  # as the dispatcher hands it over: on Windows with the drive
 
 
 class _FakeResult:
@@ -40,30 +43,30 @@ def test_ecosystems_registry_has_exactly_the_seven_ecosystems():
 
 def test_status_for_one_ecosystem_runs_that_ecosystems_own_cli_module():
     parser = build_parser()
-    args = parser.parse_args(["status", "--ecosystem", "urtc", "--workspace", "/ws"])
+    args = parser.parse_args(["status", "--ecosystem", "urtc", "--workspace", WS])
     runner = _FakeRunner()
 
     exit_code = dispatch(args, runner=runner)
 
     assert exit_code == 0
-    assert runner.calls == [[*module_command("urtc_updater.main"), "--cli", "status", "--workspace", "/ws"]]
+    assert runner.calls == [[*module_command("urtc_updater.main"), "--cli", "status", "--workspace", WS]]
 
 
 def test_status_offline_forwards_the_flag_to_the_sub_updater():
     parser = build_parser()
-    args = parser.parse_args(["status", "--ecosystem", "hydra-umc", "--offline", "--workspace", "/ws"])
+    args = parser.parse_args(["status", "--ecosystem", "hydra-umc", "--offline", "--workspace", WS])
     runner = _FakeRunner()
 
     dispatch(args, runner=runner)
 
     assert runner.calls == [
-        [*module_command("hydra_umc_updater.main"), "--cli", "status", "--offline", "--workspace", "/ws"]
+        [*module_command("hydra_umc_updater.main"), "--cli", "status", "--offline", "--workspace", WS]
     ]
 
 
 def test_status_all_runs_every_ecosystem_once_and_prints_them_in_order(capsys):
     parser = build_parser()
-    args = parser.parse_args(["status", "--ecosystem", "all", "--workspace", "/ws"])
+    args = parser.parse_args(["status", "--ecosystem", "all", "--workspace", WS])
     runner = _FakeRunner()
 
     exit_code = dispatch(args, runner=runner)
@@ -78,7 +81,7 @@ def test_status_all_runs_every_ecosystem_once_and_prints_them_in_order(capsys):
 
 def test_status_all_never_stops_at_the_first_failure_and_reports_it():
     parser = build_parser()
-    args = parser.parse_args(["status", "--ecosystem", "all", "--workspace", "/ws"])
+    args = parser.parse_args(["status", "--ecosystem", "all", "--workspace", WS])
     runner = _FakeRunner(returncode_by_module={"urtc_updater.main": 1})
 
     exit_code = dispatch(args, runner=runner)
@@ -91,26 +94,26 @@ def test_status_all_never_stops_at_the_first_failure_and_reports_it():
 
 def test_install_requires_exactly_one_project_name_and_one_ecosystem():
     parser = build_parser()
-    args = parser.parse_args(["install", "--ecosystem", "armor", "ARMOR-NETWORK", "--workspace", "/ws"])
+    args = parser.parse_args(["install", "--ecosystem", "armor", "ARMOR-NETWORK", "--workspace", WS])
     runner = _FakeRunner()
 
     exit_code = dispatch(args, runner=runner)
 
     assert exit_code == 0
     assert runner.calls == [
-        [*module_command("armor_updater.main"), "--cli", "install", "ARMOR-NETWORK", "--workspace", "/ws"]
+        [*module_command("armor_updater.main"), "--cli", "install", "ARMOR-NETWORK", "--workspace", WS]
     ]
 
 
 def test_update_dispatches_to_the_right_ecosystem_with_the_project_name():
     parser = build_parser()
-    args = parser.parse_args(["update", "--ecosystem", "hydra-umc", "HYDRA-UMC-SERVER", "--workspace", "/ws"])
+    args = parser.parse_args(["update", "--ecosystem", "hydra-umc", "HYDRA-UMC-SERVER", "--workspace", WS])
     runner = _FakeRunner()
 
     dispatch(args, runner=runner)
 
     assert runner.calls == [
-        [*module_command("hydra_umc_updater.main"), "--cli", "update", "HYDRA-UMC-SERVER", "--workspace", "/ws"]
+        [*module_command("hydra_umc_updater.main"), "--cli", "update", "HYDRA-UMC-SERVER", "--workspace", WS]
     ]
 
 
@@ -126,7 +129,7 @@ def test_install_and_update_reject_ecosystem_all():
 
 def test_a_real_failing_sub_updater_call_propagates_its_own_exit_code():
     parser = build_parser()
-    args = parser.parse_args(["update", "--ecosystem", "urtc", "URTC", "--workspace", "/ws"])
+    args = parser.parse_args(["update", "--ecosystem", "urtc", "URTC", "--workspace", WS])
     runner = _FakeRunner(returncode_by_module={"urtc_updater.main": 3})
 
     exit_code = dispatch(args, runner=runner)
@@ -200,7 +203,7 @@ def test_status_all_really_runs_them_all_at_the_same_time():
         started.wait()  # only returns once all seven are running at once
         return _FakeResult(0)
 
-    args = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", "/ws"])
+    args = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", WS])
     assert dispatch(args, runner=runner) == 0
 
 
@@ -234,11 +237,11 @@ def test_a_sub_updater_that_hangs_is_stopped_with_a_clear_message(capsys):
         assert kwargs["timeout"] == 5.0
         raise subprocess.TimeoutExpired(command, kwargs["timeout"])
 
-    args = build_parser().parse_args(["status", "--ecosystem", "hydra-umc", "--workspace", "/ws", "--timeout-seconds", "5"])
+    args = build_parser().parse_args(["status", "--ecosystem", "hydra-umc", "--workspace", WS, "--timeout-seconds", "5"])
     assert dispatch(args, runner=runner) == 1
     assert "did not finish within 5 seconds" in capsys.readouterr().err
 
-    everything = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", "/ws", "--timeout-seconds", "5"])
+    everything = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", WS, "--timeout-seconds", "5"])
     assert dispatch(everything, runner=runner) == 1
     assert "did not finish within 5 seconds" in capsys.readouterr().err
 
@@ -250,7 +253,7 @@ def test_a_zero_timeout_means_no_limit():
         seen.append(kwargs["timeout"])
         return _FakeResult(0)
 
-    args = build_parser().parse_args(["install", "--ecosystem", "armor", "ARMOR-SERVER", "--workspace", "/ws", "--timeout-seconds", "0"])
+    args = build_parser().parse_args(["install", "--ecosystem", "armor", "ARMOR-SERVER", "--workspace", WS, "--timeout-seconds", "0"])
     assert dispatch(args, runner=runner) == 0
     assert seen == [None]
 
@@ -296,7 +299,7 @@ def test_the_default_workspace_of_a_source_checkout_is_its_parent_folder():
 def test_a_project_name_that_looks_like_an_option_is_refused_and_nothing_runs(capsys):
     runner = _FakeRunner()
     for name in ("--no-build", "-x", "a b", "a/b", ""):
-        args = build_parser().parse_args(["install", "--ecosystem", "eh3d", "--workspace", "/ws", "--", name])
+        args = build_parser().parse_args(["install", "--ecosystem", "eh3d", "--workspace", WS, "--", name])
         assert dispatch(args, runner=runner) == 64
     assert runner.calls == []
     assert "not the name of a project" in capsys.readouterr().err
@@ -305,6 +308,6 @@ def test_a_project_name_that_looks_like_an_option_is_refused_and_nothing_runs(ca
 def test_the_names_of_real_repositories_are_accepted():
     runner = _FakeRunner()
     for name in ("EH3D-SERVER", "HYDRA-UMC-OS", "repo.name_1"):
-        args = build_parser().parse_args(["update", "--ecosystem", "eh3d", name, "--workspace", "/ws"])
+        args = build_parser().parse_args(["update", "--ecosystem", "eh3d", name, "--workspace", WS])
         dispatch(args, runner=runner)
     assert len(runner.calls) == 3

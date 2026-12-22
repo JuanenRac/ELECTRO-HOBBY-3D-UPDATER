@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - The README now starts with the name and e-mail of the author.
+- The pin of ARMOR-UPDATER is its latest release, 0.2.9 (the commit its tag points to), instead of 0.2.8.
 
 ## [0.2.0] - TOOLS as the seventh ecosystem, SYNWAVE and NEXUSWAVE covered, updated pins
 

@@ -107,6 +107,7 @@ class Runner:
 
 def _put(project, action, root, source, **kwargs):
     kwargs.setdefault("runner", Runner())
+    kwargs.setdefault("check", lambda *_: None)   # the made-up zip has no program to start (test_rollback.py starts one)
     return tools.put(project, action, root, source=source, keys=KEYS, **kwargs)
 
 
@@ -124,7 +125,7 @@ def test_a_first_install_of_the_monitor_checks_signature_and_sums_and_unpacks_it
     assert _put(MONITOR, "install", tmp_path, source, runner=runner) == 0
     assert tools.installed_version(tmp_path / MONITOR, MONITOR) == "2.2.4"
     assert runner.calls == []   # nothing is run for a first install
-    assert [path.name for path in tmp_path.iterdir()] == [MONITOR]   # the downloads are gone
+    assert [path.name for path in tmp_path.iterdir() if not path.name.startswith(".lock-")] == [MONITOR]   # the downloads are gone
     assert "signature and SHA-256 checked" in capsys.readouterr().out
 
 

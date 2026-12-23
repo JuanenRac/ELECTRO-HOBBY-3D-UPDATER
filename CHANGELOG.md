@@ -6,6 +6,7 @@ All notable changes to this project are documented here.
 
 ### Security
 
+- **A signature of an Android release is checked, and can be required:** a `SHA256SUMS.ed25519.sig` in an APK release must be right for the release key, and with `require_apk_signature` (or `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE`) a release without it installs nothing. It is off, because the published APK releases are not signed yet; an unsigned one is installed with a warning and `status` says `(not signed)`.
 - **A `--workspace` such as `\projects` keeps the drive of the current folder on Windows:** it was handed over as it was, and the updater, which runs from the home folder, read it on the drive of that folder.
 - **A module in the current folder can no longer run in place of an updater:** the updaters and `pip` are started without the current folder on the module path (`-P`, and an equivalent on Python 3.10), and from the command line in the home folder of the person. A relative `--workspace` is made absolute first; a relative path in a setting is now read from the home folder.
 - The threat model says that the Android releases publish no signature of `SHA256SUMS`, so the APK is still checked only against its SHA-256.
@@ -16,11 +17,15 @@ All notable changes to this project are documented here.
 
 ### Added
 
+- **A new monitor that does not start is not kept:** it is started from the zip before anything is touched and again after its updater; when it fails, or the update is cut, what was installed is put back at once or at the next run. The installation is copied to `.previous/` first and the failed one is moved to `.failed/`; nothing is deleted. The time limit is `start_timeout_seconds`. Tried with made-up releases, not on real equipment.
+- **`install-updaters` puts the previous updater back** when the new one does not start or `pip` leaves it broken, also after a run that was cut.
+- **Tests of signed APK releases, the start check and the way back** (`tests/test_rollback.py`), with failures and cuts at each step. 31 new tests.
 - **Tests of the required signature of the monitor and of failed updates:** with a key made by the tests, a release signed by another key, altered or without a signature runs nothing and keeps the version; so do a monitor updater that stops with an error and an APK that cannot be written. 7 new tests.
 - **A threat model** (`docs/THREAT_MODEL.md`, linked from the README files in the eight languages and listed in the Repository Structure): what the program protects, what it does not trust, the entry points (handing over to the updaters, installing them at their pins, the TOOLS releases, the monitor and the APKs), the controls that stand and what stays open, among it that the APKs are checked against an unsigned `SHA256SUMS` and that Python finds the updaters by name, the current folder first.
 
 ### Changed
 
+- The pin of NEXUSWAVE-UPDATER is its release 0.0.2 (the commit its tag points to).
 - The README now starts with the name and e-mail of the author.
 - The pin of ARMOR-UPDATER is its latest release, 0.2.9 (the commit its tag points to), instead of 0.2.8.
 

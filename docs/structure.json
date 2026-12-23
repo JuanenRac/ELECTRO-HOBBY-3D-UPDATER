@@ -88,6 +88,19 @@
           }
         },
         {
+          "name": "rollback.py",
+          "desc": {
+            "en": "start check of a new version and the way back",
+            "es": "comprobación de arranque de una versión nueva y vuelta atrás",
+            "de": "Startprüfung einer neuen Version und der Weg zurück",
+            "fr": "vérification de démarrage d'une nouvelle version et retour en arrière",
+            "it": "controllo di avvio di una versione nuova e ritorno indietro",
+            "ja": "新バージョンの起動確認と元に戻す処理",
+            "zh": "新版本的启动检查与回退",
+            "pt": "verificação de arranque de uma versão nova e o regresso à anterior"
+          }
+        },
+        {
           "desc": {
             "en": "the Qt Quick window and its QML",
             "es": "la ventana Qt Quick y su QML",
@@ -168,6 +181,19 @@
             "ja": "TOOLS エコシステムのテスト",
             "zh": "TOOLS 生态系统的测试",
             "pt": "testes do ecossistema TOOLS"
+          }
+        },
+        {
+          "name": "test_rollback.py",
+          "desc": {
+            "en": "tests of the start check, the way back and signed APKs",
+            "es": "pruebas de la comprobación de arranque, la vuelta atrás y los APK firmados",
+            "de": "Tests von Startprüfung, Rückweg und signierten APKs",
+            "fr": "tests de la vérification de démarrage, du retour en arrière et des APK signés",
+            "it": "test del controllo di avvio, del ritorno indietro e degli APK firmati",
+            "ja": "起動確認、元に戻す処理、署名付き APK のテスト",
+            "zh": "启动检查、回退和已签名 APK 的测试",
+            "pt": "testes da verificação de arranque, do regresso e dos APK assinados"
           }
         },
         {

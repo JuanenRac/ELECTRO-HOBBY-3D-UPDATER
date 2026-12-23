@@ -382,7 +382,10 @@ def _put_apk(source, release: Release, target: Path, root: Path) -> None:
         kept.mkdir(parents=True, exist_ok=True)
         os.replace(downloads / name, kept / name)
         record = {"version": release.version, "file": name, "sha256": sha256_of(kept / name)}
-        (target / RECORD_NAME).write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        # written aside and moved into place: a write that fails leaves the record of the version that was there
+        written = downloads / RECORD_NAME
+        written.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        os.replace(written, target / RECORD_NAME)
     print(f"  {kept / name}: copy it to the phone and install it there (nothing is installed on a phone from here)")
 
 

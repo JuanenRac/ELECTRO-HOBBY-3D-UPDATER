@@ -63,7 +63,7 @@ from importlib import metadata
 from pathlib import Path
 
 from . import __version__, local
-from .children import CAPTURED_TEXT, child_environment, print_whatever_the_console_holds
+from .children import CAPTURED_TEXT, child_environment, module_command, neutral_folder, print_whatever_the_console_holds
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED
 from .pins import version_tuple
 
@@ -143,7 +143,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def _command_for(ecosystem_key: str, args: argparse.Namespace) -> list[str]:
     ecosystem = ECOSYSTEMS_BY_KEY[ecosystem_key]
-    command = [sys.executable, "-m", ecosystem.module, "--cli", args.action]
+    command = [*module_command(ecosystem.module), "--cli", args.action]
     if args.action == "status":
         if getattr(args, "offline", False):
             command.append("--offline")
@@ -160,7 +160,10 @@ def workspace_arguments(ecosystem_key: str, chosen_workspace: str | None) -> lis
     """The `--workspace` of a sub-updater run: the one the person gave, else the default. EH3D-UPDATER installing from releases keeps its own install
     folder: giving it the folder of the source checkouts would make it install there."""
     if chosen_workspace:
-        return ["--workspace", chosen_workspace]
+        # made absolute here: the updater is run from another folder than this one
+        # on Windows a folder with a root and no drive (`\\projects`) belongs to the drive of this folder, not to the one of the folder the updater runs from
+        keep = os.name != "nt" and Path(chosen_workspace).root
+        return ["--workspace", chosen_workspace if keep else os.path.abspath(chosen_workspace)]
     if ECOSYSTEMS_BY_KEY[ecosystem_key].own_folder:
         return []
     if ecosystem_key == "eh3d" and local.eh3d_uses_releases(installed_version("eh3d-updater"), EH3D_SETTINGS_PATH):
@@ -188,7 +191,7 @@ def _run_one(ecosystem_key: str, args: argparse.Namespace, *, runner) -> int:
     print(f"=== {name} ===", file=sys.stderr)
     _say_no_releases(ecosystem)
     try:
-        return runner(_command_for(ecosystem_key, args), timeout=_timeout(args), env=child_environment(captured=False)).returncode
+        return runner(_command_for(ecosystem_key, args), timeout=_timeout(args), env=child_environment(captured=False), cwd=neutral_folder()).returncode
     except subprocess.TimeoutExpired:
         print(f"{name}: did not finish within {_timeout(args):.0f} seconds and was stopped (change it with --timeout-seconds)", file=sys.stderr)
         return 1
@@ -211,7 +214,7 @@ def _status_all(args: argparse.Namespace, *, runner) -> int:
     the fixed ECOSYSTEMS order, so the report reads the same as before."""
     def run(ecosystem):
         try:
-            return runner(_command_for(ecosystem.key, args), capture_output=True, text=True, timeout=_timeout(args), env=child_environment(captured=True), **CAPTURED_TEXT)
+            return runner(_command_for(ecosystem.key, args), capture_output=True, text=True, timeout=_timeout(args), env=child_environment(captured=True), cwd=neutral_folder(), **CAPTURED_TEXT)
         except subprocess.TimeoutExpired:
             return _TimedOut(f"{ecosystem.display_name}: did not finish within {_timeout(args):.0f} seconds and was stopped (change it with --timeout-seconds)")
 

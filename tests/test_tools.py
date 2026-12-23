@@ -11,11 +11,13 @@ import base64
 import hashlib
 import io
 import json
+import os
 import sys
 import zipfile
 
 import pytest
 
+from electro_hobby_3d_updater.children import module_command
 from electro_hobby_3d_updater import tools_ecosystem as tools
 from electro_hobby_3d_updater.main import build_parser, dispatch, workspace_arguments
 
@@ -304,9 +306,9 @@ def test_the_dispatcher_runs_the_tools_module_without_forcing_the_checkout_folde
 
     args = build_parser().parse_args(["install", "--ecosystem", "tools", ANDROID, "--preview"])
     assert dispatch(args, runner=runner) == 0
-    assert calls[0][1:] == ["-m", "electro_hobby_3d_updater.tools_ecosystem", "--cli", "install", ANDROID, "--preview"]
-    assert workspace_arguments("tools", "/chosen") == ["--workspace", "/chosen"]
+    assert calls[0] == [*module_command("electro_hobby_3d_updater.tools_ecosystem"), "--cli", "install", ANDROID, "--preview"]
+    assert workspace_arguments("tools", "/chosen") == ["--workspace", os.path.abspath("/chosen")]
     # what the dispatcher builds is what the module reads
-    assert tools.build_parser().parse_args(calls[0][3:]).project == ANDROID
+    assert tools.build_parser().parse_args(calls[0][calls[0].index("--cli") + 1:]).project == ANDROID
     with pytest.raises(SystemExit):
         build_parser().parse_args(["install-updaters", "--ecosystem", "tools"])

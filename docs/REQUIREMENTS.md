@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 50 requirements: 45 implemented, 1 prototype, 4 planned and 0 validated. By progress: 45 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 51 requirements: 46 implemented, 1 prototype, 4 planned and 0 validated. By progress: 46 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -104,3 +104,4 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-048 | Releases are never installed over a source checkout or a folder with other files. | implemented | done | simulator | `test_tools::test_a_source_checkout_is_never_installed_over` | - |
 | EHUP-049 | A preview and an offline status change nothing and ask nothing they need not. | implemented | done | simulator | `test_tools::test_a_preview_and_an_offline_status_change_and_ask_nothing` | A preview reads the release list. |
 | EHUP-050 | TOOLS releases are read from the local release folders or from GitHub as `update_source` says, with the same checks. | implemented | done | simulator | `test_tools::test_the_local_releases_are_installed_with_the_same_checks` | With made-up release folders; a local folder does not say whether a release is preliminary. |
+| EHUP-051 | No updater, nor `pip`, takes a module from the current folder. | implemented | done | host-test | `test_current_folder::test_a_module_in_the_current_folder_is_not_run` | What `PYTHONPATH` names is trusted. |

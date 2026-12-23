@@ -11,6 +11,7 @@ from pathlib import Path
 import pytest
 
 from electro_hobby_3d_updater import i18n, pins
+from electro_hobby_3d_updater.children import module_command
 from electro_hobby_3d_updater.ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED
 from electro_hobby_3d_updater.main import build_parser, dispatch, show_versions
 
@@ -58,7 +59,7 @@ def test_status_says_there_is_no_release_and_runs_the_updater(key, tmp_path, cap
 
     assert dispatch(args, runner=_runner(calls)) == 0
     assert NOTE in capsys.readouterr().err
-    assert calls[0][1:] == ["-m", f"{key}_updater.main", "--cli", "status", "--offline", "--workspace", str(tmp_path)]
+    assert calls[0] == [*module_command(f"{key}_updater.main"), "--cli", "status", "--offline", "--workspace", str(tmp_path)]
 
 
 def test_status_all_says_it_only_for_those_two(tmp_path, capsys):
@@ -75,7 +76,7 @@ def test_install_and_update_say_it_and_are_handed_over(key, action, capsys):
     args = build_parser().parse_args([action, "--ecosystem", key, "P", "--workspace", "/ws"])
     assert dispatch(args, runner=_runner(calls)) == 0
     assert NOTE in capsys.readouterr().err
-    assert calls[0][1:5] == ["-m", f"{key}_updater.main", "--cli", action]
+    assert calls[0][:len(module_command("x")) + 2] == [*module_command(f"{key}_updater.main"), "--cli", action]
 
     calls.clear()
     args = build_parser().parse_args([action, "--ecosystem", key, "P", "--preview", "--workspace", "/ws"])
@@ -117,5 +118,5 @@ def test_the_window_marks_them_and_starts_the_check_of_their_updater(tmp_path, m
     monkeypatch.setattr(qt_gui.subprocess, "run", lambda command, **_kwargs: ran.append(command) or _Done())
     bridge._check(["synwave"], True)
     app.processEvents()
-    assert ran[0][1:6] == ["-m", "synwave_updater.main", "--cli", "status", "--offline"]
+    assert ran[0][:len(module_command("x")) + 3] == [*module_command("synwave_updater.main"), "--cli", "status", "--offline"]
     assert "No published releases yet" in bridge.log and "table" in bridge.log

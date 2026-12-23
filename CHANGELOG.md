@@ -4,6 +4,21 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- **A `--workspace` such as `\projects` keeps the drive of the current folder on Windows:** it was handed over as it was, and the updater, which runs from the home folder, read it on the drive of that folder.
+- **A module in the current folder can no longer run in place of an updater:** the updaters and `pip` are started without the current folder on the module path (`-P`, and an equivalent on Python 3.10), and from the command line in the home folder of the person. A relative `--workspace` is made absolute first; a relative path in a setting is now read from the home folder.
+- The threat model says that the Android releases publish no signature of `SHA256SUMS`, so the APK is still checked only against its SHA-256.
+
+### Fixed
+
+- **A failed APK update no longer damages the record of the installed version:** the record is written aside and moved into place, so a write that fails (a full disk) leaves the previous one.
+
+### Added
+
+- **Tests of the required signature of the monitor and of failed updates:** with a key made by the tests, a release signed by another key, altered or without a signature runs nothing and keeps the version; so do a monitor updater that stops with an error and an APK that cannot be written. 7 new tests.
+- **A threat model** (`docs/THREAT_MODEL.md`, linked from the README files in the eight languages and listed in the Repository Structure): what the program protects, what it does not trust, the entry points (handing over to the updaters, installing them at their pins, the TOOLS releases, the monitor and the APKs), the controls that stand and what stays open, among it that the APKs are checked against an unsigned `SHA256SUMS` and that Python finds the updaters by name, the current folder first.
+
 ### Changed
 
 - The README now starts with the name and e-mail of the author.

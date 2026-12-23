@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.2] - Android releases are installed only with a valid signature, and more EH3D commands (not tried on real equipment)
+
 ### Security
 
 - **An Android release without a signature installs nothing:** `require_apk_signature` is now on unless it is set to a clear no (0, false, no, off) in the settings or in `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE`. The signed release 0.1.4 of the monitor's Android app passes the check; a release that publishes no `SHA256SUMS.ed25519.sig` is now refused. The certificate inside the APK is not read by this tool. Not tried on a phone.

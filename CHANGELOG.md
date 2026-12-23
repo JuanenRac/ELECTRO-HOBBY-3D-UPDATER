@@ -25,6 +25,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- The pins of URTC-UPDATER, ARMOR-UPDATER, EH3D-UPDATER and SYNWAVE-UPDATER are their latest releases, 0.4.0, 0.3.0, 0.1.4 and 0.0.2 (the commits their tags point to).
 - The pin of NEXUSWAVE-UPDATER is its release 0.0.2 (the commit its tag points to).
 - The README now starts with the name and e-mail of the author.
 - The pin of ARMOR-UPDATER is its latest release, 0.2.9 (the commit its tag points to), instead of 0.2.8.

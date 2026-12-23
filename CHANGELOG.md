@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.1] - The previous version stays when a new one does not start, and signed APK releases are checked (not tried on real equipment)
+
 ### Security
 
 - **A signature of an Android release is checked, and can be required:** a `SHA256SUMS.ed25519.sig` in an APK release must be right for the release key, and with `require_apk_signature` (or `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE`) a release without it installs nothing. It is off, because the published APK releases are not signed yet; an unsigned one is installed with a warning and `status` says `(not signed)`.

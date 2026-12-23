@@ -20,11 +20,15 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+from importlib import metadata
 from pathlib import Path
 
+from . import rollback
 from .children import module_command, neutral_folder
+from .ecosystems import PINNED
 from .pins import Pin, read_pins, version_tuple
 
 SOURCE_LOCAL = "local"
@@ -97,10 +101,72 @@ def install_command(pin: Pin, repository: str) -> list[str]:
     return [*module_command("pip"), "install", "--no-deps", "--force-reinstall", f"{pin.name} @ git+{repository}@{pin.sha}"]
 
 
-def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=subprocess.run, only: str | None = None, dry_run: bool = False, allow_downgrade: bool = False) -> int:
+#: What is being replaced while pip works, so a run that is cut is put right by the next one.
+JOURNAL_PATH = Path.home() / ".electro_hobby_3d_updater_update.json"
+
+
+def installed_source(name: str) -> str | None:
+    """The pip requirement that installs again what is installed now (PEP 610: the address and the whole commit), or None when that is not recorded."""
+    try:
+        data = json.loads(metadata.distribution(name).read_text("direct_url.json") or "")
+        return requirement_of(name, data["url"], data["vcs_info"]["commit_id"])
+    except (metadata.PackageNotFoundError, OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def requirement_of(name: str, url: str, commit: str) -> str | None:
+    if not (isinstance(url, str) and url.startswith(("https://", "file:")) and re.fullmatch(r"[0-9a-f]{40}", str(commit))):
+        return None
+    return f"{name} @ git+{url}@{commit}"
+
+
+def _module_of(name: str) -> str | None:
+    return next((ecosystem.module for ecosystem in PINNED if ecosystem.distribution == name), None)
+
+
+def _reinstall(requirement: str, runner) -> bool:
+    command = [*module_command("pip"), "install", "--no-deps", "--force-reinstall", requirement]
+    return runner(command, check=False, cwd=neutral_folder()).returncode == 0
+
+
+def _go_back(name: str, module: str, previous: str | None, *, runner, check) -> None:
+    """Puts the updater that was installed back and says what happened."""
+    if previous is None:
+        print(f"     {name}: what was installed before has no recorded commit (or there was none), so it cannot be put back", file=sys.stderr)
+        return
+    if _reinstall(previous, runner) and check(module) is None:
+        print(f"     {name}: the previous one was put back", file=sys.stderr)
+        JOURNAL_PATH.unlink(missing_ok=True)
+    else:
+        print(f"     {name}: the previous one could not be put back; run install-updaters again, or: pip install --no-deps --force-reinstall \"{previous}\"", file=sys.stderr)
+
+
+def recover_updater(*, runner, check) -> None:
+    """An earlier run that was cut while pip worked: when that updater does not start, the one that was there is put back."""
+    data = read_settings(JOURNAL_PATH)
+    name, previous = data.get("name"), data.get("previous")
+    module = _module_of(name) if isinstance(name, str) else None
+    if module is None or not isinstance(previous, str) or not previous.startswith(f"{name} @ git+"):
+        JOURNAL_PATH.unlink(missing_ok=True)
+        return
+    problem = check(module)
+    if problem is None:
+        JOURNAL_PATH.unlink(missing_ok=True)
+        return
+    print(f"{name}: an earlier installation did not finish and it does not start ({problem})", file=sys.stderr)
+    _go_back(name, module, previous, runner=runner, check=check)
+
+
+def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=subprocess.run, only: str | None = None, dry_run: bool = False, allow_downgrade: bool = False,
+                     check=None, current=None) -> int:
     """Installs the pinned updaters one by one. `root` is the folder of the local repositories, or None to take them from the address of each pin.
 
-    An updater newer than its pin is left as it is unless `allow_downgrade`. 0 when every one is done or left, 1 when one could not be."""
+    An updater newer than its pin is left as it is unless `allow_downgrade`. After each one its command line must start; when it does not, or pip fails and
+    leaves it broken, the one that was there is installed again. 0 when every one is done or left, 1 when one could not be."""
+    check = check or rollback.module_start_problem
+    current = current or installed_source
+    if not dry_run:
+        recover_updater(runner=runner, check=check)
     try:
         pins = read_pins(pyproject.read_text(encoding="utf-8-sig"))
     except (OSError, UnicodeDecodeError) as error:
@@ -134,11 +200,22 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
             print(f"WOULD {pin.name} v{pin.version} from {address} at {pin.sha[:12]}")
             continue
         print(f"Installing {pin.name} v{pin.version} from {address} at {pin.sha[:12]} ...", flush=True)
-        if runner(command, check=False, cwd=neutral_folder()).returncode != 0:
-            print(f"FAIL {pin.name}: pip did not install it", file=sys.stderr)
-            failed += 1
-        else:
+        module = _module_of(pin.name)
+        previous = current(pin.name)
+        if previous is not None:
+            rollback.write_json(JOURNAL_PATH, {"name": pin.name, "previous": previous})
+        code = runner(command, check=False, cwd=neutral_folder()).returncode
+        problem = None if module is None else check(module)
+        if code == 0 and problem is None:
+            JOURNAL_PATH.unlink(missing_ok=True)
             print(f"OK   {pin.name} v{pin.version}")
+            continue
+        failed += 1
+        print(f"FAIL {pin.name}: {'pip did not install it' if code != 0 else 'it does not start: ' + problem}", file=sys.stderr)
+        if problem is None:   # pip failed and left the one that was there
+            JOURNAL_PATH.unlink(missing_ok=True)
+        else:
+            _go_back(pin.name, module, previous, runner=runner, check=check)
     return 1 if failed else 0
 
 

@@ -30,6 +30,10 @@ def clean(monkeypatch, tmp_path: Path):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(main_module, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.setattr(main_module, "EH3D_SETTINGS_PATH", tmp_path / "eh3d-settings.json")
+    # the pip of these tests installs nothing: there is no updater to start or to go back to (test_rollback.py does that)
+    monkeypatch.setattr(local, "JOURNAL_PATH", tmp_path / "update-journal.json")
+    monkeypatch.setattr(local.rollback, "module_start_problem", lambda _module: None)
+    monkeypatch.setattr(local, "installed_source", lambda _name: None)
 
 
 def test_the_source_is_local_unless_github_or_a_mirror_is_chosen():

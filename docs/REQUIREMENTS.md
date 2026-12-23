@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 51 requirements: 46 implemented, 1 prototype, 4 planned and 0 validated. By progress: 46 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 56 requirements: 51 implemented, 1 prototype, 4 planned and 0 validated. By progress: 51 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -99,9 +99,19 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-043 | A release of the monitor is used only when the signature of its `SHA256SUMS` and the SHA-256 of every file used are right. | implemented | done | simulator | `test_tools::test_a_file_that_does_not_match_installs_nothing` | Against made-up releases; no release has been installed through this tool for real. |
 | EHUP-044 | A first install of the monitor unpacks the verified zip and refuses one with an unsafe path. | implemented | done | simulator | `test_tools::test_a_zip_with_an_unsafe_member_is_refused` | Against made-up releases. |
 | EHUP-045 | An update of the monitor is done by its own published updater, which keeps its confirmation on the command line. | implemented | done | simulator | `test_tools::test_an_update_hands_the_verified_zip_to_the_published_updater` | With a fake process runner: the published updater has not been run through this tool. |
-| EHUP-046 | An APK is kept only with the published SHA-256, and earlier versions are not removed. | implemented | done | simulator | `test_tools::test_install_update_and_already_latest` | No signature of the release is published for it; installing on a phone is done by hand. |
+| EHUP-046 | An APK is kept only with the published SHA-256, and earlier versions are not removed. | implemented | done | simulator | `test_tools::test_install_update_and_already_latest` | Installing on a phone is done by hand. |
 | EHUP-047 | A release that publishes nothing installable is said so and nothing is downloaded. | implemented | done | simulator | `test_tools::test_what_publishes_nothing_installable_is_said_and_nothing_is_downloaded` | - |
 | EHUP-048 | Releases are never installed over a source checkout or a folder with other files. | implemented | done | simulator | `test_tools::test_a_source_checkout_is_never_installed_over` | - |
 | EHUP-049 | A preview and an offline status change nothing and ask nothing they need not. | implemented | done | simulator | `test_tools::test_a_preview_and_an_offline_status_change_and_ask_nothing` | A preview reads the release list. |
 | EHUP-050 | TOOLS releases are read from the local release folders or from GitHub as `update_source` says, with the same checks. | implemented | done | simulator | `test_tools::test_the_local_releases_are_installed_with_the_same_checks` | With made-up release folders; a local folder does not say whether a release is preliminary. |
 | EHUP-051 | No updater, nor `pip`, takes a module from the current folder. | implemented | done | host-test | `test_current_folder::test_a_module_in_the_current_folder_is_not_run` | What `PYTHONPATH` names is trusted. |
+
+## Signed APKs and the way back
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| EHUP-052 | A signature of an APK release must be right when there is one, and `require_apk_signature` refuses a release without one. | implemented | done | simulator | `test_rollback::test_an_apk_release_is_used_only_with_the_signature_that_is_asked_for` | With keys and releases made by the tests. The requirement is off: no published APK release is signed yet. |
+| EHUP-053 | A new monitor that does not start is not handed to its updater, and a first installation of it installs nothing. | implemented | done | simulator | `test_rollback::test_a_new_version_that_does_not_start_is_not_even_handed_to_the_updater` | The check loads the program and reads its version and help; it starts no server and does not read the configuration of the person. |
+| EHUP-054 | An installation that does not start after its update gets the previous one back, without deleting data. | implemented | done | simulator | `test_rollback::test_an_installation_that_does_not_start_after_the_update_gets_the_previous_one_back` | A stand-in for the published updater. Folders of data kept outside the installation are not copied. Not tried on a real installation. |
+| EHUP-055 | An update that is cut at any step is undone by the next run. | implemented | done | simulator | `test_rollback::test_a_cut_while_the_updater_works_is_undone_by_the_next_run` | Cuts are made by the test, not by a real power loss. |
+| EHUP-056 | `install-updaters` puts the previous updater back when the new one does not start. | implemented | done | simulator | `test_rollback::test_an_updater_that_does_not_start_is_replaced_by_the_one_that_was_there` | With a fake pip. An updater installed without a recorded commit cannot be put back. |

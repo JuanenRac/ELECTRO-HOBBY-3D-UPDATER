@@ -14,8 +14,10 @@ What each release publishes decides what can be done, and nothing is assumed:
 
 * the monitor publishes its zip, its own updater (monitor_updater.py), SHA256SUMS and an Ed25519 signature of SHA256SUMS. The signature is checked against the key pinned
   here, then the SHA-256 of every file that is used. A first install unpacks the zip; an update is done by the published monitor_updater.py, which keeps a copy, migrates
-  the configuration and goes back if it fails;
-* an Android app publishes an APK and SHA256SUMS: the APK is downloaded, checked and kept here. Nothing is installed on a phone from this computer;
+  the configuration and goes back if it fails. On top of that, the new version must start (rollback.py) before the updater runs and again after it; if it
+  does not, what was there is put back, also after a run that was cut;
+* an Android app publishes an APK and SHA256SUMS: the APK is downloaded, checked and kept here. Nothing is installed on a phone from this computer. A
+  signature of SHA256SUMS, when the release has one, must be right; with `require_apk_signature` a release without one installs nothing;
 * a release with nothing like that is shown as publishing nothing installable.
 
 The programs go to a folder of their own (~/ElectroHobby3D/tools, `tools_folder` in the settings, or --workspace), never into a source checkout. Standard library only."""
@@ -36,7 +38,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import local
+from . import local, rollback
 from .children import child_environment, print_whatever_the_console_holds
 from .pins import version_tuple
 
@@ -51,6 +53,8 @@ SUMS_NAME = "SHA256SUMS"
 SIGNATURE_NAME = "SHA256SUMS.ed25519.sig"
 #: The public keys (raw Ed25519, hex) that sign a release of the monitor; the same ones its own updater holds.
 MONITOR_RELEASE_KEYS = ("380c75210e444f71bc4fe4b9aa7cb451aad5ef2592711f7dc6ba2fd7adc3d272",)
+# SHA256SUMS of an Android release is signed with the same release keys as the monitor.
+_OFF = ("0", "false", "no", "off")
 
 SETTINGS_PATH = Path.home() / ".electro_hobby_3d_updater_settings.json"
 RECORD_NAME = "installed.json"
@@ -293,6 +297,28 @@ def fetch_verified(source, release: Release, names: tuple[str, ...], folder: Pat
         raise ToolsError(f"the files of the release could not be fetched: {error}") from None
 
 
+# --- settings of the checks -----------------------------------------------------------------------------------------------------------------------------------------
+def apk_signature_required() -> bool:
+    """`require_apk_signature` in the settings, or ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE. Off when not set, because the releases published so far
+    carry no signature; any value that is set and is not a clear "no" turns it on."""
+    value = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE")
+    if value is None:
+        value = local.read_settings(SETTINGS_PATH).get("require_apk_signature")
+    return value is not None and str(value).strip().lower() not in ("", *_OFF)
+
+
+def start_timeout() -> float:
+    value = local.read_settings(SETTINGS_PATH).get("start_timeout_seconds")
+    ok = isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < 3600
+    return float(value) if ok else rollback.DEFAULT_START_TIMEOUT
+
+
+def start_problem(product: Path, version: str, root: Path) -> str | None:
+    """Why the monitor in `product` does not start, or None."""
+    with tempfile.TemporaryDirectory(prefix=".start-", dir=root) as scratch:
+        return rollback.monitor_start_problem(product, version, Path(scratch), timeout=start_timeout())
+
+
 # --- what is installed -------------------------------------------------------------------------------------------------------------------------------------------------
 def tools_folder(chosen: str | None = None) -> Path:
     if chosen:
@@ -355,46 +381,117 @@ def monitor_update_command(downloads: Path, target: Path, *, yes: bool) -> list[
     return command + (["--yes"] if yes else [])
 
 
-def _put_monitor(source, release: Release, target: Path, root: Path, *, have: str | None, yes: bool, runner, keys) -> None:
+def recover(project: str, root: Path, *, check) -> None:
+    """Undoes an update of the monitor that an earlier run did not finish."""
+    journal = rollback.read_journal(root, project)
+    if journal is None:
+        return
+    target = root / project
+    there = monitor_version(target)
+    if journal["phase"] != rollback.PHASE_RESTORING and there is not None:
+        # a version that neither side of this update wrote was put there by the person; after a finished updater only the start check was left
+        if (there not in (journal["from"], journal["to"]) or journal["phase"] == rollback.PHASE_UPDATED) and check(target, there, root) is None:
+            rollback.close(root, project)
+            return
+    back = rollback.restore(root, project)
+    print(f"  {project}: an update to {journal['to']} did not finish; {back} is installed again (what it left is in {root / rollback.FAILED})", flush=True)
+
+
+def _go_back(project: str, root: Path, why: str, *, check) -> ToolsError:
+    """Puts the previous version back and gives the error that says so."""
+    back = rollback.restore(root, project)
+    still = check(root / project, back, root)
+    note = f"; it does not start either: {still}" if still else ""
+    return ToolsError(f"{why}. {back} was put back{note}")
+
+
+def _update_monitor(project: str, release: Release, target: Path, root: Path, downloads: Path, *, have: str, yes: bool, runner, check) -> None:
+    rollback.keep_previous(root, project, have, release.version)
+    try:
+        code = runner(monitor_update_command(downloads, target, yes=yes), check=False, env=child_environment(captured=False)).returncode
+    except Exception as error:   # the updater could not be run or was stopped
+        raise _go_back(project, root, f"the updater of the monitor failed: {error}", check=check) from None
+    if code == 0:
+        rollback.set_phase(root, project, rollback.PHASE_UPDATED)
+    there = monitor_version(target)
+    problem = "its version cannot be read" if there is None else check(target, there, root)
+    if code != 0:
+        stopped = f"the updater of the monitor stopped with exit code {code}"
+        if there == have and problem is None:   # it declined or went back by itself
+            rollback.close(root, project, drop_copy=True)
+            raise ToolsError(stopped)
+        raise _go_back(project, root, stopped, check=check)
+    if problem is not None:
+        raise _go_back(project, root, f"{there or release.version} does not start: {problem}", check=check)
+    rollback.close(root, project, drop_copy=there == have)
+
+
+def _put_monitor(source, release: Release, target: Path, root: Path, *, have: str | None, yes: bool, runner, keys, check) -> None:
     if have is None and target.exists() and any(target.iterdir()):
         raise ToolsError(f"{target} is not empty and holds no installation of the monitor: nothing was changed")
     names = (ZIP_NAME,) if have is None else (ZIP_NAME, MONITOR_UPDATER)
     with tempfile.TemporaryDirectory(prefix=".download-", dir=root) as temporary:
         downloads = Path(temporary)
         fetch_verified(source, release, names, downloads, keys=keys)
+        # the new version is tried out of the zip first: one that does not start touches nothing
+        product = extract_monitor(downloads / ZIP_NAME, downloads / "unpacked", release.version)
+        problem = check(product, release.version, root)
+        if problem is not None:
+            raise ToolsError(f"{release.version} does not start: {problem}. Nothing was changed")
         if have is None:
-            product = extract_monitor(downloads / ZIP_NAME, downloads / "unpacked", release.version)
             if target.exists():
                 target.rmdir()
             product.rename(target)
             return
-        code = runner(monitor_update_command(downloads, target, yes=yes), check=False, env=child_environment(captured=False)).returncode
-        if code != 0:
-            raise ToolsError(f"the updater of the monitor stopped with exit code {code}")
+        _update_monitor(target.name, release, target, root, downloads, have=have, yes=yes, runner=runner, check=check)
 
 
-def _put_apk(source, release: Release, target: Path, root: Path) -> None:
+def _put_apk(source, release: Release, target: Path, root: Path, *, keys) -> None:
     name = apk_name(release)
+    signed = SIGNATURE_NAME in release.assets
+    if not signed and apk_signature_required():
+        raise ToolsError(f"{release.version} has no {SIGNATURE_NAME} and require_apk_signature is on: nothing was installed")
     with tempfile.TemporaryDirectory(prefix=".download-", dir=root) as temporary:
         downloads = Path(temporary)
-        fetch_verified(source, release, (name,), downloads)
+        fetch_verified(source, release, (name,), downloads, keys=keys if signed else ())
         kept = target / release.version
         kept.mkdir(parents=True, exist_ok=True)
         os.replace(downloads / name, kept / name)
-        record = {"version": release.version, "file": name, "sha256": sha256_of(kept / name)}
+        record = {"version": release.version, "file": name, "sha256": sha256_of(kept / name), "signed": signed}
         # written aside and moved into place: a write that fails leaves the record of the version that was there
         written = downloads / RECORD_NAME
         written.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
         os.replace(written, target / RECORD_NAME)
+    if not signed:
+        print("  WARNING: this release is not signed; only the SHA-256 was checked, which finds a damaged file but not a replaced one")
     print(f"  {kept / name}: copy it to the phone and install it there (nothing is installed on a phone from here)")
 
 
-def put(project: str, action: str, root: Path, *, source, preview: bool = False, yes: bool = False, runner=subprocess.run, keys=MONITOR_RELEASE_KEYS) -> int:
-    """`install`, `update` or `apply` (whichever of the two is due) for one project. 0 done or nothing to do, 1 failed, 64 wrong use."""
+def put(project: str, action: str, root: Path, *, source, preview: bool = False, yes: bool = False, runner=subprocess.run, keys=MONITOR_RELEASE_KEYS,
+        check=start_problem) -> int:
+    """`install`, `update` or `apply` (whichever of the two is due) for one project. 0 done or nothing to do, 1 failed, 64 wrong use.
+
+    `check(folder, version, root)` says why a monitor does not start, or None."""
     target = root / project
     if (target / ".git").exists():
         print(f"{project}: {target} is a source checkout; releases are never installed over one", file=sys.stderr)
         return EXIT_USAGE if action != "apply" else EXIT_FAILED
+    options = {"source": source, "preview": preview, "yes": yes, "runner": runner, "keys": keys, "check": check}
+    try:
+        if preview or project != MONITOR:
+            if preview and rollback.journal_path(root, project).exists():
+                print(f"  {project}: an update did not finish; an install or update without --preview puts the previous version back first")
+            return _put(project, action, root, target, **options)
+        if rollback.journal_path(root, project).exists():
+            with rollback.locked(root, project):
+                recover(project, root, check=check)
+        return _put(project, action, root, target, **options)
+    except (rollback.RollbackError, ToolsError, OSError) as error:
+        print(f"{project}: {error}", file=sys.stderr)
+        return EXIT_FAILED
+
+
+def _put(project: str, action: str, root: Path, target: Path, *, source, preview: bool, yes: bool, runner, keys, check) -> int:
     have = installed_version(target, project)
     if action == "install" and have is not None:
         print(f"{project}: {have} is already installed in {target}; use update", file=sys.stderr)
@@ -414,20 +511,25 @@ def put(project: str, action: str, root: Path, *, source, preview: bool = False,
             print(f"  {project}: {have} is already the latest{note}")
             return 0
         step = "install" if have is None else f"update {have} ->"
-        check = "signature and SHA-256" if kind == "monitor" else "SHA-256"
+        signed = kind == "monitor" or SIGNATURE_NAME in release.assets
+        if not signed and apk_signature_required():
+            print(f"{project}: {release.version} has no {SIGNATURE_NAME} and require_apk_signature is on: nothing was installed", file=sys.stderr)
+            return EXIT_FAILED
+        checked = "signature and SHA-256" if signed else "SHA-256"
         if preview:
-            print(f"  {project}: would {step} {release.version}{note} in {target}, after checking the {check}; nothing was changed")
+            print(f"  {project}: would {step} {release.version}{note} in {target}, after checking the {checked}; nothing was changed")
             return 0
         print(f"  {project}: {step} {release.version}{note} in {target}", flush=True)
         root.mkdir(parents=True, exist_ok=True)
         if kind == "monitor":
-            _put_monitor(source, release, target, root, have=have, yes=yes, runner=runner, keys=keys)
+            with rollback.locked(root, project):
+                _put_monitor(source, release, target, root, have=have, yes=yes, runner=runner, keys=keys, check=check)
         else:
-            _put_apk(source, release, target, root)
-    except (ToolsError, OSError) as error:
+            _put_apk(source, release, target, root, keys=keys)
+    except (ToolsError, rollback.RollbackError, OSError) as error:
         print(f"{project}: {error}", file=sys.stderr)
         return EXIT_FAILED
-    print(f"  {project}: {release.version} ready ({check} checked)")
+    print(f"  {project}: {release.version} ready ({checked} checked)")
     return 0
 
 
@@ -452,8 +554,15 @@ def show_status(root: Path, *, source, offline: bool = False) -> int:
                     line += f"  latest {release.version}" + (" (preliminary)" if release.prerelease else "")
                     if kind_of(project, release) is None:
                         line += "  publishes nothing installable"
-                    elif have and version_tuple(have) < version_tuple(release.version):
-                        line += "  <- update available"
+                    elif project != MONITOR and SIGNATURE_NAME not in release.assets and apk_signature_required():
+                        line += "  not signed: it will not be installed"
+                    else:
+                        if project != MONITOR and SIGNATURE_NAME not in release.assets:
+                            line += "  (not signed)"
+                        if have and version_tuple(have) < version_tuple(release.version):
+                            line += "  <- update available"
+        if rollback.journal_path(root, project).exists():
+            line += "  (an update did not finish: run update to put the previous version back)"
         print(line)
     return EXIT_FAILED if failed else 0
 

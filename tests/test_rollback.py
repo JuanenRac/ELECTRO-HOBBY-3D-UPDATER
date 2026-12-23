@@ -213,7 +213,7 @@ def test_only_one_run_at_a_time_changes_a_project(tmp_path: Path, capsys):
 
 # --- the signature of an APK release ------------------------------------------------------------------------------------------------------------------------------------
 def _apk_release(version: str, *, signature: str | None):
-    files = helpers._apk_files()
+    files = helpers._apk_files(signed=False)
     if signature is not None:
         data = files[tools.SUMS_NAME] if signature == "good" else b"another file"
         files[tools.SIGNATURE_NAME] = base64.b64encode(helpers._sign(SECRET, data)[1]) + b"\n"
@@ -235,15 +235,24 @@ def test_an_apk_release_is_used_only_with_the_signature_that_is_asked_for(tmp_pa
     assert (tmp_path / "tools" / ANDROID / "0.1.4" / APK).is_file() is (code == 0)
 
 
-def test_the_requirement_is_off_when_not_set_and_on_for_a_value_that_is_not_a_clear_no(tmp_path: Path, monkeypatch):
-    assert tools.apk_signature_required() is False
-    for value, expected in ((False, False), ("no", False), ("off", False), (True, True), ("yes", True), ("nope", True), (1, True), (0, False)):
+def test_the_requirement_is_on_when_not_set_and_off_only_for_a_clear_no(tmp_path: Path, monkeypatch):
+    assert tools.apk_signature_required() is True
+    for value, expected in ((False, False), ("no", False), ("off", False), (True, True), ("yes", True), ("nope", True), ("", True), (1, True), (0, False)):
         tools.SETTINGS_PATH.write_text(json.dumps({"require_apk_signature": value}), encoding="utf-8")
         assert tools.apk_signature_required() is expected, value
+    tools.SETTINGS_PATH.write_text(json.dumps({"require_apk_signature": False}), encoding="utf-8")
+    _require(monkeypatch, "")
+    assert tools.apk_signature_required() is False
+
+
+def test_an_unsigned_apk_release_installs_nothing_unless_the_requirement_is_set_to_off(tmp_path: Path):
+    assert _apk(tmp_path, None) == 1
+    assert not (tmp_path / "tools" / ANDROID).exists()
 
 
 def test_status_and_preview_say_that_an_apk_is_not_signed(tmp_path: Path, monkeypatch, capsys):
     source = _apk_release("0.1.4", signature=None)
+    _require(monkeypatch, "0")
     tools.show_status(tmp_path, source=source)
     assert "(not signed)" in capsys.readouterr().out
     _require(monkeypatch, "1")

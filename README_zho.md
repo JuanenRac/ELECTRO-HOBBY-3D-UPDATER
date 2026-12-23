@@ -24,7 +24,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第七种实现：它没有自己的清单解析、安装或更新逻辑。其中六个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这六个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，196 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器（版本 0.0.1）在默认通道上不安装任何内容。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
+**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第七种实现：它没有自己的清单解析、安装或更新逻辑。其中六个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这六个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，218 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；`update` 尚未真实运行，对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器（版本 0.0.1）在默认通道上不安装任何内容。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
 
 ---
 
@@ -51,7 +51,7 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d\|synwave\|nexuswave` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。SYNWAVE 和 NEXUSWAVE 尚无正式发布版本，因此它们的更新器默认不安装任何内容。TOOLS 是例外：由本工具的一个模块安装其仓库的发布版本。 |
-| 测试 | 🟢 | 196 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过，在非 Windows 系统上还会再跳过 1 个。 |
+| 测试 | 🟢 | 218 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过，在非 Windows 系统上还会再跳过 1 个。 |
 | 真实使用 | 🟠 | `status` 已对其中三个生态系统的真实检出运行过，`install` 在干净环境中运行过一次；`update` 尚未真实运行。还没有用本工具安装过任何 TOOLS 发布版本。 |
 | 窗口 | 🟡 | 窗口（每个生态系统一张卡片、一个日志、八种语言）会打开每个生态系统自己的更新器；其文本和线程规则已测试，其余只靠手工检查。TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。 |
 | 集成 | 🟠 | 对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本分派器在真实检出上运行过。 |
@@ -67,7 +67,7 @@ GPL-3.0-or-later - see LICENSE
 * **每次都是独立进程：** 每次调用都把 `python -m <该生态系统的模块> --cli ...` 作为独立解释器运行；多个都可能调用 `sys.exit()` 的 argparse 程序若放在同一进程中会互相破坏。每个进程启动时模块搜索路径中都不含当前文件夹（`-P`；Python 3.10 上以等效方式处理），从命令行运行时还以您的主文件夹为工作目录，因此放在工作区中的模块不会代替更新程序运行。
 * **SYNWAVE 和 NEXUSWAVE 尚无正式发布版本：** 两者各有自己的更新器，本工具像运行其他更新器一样运行它们。这两个系列的任何仓库都没有发布版本，SYNWAVE 的更新器没有签名密钥（NEXUSWAVE 的有，但还没有任何已签名的内容可安装），因此在默认通道上 `install` 和 `update` 不安装任何内容；对它们执行任何操作之前，本工具都会说明这一点。
 * **TOOLS 从发布版本安装：**`status`、`install` 和 `update` 涵盖 GitHub Actions 监视器、其 Android 应用和 Wear OS 应用。监视器的发布版本经过检查（先验 `SHA256SUMS` 的签名，再验 SHA-256），并由其自身公布的更新器更新，改动前会先询问；APK 经检查后保存，需手动安装到手机；没有可安装内容的发布版本（目前是 Wear OS 版）会如实显示。程序安装在 `~/ElectroHobby3D/tools`。
-* **无法启动的新版本不会保留：** 发布版本中的监视器在改动任何内容之前先从 zip 中启动检查（版本和帮助，使用自己的空文件夹，不启动服务器），其更新器运行之后再检查一次；如果无法启动，或更新中途中断（断电、关闭窗口），会立即或在下次运行时恢复原来的安装。安装内容会先复制到 `.previous/`，失败的版本移到 `.failed/`：不删除你的任何东西。`install-updaters` 对六个更新器做同样的处理，重新安装原来的提交。APK 不在本机运行，因此没有启动检查：旧的 APK 会保留。**APK 签名：** 发布版本中的 `SHA256SUMS.ed25519.sig` 始终会校验；`require_apk_signature` 拒绝没有签名的发布版本。由于还没有任何已发布的 APK 版本带签名，它默认关闭。只用虚构的发布版本试过，未在真实设备上试验。
+* **无法启动的新版本不会保留：** 发布版本中的监视器在改动任何内容之前先从 zip 中启动检查（版本和帮助，使用自己的空文件夹，不启动服务器），其更新器运行之后再检查一次；如果无法启动，或更新中途中断（断电、关闭窗口），会立即或在下次运行时恢复原来的安装。安装内容会先复制到 `.previous/`，失败的版本移到 `.failed/`：不删除你的任何东西。`install-updaters` 对六个更新器做同样的处理，重新安装原来的提交。APK 不在本机运行，因此没有启动检查：旧的 APK 会保留。**APK 签名：** 发布版本中的 `SHA256SUMS.ed25519.sig` 始终会校验；没有签名的发布版本不安装任何内容。`require_apk_signature` 默认开启；关闭后，这样的发布版本在给出警告后被接受。只用虚构的发布版本试过，未在真实设备上试验。
 * **`status --ecosystem all`：** 同时运行七个生态系统的状态检查，按固定顺序完整打印每份报告，并说明哪些失败了，而不是在第一个失败处停下。
 * **`install` 和 `update` 始终需要一个生态系统和一个项目名称：** 没有“跨所有生态系统更新全部”，与每个更新器的立场相同。
 * **窗口：** 不带参数时，Qt Quick 窗口为每个生态系统（共七个）显示一张卡片和一个日志，打开每个生态系统自己的更新器并询问其状态，支持八种语言。TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。
@@ -114,7 +114,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第七个成员�
 | 看错文件夹 | 工作区总是被明确转发（默认为本工具的上级文件夹），否则已安装的更新器会去本工具的虚拟环境下查找，并悄悄地什么也找不到 |
 | 来源不明的提交 | 交给每个更新器处理：除非告诉该更新器要求签名，否则未签名的修订（URTC-UPDATER 除外，它默认拒绝）会带警告安装（EH3D-UPDATER 和 URTC-UPDATER 有此选项） |
 | 一个生态系统的失败掩盖其他的 | `status --ecosystem all` 运行全部，打印每份报告，并指出失败的那些 |
-| 被篡改或不一致的 TOOLS 发布版本 | 监视器要求 `SHA256SUMS` 具有与此处固定密钥匹配的有效 Ed25519 签名且 SHA-256 一致；APK 要求 SHA-256 一致；发布版本带签名时签名必须正确；开启 `require_apk_signature` 时必须带签名；否则不安装任何内容 |
+| 被篡改或不一致的 TOOLS 发布版本 | 监视器要求 `SHA256SUMS` 具有与此处固定密钥匹配的有效 Ed25519 签名且 SHA-256 一致；APK 要求 SHA-256 一致；签名必须正确，只有关闭 `require_apk_signature` 时才可以没有签名；否则不安装任何内容 |
 
 **没有防御的内容：** 本工具以你的权限执行每个更新器所做的一切，包括你所安装项目的构建脚本；A.R.M.O.R. 的更新器在更新自身时仍会破坏自己的安装，所以请手动更新 ARMOR-UPDATER；该工具也未经独立审查。请私下报告漏洞（见 [SECURITY.md](SECURITY.md)）。APK 的可信度取决于连同校验和一起发布它的版本。
 
@@ -122,7 +122,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第七个成员�
 
 | 接口 | 内容 | 位置 |
 |---|---|---|
-| 命令行 | `electro-hobby-3d-updater`，含 `status`、`install`、`update` 和 `versions`；`--version`；退出码 0、1（某次运行失败或超时）和 2（`versions`：某个更新器落后于 GitHub） | `main.py`对于 `tools`，`install` 和 `update` 使用仓库名称；`--preview` 不做任何改动。 |
+| 命令行 | `electro-hobby-3d-updater`，含 `status`、`install`、`update` 和 `versions`；`--version`；EH3D 另有 `check`, `restore-backup`, `clean-backups`, `signature` 和 `source`（配合 `--ecosystem eh3d`；有可更新内容时 `check` 以 10 退出）；退出码 0、1（某次运行失败或超时）和 2（`versions`：某个更新器落后于 GitHub） | `main.py`对于 `tools`，`install` 和 `update` 使用仓库名称；`--preview` 不做任何改动。 |
 | 窗口 | 不带参数时打开 Qt Quick 窗口（每个生态系统一张卡片和一个日志）；需要可选的 `PySide6` 附加项 | `qt_gui.py`、`qml/Main.qml`TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。 |
 | 通往每个更新器 | 独立进程：`python -m <hydra_umc_updater.main、urtc_updater.main、armor_updater.main 或 eh3d_updater.main, synwave_updater.main, nexuswave_updater.main> --cli <动作> [项目] --workspace <文件夹>` | `ecosystems.py`TOOLS：`python -m electro_hobby_3d_updater.tools_ecosystem`。 |
 | GitHub | `versions` 读取每个更新器仓库在 `main` 上的 `pyproject.toml` 来比较版本；仅此而已 | `main.py` 对于 TOOLS，在 `github` 时读取每个仓库的发布版本并下载其文件。 |
@@ -136,7 +136,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第七个成员�
 | `--ecosystem` | 无 | `hydra-umc`、`urtc`、`armor`、`eh3d`、`synwave` 或 `nexuswave`, `tools`（SYNWAVE 和 NEXUSWAVE 尚无正式发布版本）；`all` 仅用于 `status` | 由哪个更新器来工作 |
 | `--workspace` | 本工具的上级文件夹 | 一个文件夹 | 每个更新器扫描的工作区（总是被转发） |
 | 设置文件中的 `tools_folder` / `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` / `--workspace` | `~/ElectroHobby3D/tools` | 文件夹 | TOOLS 程序的安装位置 |
-| 设置文件中的 `require_apk_signature` / `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE` | 关闭 | 开或关；任何不是明确否定的值都视为开启 | 没有 `SHA256SUMS` 签名的 APK 发布版本不安装任何内容 |
+| 设置文件中的 `require_apk_signature` / `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE` | 开启 | 开或关；只有明确的否定（0、false、no、off）才关闭 | 没有 `SHA256SUMS` 签名的 APK 发布版本不安装任何内容 |
 | 设置文件中的 `start_timeout_seconds` | 60 | 秒，大于 0 且小于 3600 | 新监视器回应启动检查的时间上限 |
 | `--offline`（`status`、`versions`） | 关 | 开或关 | 跳过 GitHub 检查 |
 | `~/.electro_hobby_3d_updater_settings.json` 中的 `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | 一个 `https://` 地址或本机的一个文件夹 | `versions` 读取各更新器 `pyproject.toml` 的位置（`<base>/<仓库>/main/pyproject.toml` 或 `<文件夹>/<仓库>/pyproject.toml`），用于镜像；其他值不会被使用。固定的依赖由 git 获取，因此 `git config url.<镜像>.insteadOf https://github.com/` 也会把它们转向镜像，而固定的提交仍须一致 |
@@ -165,7 +165,7 @@ electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 
 ## 🧪 测试
 
-测试共 196 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过，在非 Windows 系统上还会再跳过 1 个。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含七个生态系统，SYNWAVE 和 NEXUSWAVE 在运行其更新器之前会提示尚无正式发布版本；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
+测试共 218 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过，在非 Windows 系统上还会再跳过 1 个。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含七个生态系统，SYNWAVE 和 NEXUSWAVE 在运行其更新器之前会提示尚无正式发布版本；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
 
 ## 🏗️ 构建与发布
 

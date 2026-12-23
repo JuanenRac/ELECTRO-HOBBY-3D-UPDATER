@@ -17,7 +17,7 @@ What each release publishes decides what can be done, and nothing is assumed:
   the configuration and goes back if it fails. On top of that, the new version must start (rollback.py) before the updater runs and again after it; if it
   does not, what was there is put back, also after a run that was cut;
 * an Android app publishes an APK and SHA256SUMS: the APK is downloaded, checked and kept here. Nothing is installed on a phone from this computer. A
-  signature of SHA256SUMS, when the release has one, must be right; with `require_apk_signature` a release without one installs nothing;
+  signature of SHA256SUMS must be there and be right. Only when `require_apk_signature` is set to off is a release without one accepted, with a warning;
 * a release with nothing like that is shown as publishing nothing installable.
 
 The programs go to a folder of their own (~/ElectroHobby3D/tools, `tools_folder` in the settings, or --workspace), never into a source checkout. Standard library only."""
@@ -299,12 +299,12 @@ def fetch_verified(source, release: Release, names: tuple[str, ...], folder: Pat
 
 # --- settings of the checks -----------------------------------------------------------------------------------------------------------------------------------------
 def apk_signature_required() -> bool:
-    """`require_apk_signature` in the settings, or ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE. Off when not set, because the releases published so far
-    carry no signature; any value that is set and is not a clear "no" turns it on."""
+    """`require_apk_signature` in the settings, or ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE. On unless one of them holds a clear "no"
+    (0, false, no, off)."""
     value = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE")
-    if value is None:
+    if not value:
         value = local.read_settings(SETTINGS_PATH).get("require_apk_signature")
-    return value is not None and str(value).strip().lower() not in ("", *_OFF)
+    return value is None or str(value).strip().lower() not in _OFF
 
 
 def start_timeout() -> float:

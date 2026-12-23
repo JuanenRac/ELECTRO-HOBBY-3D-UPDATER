@@ -25,7 +25,7 @@ The tool does two different things. For six ecosystems it **hands the job to the
 3. **Installing the updaters** (`install-updaters`; `local.py`, `pins.py`). Each pin must be a whole 40-character commit id; the source, a local repository (the default) or GitHub over HTTPS, must hold that commit; `pip` installs it with `--no-deps`. A newer installed updater is kept unless `--allow-downgrade`.
 4. **The TOOLS releases** (`tools_ecosystem.py`). Read from release folders (the default, no network) or from GitHub. From GitHub only HTTPS addresses of GitHub hosts are opened, checked again after a redirect; files are limited to 300 MiB.
 5. **The monitor.** `SHA256SUMS` must carry an Ed25519 signature of the key written in the tool, and every file used must match it. The zip is refused with an unsafe name, a link, more than one top folder, more than 20 000 files or 600 MiB, and a first installation checks that the version inside is that of the release. An update is done by the `monitor_updater.py` of the release, verified the same way, which asks before changing anything unless `--yes` is given; the window passes `--yes` after its own confirmation.
-6. **The Android apps.** The APK is checked against `SHA256SUMS`, kept in the folder of the tool and never installed on a phone. A `SHA256SUMS.ed25519.sig` in the release must be right for the release key; with `require_apk_signature` a release without it installs nothing.
+6. **The Android apps.** The APK is checked against `SHA256SUMS`, kept in the folder of the tool and never installed on a phone. A `SHA256SUMS.ed25519.sig` in the release must be right for the release key; a release without it installs nothing, unless `require_apk_signature` is set to off.
 7. **Versions** (`versions`, `pins`). Only tell. A file read from a source is cut at 1 MiB.
 
 ## Controls that stand
@@ -40,7 +40,7 @@ The tool does two different things. For six ecosystems it **hands the job to the
 
 ## What is left open
 
-* **The APK is not authenticated by default.** `require_apk_signature` is off, so a release without a signature is accepted with a warning: the check then finds a damaged file, not one replaced together with its sum, and whoever removes the signature gets the same. No release of the Android app up to 0.1.4 publishes a signature of its `SHA256SUMS`. The Android signature inside the APK is not read by this tool. The phone still checks it when it updates an app.
+* **With `require_apk_signature` set to off, an APK is not authenticated.** A release without a signature is then accepted with a warning: the check finds a damaged file, not one replaced together with its sum, and whoever removes the signature gets the same. The Android signature inside the APK and its certificate are not read by this tool. The phone still checks it when it updates an app.
 * **The start check is not a test of the program.** It shows that it loads. Running it runs code of the release, which was verified first.
 * **Running the monitor's updater is running code** of the release, with the rights of the person; the signature says who released it, not that it is harmless. The version inside the zip is checked.
 * **A source can withhold or repeat.** An older signed release shown as the only one is installed in a new folder, if the version inside matches. A preliminary release counts, and a folder does not say that it is one.

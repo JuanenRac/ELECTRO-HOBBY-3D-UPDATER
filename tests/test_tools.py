@@ -67,8 +67,11 @@ def _monitor_files(version: str, *, zip_bytes: bytes | None = None) -> dict[str,
     return files
 
 
-def _apk_files(content: bytes = b"apk") -> dict[str, bytes]:
-    return {APK: content, tools.SUMS_NAME: _sums({APK: content})}
+def _apk_files(content: bytes = b"apk", *, signed: bool = True) -> dict[str, bytes]:
+    files = {APK: content, tools.SUMS_NAME: _sums({APK: content})}
+    if signed:
+        files[tools.SIGNATURE_NAME] = base64.b64encode(_sign(SECRET, files[tools.SUMS_NAME])[1]) + b"\n"
+    return files
 
 
 class Source:

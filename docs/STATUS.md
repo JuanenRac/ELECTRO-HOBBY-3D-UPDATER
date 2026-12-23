@@ -18,12 +18,11 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 * The six updaters, each at the commit named in `pyproject.toml`; a newer one is reviewed before its pin moves.
 * Published, signed releases of the SYNWAVE and NEXUSWAVE repositories and a release key in their updaters, before anything of them can be installed by default.
 * The releases of the TOOLS repositories, in the local release folders or on GitHub: the signature and `SHA256SUMS` of the monitor, `SHA256SUMS` of the Android app; the Wear OS app publishes no file yet.
-* For the Android app, a `SHA256SUMS` that names the published APK and its signature `SHA256SUMS.ed25519.sig`, before `require_apk_signature` can be turned on by default.
 * `PySide6`, for the window only.
 
 ## Known technical debt and omitted tests
 
 * `update` has never been run for real through this tool; only the commands it builds are tested.
-* The Android app publishes no signature of its release, and the `SHA256SUMS` of 0.1.4 names the unsigned build and not the published APK, so that release is refused.
+* A release of an Android app that publishes no signature of its `SHA256SUMS` is refused. The signed release 0.1.4 of the monitor's Android app has been checked and downloaded with this code; nothing was installed on a phone.
 * The window is tested for its texts and its thread rules, not by a person at a screen on each system.
 * The updater of A.R.M.O.R. breaks its own installation when it updates itself, so it is updated by hand.

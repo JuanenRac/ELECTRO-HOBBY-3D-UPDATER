@@ -74,6 +74,8 @@ EXIT_USAGE = 64
 _PROJECT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
 ECOSYSTEM_KEYS = tuple(ecosystem.key for ecosystem in ECOSYSTEMS)
+#: The commands only EH3D-UPDATER has.
+EH3D_ACTIONS = ("check", "restore-backup", "clean-backups", "signature", "source")
 
 
 def default_workspace_root() -> Path:
@@ -138,13 +140,65 @@ def build_parser() -> argparse.ArgumentParser:
     updaters.add_argument("--dry-run", action="store_true", help="only show what would be installed")
     updaters.add_argument("--allow-downgrade", action="store_true", help="install the pinned version also over a newer installed one")
 
+    _add_eh3d_actions(subparsers)
     return parser
+
+
+def _add_eh3d_actions(subparsers) -> None:
+    """The commands of EH3D-UPDATER that the other updaters do not have. Each is handed over as it is."""
+    added = {}
+    for action_name, help_text, workspace in (
+        ("check", "EH3D: only say what can be updated (exit 10 when something can)", True),
+        ("restore-backup", "EH3D: put a kept previous installation of one project back", True),
+        ("clean-backups", "EH3D: remove the kept previous installations of the source checkouts", True),
+        ("signature", "EH3D: show or set whether updates must be signed", False),
+        ("source", "EH3D: show or set where updates come from", False),
+    ):
+        action = added[action_name] = subparsers.add_parser(action_name, help=help_text)
+        action.add_argument("--ecosystem", required=True, choices=("eh3d",), help="only EH3D-UPDATER has this command")
+        if workspace:
+            action.add_argument("--workspace", help="Workspace root (default: this tool's own parent directory).")
+        action.add_argument("--timeout-seconds", type=float, default=900.0, help="stop the updater if it has not finished after this long (0 = no limit; default 900)")
+    added["check"].add_argument("--notify", action="store_true", help="also show a desktop notification when updates are available")
+    added["check"].add_argument("--quiet", action="store_true", help="print nothing when everything is up to date")
+    added["check"].add_argument("--profile", help="only the projects of this station profile")
+    added["restore-backup"].add_argument("project", help="the exact project name")
+    added["restore-backup"].add_argument("--list", action="store_true", help="only list the kept previous installations")
+    added["restore-backup"].add_argument("--backup", help="the name of the one to put back (default: the newest)")
+    added["clean-backups"].add_argument("--keep", type=int, default=0, help="previous installations to keep per project (default: 0)")
+    added["clean-backups"].add_argument("--dry-run", action="store_true", help="only list what would be removed")
+    added["signature"].add_argument("--set", dest="choice", choices=("release", "warn", "require"), help="save this choice")
+    added["source"].add_argument("--set", dest="choice", choices=("packages", "releases", "github"), help="save this choice (`releases` needs an EH3D-UPDATER newer than 0.1.4)")
+    added["source"].add_argument("--packages-root", metavar="DIR", help="the folder of releases (empty: the default)")
+    added["source"].add_argument("--install-dir", metavar="DIR", help="where releases are installed (empty: the default)")
+
+
+def _eh3d_arguments(args: argparse.Namespace) -> list[str]:
+    """The options of an EH3D command. A value goes attached with `=`, so one that starts with a hyphen is not read as another option."""
+    words = [args.project] if args.action == "restore-backup" else []
+    for flag, name in (("--notify", "notify"), ("--quiet", "quiet"), ("--list", "list"), ("--dry-run", "dry_run")):
+        if getattr(args, name, False):
+            words.append(flag)
+    for flag, name in (("--profile", "profile"), ("--backup", "backup"), ("--keep", "keep"), ("--set", "choice")):
+        value = getattr(args, name, None)
+        if value is not None:
+            words.append(f"{flag}={value}")
+    for flag, name in (("--packages-root", "packages_root"), ("--install-dir", "install_dir")):
+        value = getattr(args, name, None)
+        if value is not None:
+            # made absolute here: the updater is run from another folder than this one
+            words.append(f"{flag}={os.path.abspath(os.path.expanduser(value)) if value else ''}")
+    return words
 
 
 def _command_for(ecosystem_key: str, args: argparse.Namespace) -> list[str]:
     ecosystem = ECOSYSTEMS_BY_KEY[ecosystem_key]
     command = [*module_command(ecosystem.module), "--cli", args.action]
-    if args.action == "status":
+    if args.action in EH3D_ACTIONS:
+        command += _eh3d_arguments(args)
+        if args.action in ("signature", "source"):
+            return command
+    elif args.action == "status":
         if getattr(args, "offline", False):
             command.append("--offline")
     else:
@@ -402,7 +456,7 @@ def dispatch(args: argparse.Namespace, *, runner=run_with_tree_timeout) -> int:
         return show_pins(args)
     if args.action == "install-updaters":
         return install_updaters(args)
-    if args.action in ("install", "update") and not _PROJECT_NAME_RE.match(args.project):
+    if args.action in ("install", "update", "restore-backup") and not _PROJECT_NAME_RE.match(args.project):
         print(f"{args.project!r} is not the name of a project (letters, digits, dots, hyphens and underscores, not starting with a hyphen); nothing was run", file=sys.stderr)
         return EXIT_USAGE
     if getattr(args, "preview", False) and args.action in ("install", "update"):

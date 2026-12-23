@@ -4,6 +4,14 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- **An Android release without a signature installs nothing:** `require_apk_signature` is now on unless it is set to a clear no (0, false, no, off) in the settings or in `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE`. The signed release 0.1.4 of the monitor's Android app passes the check; a release that publishes no `SHA256SUMS.ed25519.sig` is now refused. The certificate inside the APK is not read by this tool. Not tried on a phone.
+
+### Added
+
+- **The other commands of EH3D-UPDATER:** `check` (exit 10 when something can be updated), `restore-backup`, `clean-backups`, `signature` and `source`, each with `--ecosystem eh3d`, handed over as they are. `source --set releases` needs an EH3D-UPDATER newer than 0.1.4. Tried against a fake runner only.
+
 ## [0.2.1] - The previous version stays when a new one does not start, and signed APK releases are checked (not tried on real equipment)
 
 ### Security

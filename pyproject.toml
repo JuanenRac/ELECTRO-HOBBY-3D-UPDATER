@@ -29,7 +29,7 @@ dependencies = [
     "hydra-umc-updater @ git+https://github.com/JuanenRac/HYDRA-UMC-UPDATER.git@d0392a3fc3255749523daa4501550c496ea22359",  # v0.6.2
     "urtc-updater @ git+https://github.com/JuanenRac/URTC-UPDATER.git@7cf215cda631d2d86f37cce43681bdd048ffa207",  # v0.4.0
     "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@c5776a8e4b724c5bc17f9d17bfe999ffa14eec33",  # v0.3.0
-    "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@53ad1f5b4aea207a11af42ede7124be094c8d741",  # v0.1.4
+    "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@966b667f1a9bcf607b2ffa6681081a083a5dc735",  # v0.1.5
     "synwave-updater @ git+https://github.com/JuanenRac/SYNWAVE-UPDATER.git@8c35d4b89f93955f5836cd6adb7d7165d6ab4a6e",  # v0.0.2
     "nexuswave-updater @ git+https://github.com/JuanenRac/NEXUSWAVE-UPDATER.git@59c2673789f11e49ba72a9b3219576750b57a5a5",  # v0.0.2
 ]

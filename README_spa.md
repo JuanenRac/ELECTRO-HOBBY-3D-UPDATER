@@ -143,7 +143,7 @@ No hay que configurar nada; las opciones de la línea de comandos son toda la co
 | `--timeout-seconds` | 900 para `status`, 1800 para `install` y `update` | un número de segundos; 0 o menos significa sin límite | detener un actualizador que no ha terminado |
 | las fijaciones | seis commits en `pyproject.toml` | un commit revisado de cada actualizador | qué código de actualizador se instala; solo cambia tras revisar uno más nuevo |
 
-Las fijaciones de esta versión son HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.9, ARMOR-UPDATER 0.2.9, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 y NEXUSWAVE-UPDATER 0.0.2 (SYNWAVE-UPDATER va fijado por commit: la versión fijada no tiene etiqueta).
+Las fijaciones de esta versión son HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0, EH3D-UPDATER 0.1.4, SYNWAVE-UPDATER 0.0.2 y NEXUSWAVE-UPDATER 0.0.2.
 
 ## 🚀 Inicio rápido
 

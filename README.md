@@ -143,7 +143,7 @@ Nothing has to be configured; the options of the command line are the whole conf
 | `--timeout-seconds` | 900 for `status`, 1800 for `install` and `update` | a number of seconds; 0 or less means no limit | stop an updater that has not finished |
 | the pins | six commits in `pyproject.toml` | a reviewed commit of each updater | which updater code is installed; changed only after reviewing a newer one |
 
-The pins of this release are HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.3.9, ARMOR-UPDATER 0.2.9, EH3D-UPDATER 0.1.3, SYNWAVE-UPDATER 0.0.1 and NEXUSWAVE-UPDATER 0.0.2 (SYNWAVE-UPDATER is pinned by commit: the version it pins has no tag).
+The pins of this release are HYDRA-UMC-UPDATER 0.6.2, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0, EH3D-UPDATER 0.1.4, SYNWAVE-UPDATER 0.0.2 and NEXUSWAVE-UPDATER 0.0.2.
 
 ## 🚀 Quick start
 

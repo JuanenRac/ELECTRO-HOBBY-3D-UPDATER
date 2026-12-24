@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **The READMEs name the pins that `pyproject.toml` has:** the eight of them still gave earlier versions of the updaters (EH3D-UPDATER 0.1.3 where the pin is 0.1.4) and said that the SYNWAVE pin had no tag.
+
 ## [0.2.2] - Android releases are installed only with a valid signature, and more EH3D commands (not tried on real equipment)
 
 ### Security

@@ -6,7 +6,7 @@ ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher that works on a computer: the disp
 
 ## Capabilities
 
-The official state of each capability is in `REQUIREMENTS.md`. The register has 56 requirements: 51 implemented, 1 prototype, 4 planned and 0 validated. By progress: 51 done, 1 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
+The official state of each capability is in `REQUIREMENTS.md`. The register has 57 requirements: 52 implemented, 1 prototype, 4 planned and 0 validated. By progress: 52 done, 1 partial, 0 pending and 4 blocked. This page never states a state that `REQUIREMENTS.md` does not.
 
 ## Open questions
 

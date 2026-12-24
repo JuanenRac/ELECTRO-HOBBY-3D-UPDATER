@@ -32,6 +32,7 @@ MONITOR, ANDROID, APK, KEYS, SECRET = helpers.MONITOR, helpers.ANDROID, helpers.
 def clean(monkeypatch, tmp_path: Path):
     monkeypatch.setattr(tools, "SETTINGS_PATH", tmp_path / "settings.json")
     monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE", raising=False)
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256", helpers.hashlib.sha256(helpers.CERTIFICATE).hexdigest())
     monkeypatch.setattr(local, "JOURNAL_PATH", tmp_path / "pip-journal.json")
 
 

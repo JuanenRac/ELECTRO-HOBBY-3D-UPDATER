@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from electro_hobby_3d_updater import tools_ecosystem as tools
-from test_tools import ANDROID, APK, KEYS, MONITOR, Runner, Source, _apk_files, _monitor_files, _put, _sign
+from test_tools import ANDROID, APK, KEYS, MONITOR, Runner, Source, _apk_files, _monitor_files, _put, _sign, the_test_certificate  # noqa: F401
 
 STRANGER = bytes(range(32, 64))
 

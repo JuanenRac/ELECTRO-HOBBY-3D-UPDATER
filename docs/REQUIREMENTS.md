@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 56 requirements: 51 implemented, 1 prototype, 4 planned and 0 validated. By progress: 51 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 57 requirements: 52 implemented, 1 prototype, 4 planned and 0 validated. By progress: 52 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -115,3 +115,4 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-054 | An installation that does not start after its update gets the previous one back, without deleting data. | implemented | done | simulator | `test_rollback::test_an_installation_that_does_not_start_after_the_update_gets_the_previous_one_back` | A stand-in for the published updater. Folders of data kept outside the installation are not copied. Not tried on a real installation. |
 | EHUP-055 | An update that is cut at any step is undone by the next run. | implemented | done | simulator | `test_rollback::test_a_cut_while_the_updater_works_is_undone_by_the_next_run` | Cuts are made by the test, not by a real power loss. |
 | EHUP-056 | `install-updaters` puts the previous updater back when the new one does not start. | implemented | done | simulator | `test_rollback::test_an_updater_that_does_not_start_is_replaced_by_the_one_that_was_there` | With a fake pip. An updater installed without a recorded commit cannot be put back. |
+| EHUP-057 | An APK of TOOLS is kept only when the certificate it declares is the one of the releases, unless the requirement is switched off. | implemented | done | simulator | `test_tools::test_an_apk_without_the_certificate_of_the_releases_is_not_kept` | Apps made by the test; the signature itself is checked by the phone. |

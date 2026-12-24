@@ -12,6 +12,7 @@ import hashlib
 import io
 import json
 import os
+import struct
 import sys
 import zipfile
 
@@ -67,7 +68,37 @@ def _monitor_files(version: str, *, zip_bytes: bytes | None = None) -> dict[str,
     return files
 
 
+CERTIFICATE = b"certificate of the releases"
+
+
+def _prefixed(data: bytes) -> bytes:
+    return struct.pack("<I", len(data)) + data
+
+
+def _app(content: bytes = b"apk", *certificates: bytes, schemes: tuple[int, ...] = (0x7109871A,)) -> bytes:
+    """A zip with an APK Signing Block that declares the certificates; its signatures are not real."""
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as zf:
+        zf.writestr("classes.dex", content)
+    data = buffer.getvalue()
+    signers = b"".join(_prefixed(_prefixed(_prefixed(b"") + _prefixed(_prefixed(item)) + _prefixed(b""))) for item in certificates or (CERTIFICATE,))
+    pairs = b"".join(struct.pack("<QI", len(signers) + 8, scheme) + _prefixed(signers) for scheme in schemes)
+    size = struct.pack("<Q", len(pairs) + 24)
+    block = size + pairs + size + b"APK Sig Block 42"
+    at = data.rfind(b"PK\x05\x06")
+    directory = struct.unpack_from("<I", data, at + 16)[0]
+    end = data[at:at + 16] + struct.pack("<I", directory + len(block)) + data[at + 20:]
+    return data[:directory] + block + data[directory:at] + end
+
+
+@pytest.fixture(autouse=True)
+def the_test_certificate(monkeypatch):
+    monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE", raising=False)
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256", hashlib.sha256(CERTIFICATE).hexdigest())
+
+
 def _apk_files(content: bytes = b"apk", *, signed: bool = True) -> dict[str, bytes]:
+    content = _app(content)
     files = {APK: content, tools.SUMS_NAME: _sums({APK: content})}
     if signed:
         files[tools.SIGNATURE_NAME] = base64.b64encode(_sign(SECRET, files[tools.SUMS_NAME])[1]) + b"\n"
@@ -171,7 +202,7 @@ def test_install_update_and_already_latest(tmp_path, capsys):
     source = Source({ANDROID: [("0.1.4", _apk_files(), True)]})
     assert _put(ANDROID, "update", tmp_path, source) == 64
     assert _put(ANDROID, "install", tmp_path, source) == 0
-    assert (tmp_path / ANDROID / "0.1.4" / APK).read_bytes() == b"apk"
+    assert (tmp_path / ANDROID / "0.1.4" / APK).read_bytes() == _app()
     out = capsys.readouterr().out
     assert "preliminary" in out and "nothing is installed on a phone" in out
     assert _put(ANDROID, "install", tmp_path, source) == 64
@@ -266,7 +297,7 @@ def test_the_local_releases_are_installed_with_the_same_checks(tmp_path, capsys)
     _folder(repos, ANDROID, "0.1.4", _apk_files())
     source = tools.LocalReleases(repos)
     assert _put(MONITOR, "install", target, source) == 0 and tools.installed_version(target / MONITOR, MONITOR) == "2.2.4"
-    assert _put(ANDROID, "install", target, source) == 0 and (target / ANDROID / "0.1.4" / APK).read_bytes() == b"apk"
+    assert _put(ANDROID, "install", target, source) == 0 and (target / ANDROID / "0.1.4" / APK).read_bytes() == _app()
     assert tools.latest_release(source, WATCH) is None
     capsys.readouterr()
 
@@ -316,3 +347,39 @@ def test_the_dispatcher_runs_the_tools_module_without_forcing_the_checkout_folde
     assert tools.build_parser().parse_args(calls[0][calls[0].index("--cli") + 1:]).project == ANDROID
     with pytest.raises(SystemExit):
         build_parser().parse_args(["install-updaters", "--ecosystem", "tools"])
+
+
+@pytest.mark.parametrize("app", [_app(b"apk", b"certificate of someone else"), _app(b"apk", CERTIFICATE, b"another"), b"apk"])
+def test_an_apk_without_the_certificate_of_the_releases_is_not_kept(tmp_path, capsys, app):
+    files = {APK: app, tools.SUMS_NAME: _sums({APK: app})}
+    files[tools.SIGNATURE_NAME] = base64.b64encode(_sign(SECRET, files[tools.SUMS_NAME])[1]) + b"\n"
+    source = Source({ANDROID: [("0.1.4", files, False)]})
+    assert _put(ANDROID, "install", tmp_path, source) == 1
+    assert "certificate of the releases" in capsys.readouterr().err
+    assert not (tmp_path / ANDROID / "0.1.4" / APK).exists() and tools.installed_version(tmp_path / ANDROID, ANDROID) is None
+
+
+def test_the_certificate_can_be_switched_off_and_only_by_a_clear_no(tmp_path, monkeypatch):
+    for value, asked in (("0", False), ("no", False), ("off", False), ("false", False), ("1", True), ("maybe", True)):
+        monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE", value)
+        assert tools.apk_certificate_required() is asked, value
+    monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE", "0")
+    path = tmp_path / "app.apk"
+    path.write_bytes(b"not an app")
+    tools.check_apk_certificate(path)
+
+
+def test_the_certificate_asked_for_is_the_published_one_unless_another_is_named(tmp_path, monkeypatch):
+    monkeypatch.setattr(tools, "SETTINGS_PATH", tmp_path / "settings.json")
+    monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256")
+    assert tools.expected_apk_certificate() == tools.apk_certificate.RELEASE_CERTIFICATE_SHA256
+    tools.SETTINGS_PATH.write_text(json.dumps({"apk_certificate_sha256": "AB:" * 31 + "AB"}), encoding="utf-8")
+    assert tools.expected_apk_certificate() == "ab" * 32
+
+
+def test_every_signature_scheme_is_read(tmp_path):
+    path = tmp_path / "app.apk"
+    path.write_bytes(_app(schemes=(0x7109871A, 0xF05368C0, 0x1B93AD61)))
+    assert tools.apk_certificate.fingerprints(path) == [hashlib.sha256(CERTIFICATE).hexdigest()] * 3
+    path.write_bytes(_app()[:-30])
+    assert tools.apk_certificate.fingerprints(path) == []

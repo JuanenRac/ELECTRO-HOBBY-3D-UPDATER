@@ -17,7 +17,8 @@ What each release publishes decides what can be done, and nothing is assumed:
   the configuration and goes back if it fails. On top of that, the new version must start (rollback.py) before the updater runs and again after it; if it
   does not, what was there is put back, also after a run that was cut;
 * an Android app publishes an APK and SHA256SUMS: the APK is downloaded, checked and kept here. Nothing is installed on a phone from this computer. A
-  signature of SHA256SUMS must be there and be right. Only when `require_apk_signature` is set to off is a release without one accepted, with a warning;
+  signature of SHA256SUMS must be there and be right. Only when `require_apk_signature` is set to off is a release without one accepted, with a warning.
+  The certificate the APK declares must also be that of the releases, unless `require_apk_certificate` is set to off;
 * a release with nothing like that is shown as publishing nothing installable.
 
 The programs go to a folder of their own (~/ElectroHobby3D/tools, `tools_folder` in the settings, or --workspace), never into a source checkout. Standard library only."""
@@ -38,7 +39,7 @@ import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import local, rollback
+from . import apk_certificate, local, rollback
 from .children import child_environment, print_whatever_the_console_holds
 from .pins import version_tuple
 
@@ -307,6 +308,35 @@ def apk_signature_required() -> bool:
     return value is None or str(value).strip().lower() not in _OFF
 
 
+def apk_certificate_required() -> bool:
+    """`require_apk_certificate` in the settings, or ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE. On unless one of them holds a clear "no"
+    (0, false, no, off)."""
+    value = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE")
+    if not value:
+        value = local.read_settings(SETTINGS_PATH).get("require_apk_certificate")
+    return value is None or str(value).strip().lower() not in _OFF
+
+
+def expected_apk_certificate() -> str:
+    """The SHA-256 asked for (`apk_certificate_sha256` or ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256), else that of the releases. A value that is
+    not a fingerprint matches nothing, so it refuses."""
+    value = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256") or local.read_settings(SETTINGS_PATH).get("apk_certificate_sha256")
+    if value is None or value == "":
+        return apk_certificate.RELEASE_CERTIFICATE_SHA256
+    return str(value).replace(":", "").replace(" ", "").strip().lower()
+
+
+def check_apk_certificate(apk: Path) -> None:
+    """Raises ToolsError when the certificate of the APK is required and is not the one asked for."""
+    if not apk_certificate_required():
+        return
+    wanted = expected_apk_certificate()
+    found = apk_certificate.fingerprints(apk)
+    if not found or any(item != wanted for item in found):
+        other = next((item for item in found if item != wanted), "none")
+        raise ToolsError(f"{apk.name} is not signed with the certificate of the releases (found: {other}): nothing was installed")
+
+
 def start_timeout() -> float:
     value = local.read_settings(SETTINGS_PATH).get("start_timeout_seconds")
     ok = isinstance(value, (int, float)) and not isinstance(value, bool) and 0 < value < 3600
@@ -454,6 +484,7 @@ def _put_apk(source, release: Release, target: Path, root: Path, *, keys) -> Non
     with tempfile.TemporaryDirectory(prefix=".download-", dir=root) as temporary:
         downloads = Path(temporary)
         fetch_verified(source, release, (name,), downloads, keys=keys if signed else ())
+        check_apk_certificate(downloads / name)
         kept = target / release.version
         kept.mkdir(parents=True, exist_ok=True)
         os.replace(downloads / name, kept / name)

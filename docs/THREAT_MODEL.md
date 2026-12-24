@@ -40,7 +40,7 @@ The tool does two different things. For six ecosystems it **hands the job to the
 
 ## What is left open
 
-* **With `require_apk_signature` set to off, an APK is not authenticated.** A release without a signature is then accepted with a warning: the check finds a damaged file, not one replaced together with its sum, and whoever removes the signature gets the same. The Android signature inside the APK and its certificate are not read by this tool. The phone still checks it when it updates an app.
+* **With `require_apk_signature` set to off, an APK is not authenticated.** A release without a signature is then accepted with a warning: the check finds a damaged file, not one replaced together with its sum, and whoever removes the signature gets the same. The certificate the APK declares is still asked for (`require_apk_certificate`), which refuses an APK signed by someone else, but its signature is not verified by this tool: the phone does that.
 * **The start check is not a test of the program.** It shows that it loads. Running it runs code of the release, which was verified first.
 * **Running the monitor's updater is running code** of the release, with the rights of the person; the signature says who released it, not that it is harmless. The version inside the zip is checked.
 * **A source can withhold or repeat.** An older signed release shown as the only one is installed in a new folder, if the version inside matches. A preliminary release counts, and a folder does not say that it is one.

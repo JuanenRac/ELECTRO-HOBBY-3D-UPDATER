@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Changed
+
+- **The workflows are checked by zizmor, as advice:** `.github/workflows/zizmor.yml` calls the shared reusable workflow, pinned by its full commit; only a finding of high severity fails the run, and everything from low severity up is listed in the summary of the run.
+
 ### Fixed
 
 - **The READMEs name the pins that `pyproject.toml` has:** the eight of them still gave earlier versions of the updaters (EH3D-UPDATER 0.1.3 where the pin is 0.1.4) and said that the SYNWAVE pin had no tag.

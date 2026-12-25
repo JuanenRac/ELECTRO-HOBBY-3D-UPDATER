@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "electro-hobby-3d-updater"
-version = "0.2.2"
+version = "0.2.3"
 description = "Thin dispatcher over JuanenRac's (Electro Hobby 3D) independent ecosystem updaters (hydra-umc-updater, urtc-updater, armor-updater, eh3d-updater, synwave-updater, nexuswave-updater) - pick an ecosystem and hand the job to its updater; SYNWAVE and NEXUSWAVE have no published releases yet, so theirs install nothing on their default channel. TOOLS is installed from the releases of its repositories by this tool; for the others it holds no install or update logic of its own."
 readme = "README.md"
 requires-python = ">=3.10"

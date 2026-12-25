@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.3] - Android apps of TOOLS are checked against the release certificate (not tried on a phone)
+
 ### Security
 
 - **An Android app of TOOLS is kept only when it declares the certificate of the releases:** the certificate of the APK Signing Block (schemes v2, v3 and v3.1) must be the one the published app is signed with; another one, or none that can be read, installs nothing and keeps the version. On by default: `require_apk_certificate` / `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_CERTIFICATE` turns it off and `apk_certificate_sha256` / `ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256` names another. The signature itself is checked by the phone. The published app 0.1.4 declares the certificate asked for; not tried on a phone. The Android apps of EH3D are installed by EH3D-UPDATER, which has its own check.

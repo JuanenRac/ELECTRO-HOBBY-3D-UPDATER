@@ -79,7 +79,7 @@ def _app(content: bytes = b"apk", *certificates: bytes, schemes: tuple[int, ...]
     """A zip with an APK Signing Block that declares the certificates; its signatures are not real."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as zf:
-        zf.writestr("classes.dex", content)
+        zf.writestr(zipfile.ZipInfo("classes.dex"), content)  # fixed date: two calls give the same bytes
     data = buffer.getvalue()
     signers = b"".join(_prefixed(_prefixed(_prefixed(b"") + _prefixed(_prefixed(item)) + _prefixed(b""))) for item in certificates or (CERTIFICATE,))
     pairs = b"".join(struct.pack("<QI", len(signers) + 8, scheme) + _prefixed(signers) for scheme in schemes)

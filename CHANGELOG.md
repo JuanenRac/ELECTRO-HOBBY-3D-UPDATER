@@ -7,6 +7,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The README and the status page say that the maintainer has updated real programs with this tool** (which ones is not recorded), in the eight languages, instead of saying that `update` was never run for real.
+- **The updaters are pinned at their newest releases:** HYDRA-UMC-UPDATER 0.6.3, EH3D-UPDATER 0.1.6, SYNWAVE-UPDATER 0.0.4 and NEXUSWAVE-UPDATER 0.0.5 (URTC-UPDATER 0.4.0 and ARMOR-UPDATER 0.3.0 were already the newest).
 
 ## [0.2.3] - Android apps of TOOLS are checked against the release certificate (not tried on a phone)
 

@@ -31,7 +31,7 @@ dependencies = [
     "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@c5776a8e4b724c5bc17f9d17bfe999ffa14eec33",  # v0.3.0
     "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@c9dac70864dbd0c8e43e4c42a144dbf8fa8118b5",  # v0.1.6
     "synwave-updater @ git+https://github.com/JuanenRac/SYNWAVE-UPDATER.git@2c7a9536834b8d28f809ded1e2834bc19b05a5fe",  # v0.0.4
-    "nexuswave-updater @ git+https://github.com/JuanenRac/NEXUSWAVE-UPDATER.git@b108e9f0089839357e9afec1f6995ef67490331f",  # v0.0.5
+    "nexuswave-updater @ git+https://github.com/JuanenRac/NEXUSWAVE-UPDATER.git@b824436565a7caeda09b8308c296c479932f3ebf",  # v0.0.6
 ]
 
 [project.optional-dependencies]

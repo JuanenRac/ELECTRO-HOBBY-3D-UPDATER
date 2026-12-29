@@ -4,6 +4,8 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.4] - Electro Hobby 3D Updater: latest pins of every ecosystem updater
+
 ### Changed
 
 - **The README and the status page say that the maintainer has updated real programs with this tool** (which ones is not recorded), in the eight languages, instead of saying that `update` was never run for real.

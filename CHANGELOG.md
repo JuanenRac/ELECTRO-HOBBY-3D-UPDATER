@@ -4,6 +4,10 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Fixed
+
+- **TOOLS with the local source no longer says "no published release" when it did not find where to read:** a repository folder that is not there, or with no release folder, is now a failure (exit code 1) that names the folder and says how to read GitHub instead. A `release-X.Y.Z-github` folder is read when there is no plain one.
+
 ## [0.2.4] - Electro Hobby 3D Updater: latest pins of every ecosystem updater
 
 ### Changed

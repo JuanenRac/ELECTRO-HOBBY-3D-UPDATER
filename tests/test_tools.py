@@ -298,8 +298,32 @@ def test_the_local_releases_are_installed_with_the_same_checks(tmp_path, capsys)
     source = tools.LocalReleases(repos)
     assert _put(MONITOR, "install", target, source) == 0 and tools.installed_version(target / MONITOR, MONITOR) == "2.2.4"
     assert _put(ANDROID, "install", target, source) == 0 and (target / ANDROID / "0.1.4" / APK).read_bytes() == _app()
-    assert tools.latest_release(source, WATCH) is None
     capsys.readouterr()
+
+
+@pytest.mark.parametrize("layout, said", (((), "is not there"), ((".",), "no release-X.Y.Z folder"), (("dist/release-0.1.4-draft",), "no release-X.Y.Z folder")))
+def test_local_releases_that_cannot_be_found_are_a_failure_that_says_where_it_looked(tmp_path, capsys, layout, said):
+    repos, target = tmp_path / "repos", tmp_path / "tools"
+    repos.mkdir()
+    for path in layout:
+        (repos / ANDROID / path).mkdir(parents=True, exist_ok=True)
+    source = tools.LocalReleases(repos)
+    for arguments in (["status"], ["apply"], ["install", ANDROID]):
+        assert tools.main([*arguments, "--workspace", str(target)], source=source) == 1
+        streams = capsys.readouterr()
+        assert said in streams.err and str(repos / ANDROID) in streams.err and "github" in streams.err
+        assert "no published release" not in streams.out
+    assert not (target / ANDROID).exists()
+
+
+def test_the_copy_of_a_published_release_is_found_and_the_plain_folder_wins(tmp_path):
+    repos, target = tmp_path / "repos", tmp_path / "tools"
+    _folder(repos, MONITOR, "2.2.6-github", _monitor_files("2.2.6"))
+    source = tools.LocalReleases(repos)
+    assert tools.latest_release(source, MONITOR).version == "2.2.6"
+    assert _put(MONITOR, "install", target, source) == 0 and tools.installed_version(target / MONITOR, MONITOR) == "2.2.6"
+    _folder(repos, MONITOR, "2.2.6", {})
+    assert tools.latest_release(source, MONITOR).assets == {}
 
 
 @pytest.mark.parametrize("broken", (tools.ZIP_NAME, tools.SUMS_NAME, tools.SIGNATURE_NAME))
@@ -318,7 +342,7 @@ def test_the_source_of_the_releases_follows_the_settings(tmp_path, monkeypatch, 
     (tmp_path / "settings.json").write_text(json.dumps({"local_root": str(tmp_path)}), encoding="utf-8")
     assert isinstance(tools.release_source(), tools.LocalReleases) and tools.release_source().root == tmp_path
     monkeypatch.setattr(tools.GitHub, "_open", lambda *_args: pytest.fail("the local source asks nothing of the network"))
-    assert tools.main(["status", "--workspace", str(tmp_path / "t")]) == 0
+    assert tools.main(["status", "--workspace", str(tmp_path / "t")]) == 1
     assert f"releases: local releases in {tmp_path}" in capsys.readouterr().out
     monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", "github")
     assert isinstance(tools.release_source(), tools.GitHub)

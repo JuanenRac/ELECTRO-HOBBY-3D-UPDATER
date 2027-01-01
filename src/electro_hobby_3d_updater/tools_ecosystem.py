@@ -179,7 +179,11 @@ class GitHub:
                 out.write(block)
 
 
-_RELEASE_FOLDER = re.compile(r"release-(\d{1,9}(?:\.\d{1,9}){1,3})")
+# the plain name is preferred; the monitor also leaves the copy of what it publishes as `release-X.Y.Z-github`
+_RELEASE_FOLDER = re.compile(r"release-(\d{1,9}(?:\.\d{1,9}){1,3})(-github)?")
+
+
+_USE_GITHUB = "to read the releases of GitHub set `update_source` to `github` in the settings file or in ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE"
 
 
 class LocalReleases:
@@ -193,8 +197,11 @@ class LocalReleases:
         if not self.root.is_dir():
             raise OSError(f"the folder of releases {self.root} is not there")
         found: dict[tuple[int, ...], tuple[str, Path]] = {}
-        # a version found in both shapes is taken from `dist`
-        for base in (self.root / project / "dist", self.root / project):
+        repository = self.root / project
+        if not repository.is_dir():
+            raise OSError(f"the folder {repository} is not there; {_USE_GITHUB}")
+        # a version found in both shapes is taken from `dist`, and a plain folder before a `-github` one
+        for base in (repository / "dist", repository):
             try:
                 children = sorted(base.iterdir())
             except (FileNotFoundError, NotADirectoryError):
@@ -203,6 +210,8 @@ class LocalReleases:
                 match = _RELEASE_FOLDER.fullmatch(child.name)
                 if match and child.is_dir():
                     found.setdefault(version_tuple(match.group(1)), (match.group(1), child))
+        if not found:
+            raise OSError(f"there is no release-X.Y.Z folder in {repository} or {repository / 'dist'}; {_USE_GITHUB}")
         return [{"tag_name": f"v{version}", "assets": [{"name": item.name, "browser_download_url": str(item)} for item in folder.iterdir() if item.is_file() and not item.is_symlink()]}
                 for version, folder in found.values()]
 

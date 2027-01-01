@@ -5,9 +5,9 @@
 #
 # This tool is deliberately a THIN dispatcher, never a fourth
 # implementation of manifest discovery/install/update: `--ecosystem
-# <ecosystem>` picks which of the six independent,
-# ecosystem updaters (hydra_umc_updater, urtc_updater, armor_updater, eh3d_updater,
-# synwave_updater, nexuswave_updater) actually does the work, and this process runs it as a
+# <ecosystem>` picks which of the independent ecosystem updaters
+# (hydra_umc_updater, urtc_updater, armor_updater, eh3d_updater, and any other
+# that plugins.py finds installed) actually does the work, and this process runs it as a
 # genuinely separate Python interpreter subprocess (`python -m <module>
 # --cli ...`) - never imports its `main()` function directly into this
 # same process. Independent argparse CLIs, each free to call
@@ -16,9 +16,8 @@
 # gets running each command by hand, and is trivially testable by
 # replacing the `runner` this module's own `dispatch()` calls.
 #
-# SYNWAVE and NEXUSWAVE have updaters but no published release yet: that is said
-# before each of their actions, because on their default channel those updaters
-# install nothing.
+# An ecosystem marked as having no published release yet says so before each of
+# its actions, because on its default channel its updater installs nothing.
 #
 # TOOLS has no updater package either: tools_ecosystem.py, a module of this
 # tool, installs the releases of its repositories and is run the same way.
@@ -39,7 +38,7 @@
 # directory (`Path(__file__).resolve().parents[3]`), correct only when
 # that sub-updater is run from its own local sibling checkout. Once it is
 # installed as a regular dependency of THIS project instead (this
-# project's own `pyproject.toml` pulls all four straight from GitHub),
+# project's own `pyproject.toml` pulls them straight from GitHub),
 # that heuristic resolves to somewhere under THIS project's own `.venv`,
 # not the user's real workspace - silently discovering zero projects
 # instead of failing loudly. Defaulting `--workspace` here to this
@@ -95,10 +94,8 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="electro-hobby-3d-updater",
         description=(
-            "Detects, installs, and updates every one of JuanenRac's (Electro "
-            "Hobby 3D) seven ecosystems - HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, "
-            "NEXUSWAVE and TOOLS - by delegating to each ecosystem's own dedicated updater. "
-            "SYNWAVE and NEXUSWAVE have no published releases yet: their updaters install nothing on their default channel. "
+            "Detects, installs, and updates JuanenRac's (Electro Hobby 3D) ecosystems - "
+            f"{', '.join(ecosystem.display_name for ecosystem in ECOSYSTEMS)} - by delegating to each ecosystem's own dedicated updater. "
             "TOOLS has no updater package: this tool installs the releases of its repositories."
         ),
     )
@@ -364,7 +361,7 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
             else:
                 line += f"  latest {newest}"
                 if have is None or version_tuple(have) < version_tuple(newest):
-                    line += "  <- BEHIND the source: this tool pins each updater to a reviewed commit in pyproject.toml; update the pin there, then run install-updaters"
+                    line += "  <- BEHIND the source" if ecosystem.plugin else "  <- BEHIND the source: this tool pins each updater to a reviewed commit in pyproject.toml; update the pin there, then run install-updaters"
                     behind += 1
         if ecosystem.no_releases:
             line += "  (no published releases yet: it installs nothing on its default channel)"

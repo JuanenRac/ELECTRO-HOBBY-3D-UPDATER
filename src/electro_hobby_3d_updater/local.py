@@ -121,7 +121,10 @@ def requirement_of(name: str, url: str, commit: str) -> str | None:
 
 
 def _module_of(name: str) -> str | None:
-    return next((ecosystem.module for ecosystem in PINNED if ecosystem.distribution == name), None)
+    known = next((ecosystem.module for ecosystem in PINNED if ecosystem.distribution == name), None)
+    if known is None and name.endswith("-updater"):   # one of a --pyproject file that is not installed yet
+        known = name.replace("-", "_") + ".main"
+    return known
 
 
 def _reinstall(requirement: str, runner) -> bool:

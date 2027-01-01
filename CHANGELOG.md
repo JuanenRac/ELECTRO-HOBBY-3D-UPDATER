@@ -7,7 +7,11 @@ All notable changes to this project are documented here.
 ### Fixed
 
 - **TOOLS with the local source no longer says "no published release" when it did not find where to read:** a repository folder that is not there, or with no release folder, is now a failure (exit code 1) that names the folder and says how to read GitHub instead. A `release-X.Y.Z-github` folder is read when there is no plain one.
-- **The checks of the repository run again:** the CI leaves the SYNWAVE and NEXUSWAVE updaters out, with a warning, when it cannot read their repository, and still requires the other four.
+- **The package installs from the public repository again:** every updater it depends on can be read by anyone, and the checks of the repository run again.
+
+### Changed
+
+- **Updaters found installed are added at run time:** a `<name>-updater` package of the same maintainer gets its own card and `--ecosystem` value, and can say how it is shown with an `ecosystem.json`. `ELECTRO_HOBBY_3D_UPDATER_PLUGINS=0` or `"plugins": false` turns it off. The package depends on the updaters of HYDRA-UMC, URTC, A.R.M.O.R. and EH3D.
 
 ## [0.2.4] - Electro Hobby 3D Updater: latest pins of every ecosystem updater
 

@@ -19,7 +19,7 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-001 | The registry holds exactly the seven ecosystems of the family. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_seven_ecosystems` | - |
+| EHUP-001 | The registry holds the ecosystems this tool has by itself. | implemented | done | host-test | `test_main::test_ecosystems_registry_has_exactly_the_ecosystems_of_this_tool` | - |
 | EHUP-002 | `status` for one ecosystem runs the own module of that updater. | implemented | done | host-test | `test_main::test_status_for_one_ecosystem_runs_that_ecosystems_own_cli_module` | Against a fake runner; `status` has also run by hand on three ecosystems. |
 | EHUP-003 | `--offline` is forwarded to the updater. | implemented | done | host-test | `test_main::test_status_offline_forwards_the_flag_to_the_sub_updater` | - |
 | EHUP-004 | `status --ecosystem all` runs every ecosystem once and prints them in a fixed order. | implemented | done | host-test | `test_main::test_status_all_runs_every_ecosystem_once_and_prints_them_in_order` | - |
@@ -87,10 +87,10 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 
 | ID | Requirement | State | Progress | Evidence | Test | Limits |
 |---|---|---|---|---|---|---|
-| EHUP-039 | The ecosystems are shown in one fixed order and every one but TOOLS has a pinned updater. | implemented | done | host-test | `test_no_releases::test_the_ecosystems_are_in_the_same_order_everywhere_and_two_have_no_releases` | - |
-| EHUP-040 | `status` of an ecosystem without a release says so and then runs the updater of that ecosystem. | implemented | done | simulator | `test_no_releases::test_status_says_there_is_no_release_and_runs_the_updater` | Against a fake runner. |
-| EHUP-041 | `install` and `update` of an ecosystem without a release say that nothing is installed by default and are handed to its updater. | implemented | done | simulator | `test_no_releases::test_install_and_update_say_it_and_are_handed_over` | What the updater refuses on its default channel is tested in its own repository. |
-| EHUP-042 | `versions` says that such an ecosystem has no published release. | implemented | done | host-test | `test_no_releases::test_versions_says_which_ecosystems_have_no_release` | - |
+| EHUP-039 | Add-on updaters found installed go before TOOLS and are offered by the command line. | implemented | done | host-test | `test_plugins::test_plugins_go_before_tools_and_are_offered_by_the_command_line` | Tried with made-up packages. |
+| EHUP-040 | An add-on updater is run like the others, and one that says it has no published release is announced first. | implemented | done | simulator | `test_plugins::test_a_plugin_is_run_like_the_others_and_says_when_it_has_no_release` | Against a fake runner. |
+| EHUP-041 | An installed updater of the family is found at run time without importing it. | implemented | done | host-test | `test_plugins::test_an_installed_updater_of_the_family_is_found_without_importing_it` | Tried with made-up packages. |
+| EHUP-042 | The discovery of add-on updaters can be turned off. | implemented | done | host-test | `test_plugins::test_it_can_be_turned_off` | - |
 
 ## The TOOLS ecosystem
 

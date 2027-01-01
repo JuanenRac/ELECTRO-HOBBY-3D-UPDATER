@@ -24,16 +24,29 @@
       "rows": [
         {
           "desc": {
-            "en": "the one place that names the seven ecosystems",
-            "es": "el único sitio que nombra los siete ecosistemas",
-            "de": "der eine Ort, der die sieben Ökosysteme benennt",
-            "fr": "le seul endroit qui nomme les sept écosystèmes",
-            "it": "l'unico posto che nomina i sette ecosistemi",
-            "ja": "7 つのエコシステムの名前を定める唯一の場所",
-            "zh": "唯一命名七个生态系统的地方",
-            "pt": "o único sítio que nomeia os sete ecossistemas"
+            "en": "the one place that names the ecosystems",
+            "es": "el único sitio que nombra los ecosistemas",
+            "de": "der eine Ort, der die Ökosysteme benennt",
+            "fr": "le seul endroit qui nomme les écosystèmes",
+            "it": "l'unico posto che nomina gli ecosistemi",
+            "ja": "エコシステムの名前を定める唯一の場所",
+            "zh": "唯一命名各生态系统的地方",
+            "pt": "o único sítio que nomeia os ecossistemas"
           },
           "name": "ecosystems.py"
+        },
+        {
+          "name": "plugins.py",
+          "desc": {
+            "en": "the other updaters found installed",
+            "es": "los otros actualizadores que se encuentran instalados",
+            "de": "die anderen installiert gefundenen Updater",
+            "fr": "les autres outils trouvés installés",
+            "it": "gli altri aggiornatori trovati installati",
+            "ja": "インストール済みとして見つかる他の更新ツール",
+            "zh": "检测到已安装的其他更新器",
+            "pt": "os outros atualizadores encontrados instalados"
+          }
         },
         {
           "desc": {
@@ -466,14 +479,14 @@
         },
         {
           "desc": {
-            "en": "the package and the six pinned updaters",
-            "es": "el paquete y los seis actualizadores fijados",
-            "de": "das Paket und die sechs festgelegten Updater",
-            "fr": "le paquet et les six outils épinglés",
-            "it": "il pacchetto e i sei aggiornatori fissati",
-            "ja": "パッケージと固定された 6 つの更新ツール",
-            "zh": "包及六个固定版本的更新器",
-            "pt": "o pacote e os seis atualizadores fixados"
+            "en": "the package and the four pinned updaters",
+            "es": "el paquete y los cuatro actualizadores fijados",
+            "de": "das Paket und die vier festgelegten Updater",
+            "fr": "le paquet et les quatre outils épinglés",
+            "it": "il pacchetto e i quattro aggiornatori fissati",
+            "ja": "パッケージと固定された 4 つの更新ツール",
+            "zh": "包及四个固定版本的更新器",
+            "pt": "o pacote e os quatro atualizadores fixados"
           },
           "name": "pyproject.toml"
         },

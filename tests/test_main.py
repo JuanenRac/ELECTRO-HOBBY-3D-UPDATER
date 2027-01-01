@@ -36,8 +36,8 @@ class _FakeRunner:
         return _FakeResult(self._returncode_by_module.get(module, 0), stdout=f"report from {module}\n")
 
 
-def test_ecosystems_registry_has_exactly_the_seven_ecosystems():
-    assert {ecosystem.key for ecosystem in ECOSYSTEMS} == {"hydra-umc", "urtc", "armor", "eh3d", "synwave", "nexuswave", "tools"}
+def test_ecosystems_registry_has_exactly_the_ecosystems_of_this_tool():
+    assert {ecosystem.key for ecosystem in ECOSYSTEMS} == {"hydra-umc", "urtc", "armor", "eh3d", "tools"}
     assert ECOSYSTEMS_BY_KEY["armor"].module == "armor_updater.main"
 
 
@@ -73,10 +73,10 @@ def test_status_all_runs_every_ecosystem_once_and_prints_them_in_order(capsys):
 
     assert exit_code == 0
     # They run in parallel, so the call order is not fixed...
-    assert sorted(call[call.index("--cli") - 1] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "nexuswave_updater.main", "synwave_updater.main", "urtc_updater.main"]
+    assert sorted(call[call.index("--cli") - 1] for call in runner.calls) == ["armor_updater.main", "eh3d_updater.main", "electro_hobby_3d_updater.tools_ecosystem", "hydra_umc_updater.main", "urtc_updater.main"]
     # ...but the report always comes out in the fixed ECOSYSTEMS order.
     out = capsys.readouterr().out
-    assert out.index("hydra_umc_updater") < out.index("urtc_updater") < out.index("armor_updater") < out.index("eh3d_updater") < out.index("synwave_updater") < out.index("nexuswave_updater")
+    assert out.index("hydra_umc_updater") < out.index("urtc_updater") < out.index("armor_updater") < out.index("eh3d_updater") < out.index("tools_ecosystem")
 
 
 def test_status_all_never_stops_at_the_first_failure_and_reports_it():
@@ -87,7 +87,7 @@ def test_status_all_never_stops_at_the_first_failure_and_reports_it():
     exit_code = dispatch(args, runner=runner)
 
     # Every ecosystem still ran, even though URTC's own check failed...
-    assert len(runner.calls) == 7
+    assert len(runner.calls) == 5
     # ...and the overall result honestly reflects that one real failure.
     assert exit_code == 1
 
@@ -197,10 +197,10 @@ def test_the_window_has_its_icon_and_the_about_texts():
 
 def test_status_all_really_runs_them_all_at_the_same_time():
     import threading
-    started = threading.Barrier(7, timeout=5)
+    started = threading.Barrier(5, timeout=5)
 
     def runner(command, **_kwargs):
-        started.wait()  # only returns once all seven are running at once
+        started.wait()  # only returns once all of them are running at once
         return _FakeResult(0)
 
     args = build_parser().parse_args(["status", "--ecosystem", "all", "--workspace", WS])

@@ -24,7 +24,7 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**Vérification d'honnêteté - ce qui tourne aujourd'hui :** ceci est un répartiteur mince, pas une septième implémentation de la découverte des écosystèmes : il n'a aucune logique propre d'analyse de manifestes, d'installation ou de mise à jour. Six des écosystèmes ont leur propre outil de mise à jour, qui trouve ses projets par le manifeste `<écosystème>.project.json` de chaque dépôt ; cet outil installe les six comme dépendances épinglées et lance celui que tu choisis comme un processus séparé (`status` pour tous à la fois). Le routage et les commandes qu'il construit sont testés (228 tests réussissent, avec un exécuteur de processus simulé). `status --ecosystem all` a été exécuté pour de vrai sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre (un projet cloné, construit, testé et promu par l'outil de mise à jour d'A.R.M.O.R.) ; le mainteneur a mis à jour de vrais programmes avec cet outil, sans trace de lesquels ; le passage à l'outil de mise à jour d'EH3D a été ajouté à partir des tests de celui-ci et n'a pas été exécuté par cet outil sur une vraie copie. SYNWAVE et NEXUSWAVE n'ont pas encore de version publiée : leurs outils (version 0.0.1) n'installent donc rien sur leur canal par défaut. TOOLS est l'exception : il n'a pas de paquet de mise à jour, un module de cet outil installe donc la dernière version publiée de ses dépôts après avoir vérifié ce que chaque version publie ; c'est testé avec des versions inventées, et aucun programme TOOLS n'a encore été installé ou mis à jour réellement avec lui.
+**Vérification d'honnêteté - ce qui tourne aujourd'hui :** ceci est un répartiteur mince, pas une cinquième implémentation de la découverte des écosystèmes : il n'a aucune logique propre d'analyse de manifestes, d'installation ou de mise à jour. Quatre des écosystèmes ont leur propre outil de mise à jour, qui trouve ses projets par le manifeste `<écosystème>.project.json` de chaque dépôt ; cet outil installe les quatre comme dépendances épinglées et lance celui que tu choisis comme un processus séparé (`status` pour tous à la fois). Le routage et les commandes qu'il construit sont testés (228 tests réussissent, avec un exécuteur de processus simulé). `status --ecosystem all` a été exécuté pour de vrai sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre (un projet cloné, construit, testé et promu par l'outil de mise à jour d'A.R.M.O.R.) ; le mainteneur a mis à jour de vrais programmes avec cet outil, sans trace de lesquels ; le passage à l'outil de mise à jour d'EH3D a été ajouté à partir des tests de celui-ci et n'a pas été exécuté par cet outil sur une vraie copie. TOOLS est l'exception : il n'a pas de paquet de mise à jour, un module de cet outil installe donc la dernière version publiée de ses dépôts après avoir vérifié ce que chaque version publie ; c'est testé avec des versions inventées, et aucun programme TOOLS n'a encore été installé ou mis à jour réellement avec lui.
 
 ---
 
@@ -36,7 +36,7 @@ GPL-3.0-or-later - see LICENSE
 |---|---|
 | Version | `0.2.4` |
 | Maturité | Fonctionnel |
-| Technologie | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater / synwave-updater / nexuswave-updater |
+| Technologie | Python 3.10+ / hydra-umc-updater / urtc-updater / eh3d-updater / armor-updater |
 | Cible | Le PC de la personne qui l'utilise |
 | Sur matériel réel | Sans objet : rien ici ne s'exécute sur du matériel |
 
@@ -50,7 +50,7 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 | Domaine | État | Ce que cela veut dire ici |
 |---|---|---|
-| Logiciel | 🟡 | Un répartiteur mince : il n'a aucune logique propre de découverte, d'installation ou de mise à jour et passe `--ecosystem hydra-umc\|urtc\|armor\|eh3d\|synwave\|nexuswave` à l'outil de mise à jour de chaque écosystème, qu'il installe comme dépendances épinglées. SYNWAVE et NEXUSWAVE n'ont pas encore de version publiée : par défaut, leurs outils n'installent rien. TOOLS est l'exception : un module de cet outil installe les versions publiées de ses dépôts. |
+| Logiciel | 🟡 | Un répartiteur mince : il n'a aucune logique propre de découverte, d'installation ou de mise à jour et passe `--ecosystem hydra-umc\|urtc\|armor\|eh3d` à l'outil de mise à jour de chaque écosystème, qu'il installe comme dépendances épinglées. TOOLS est l'exception : un module de cet outil installe les versions publiées de ses dépôts. |
 | Tests | 🟢 | 228 tests réussissent (`pytest`) contre un exécuteur de processus simulé ; trois autres sont ignorés quand PySide6 n'est pas installé, et un de plus hors de Windows. |
 | Usage réel | 🟠 | `status` a tourné sur une vraie copie de trois des écosystèmes et `install` une fois depuis un environnement propre ; le mainteneur a mis à jour de vrais programmes avec lui, sans trace de lesquels. Aucune version de TOOLS n'a encore été installée avec cet outil. |
 | Fenêtre | 🟡 | La fenêtre (une carte par écosystème, un journal, huit langues) ouvre l'outil de mise à jour propre à chaque écosystème ; ses textes et ses règles de threads sont testés, le reste seulement à la main. TOOLS n'a pas de fenêtre propre : sa carte installe ou met à jour ses programmes après confirmation. |
@@ -61,22 +61,22 @@ Chaque ligne est une partie de ce dépôt et le feu dit où elle en est aujourd'
 
 ## 🎯 Présentation
 
-* **Un outil, sept écosystèmes :** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) [EH3D](https://github.com/JuanenRac/EH3D-UPDATER), [SYNWAVE](https://github.com/JuanenRac/SYNWAVE-UPDATER) et [NEXUSWAVE](https://github.com/JuanenRac/NEXUSWAVE-UPDATER) ont chacun leur propre outil de mise à jour, testé dans son propre dépôt. Ce projet n'en réimplémente rien : il installe les six comme dépendances et passe `--ecosystem hydra-umc|urtc|armor|eh3d|synwave|nexuswave` à celui qui convient.
-* **La découverte reste dans chaque outil :** chaque écosystème trouve ses projets par le manifeste de chaque dépôt (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`, `synwave.project.json`, `nexuswave.project.json`), donc un nouveau dépôt apparaît dans son écosystème en ayant un manifeste et rien dans cet outil ne liste les projets. Le manifeste de cet outil, `electro-hobby-3d.project.json`, n'appartient à aucun des écosystèmes par conception.
+* **Un outil, cinq écosystèmes :** [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC-UPDATER), [URTC](https://github.com/JuanenRac/URTC-UPDATER), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-UPDATER) et [EH3D](https://github.com/JuanenRac/EH3D-UPDATER) ont chacun leur propre outil de mise à jour, testé dans son propre dépôt. Ce projet n'en réimplémente rien : il installe les quatre comme dépendances et passe `--ecosystem hydra-umc|urtc|armor|eh3d` à celui qui convient.
+* **La découverte reste dans chaque outil :** chaque écosystème trouve ses projets par le manifeste de chaque dépôt (`hydra-umc.project.json`, `urtc.project.json`, `armor.project.json`, `eh3d.project.json`), donc un nouveau dépôt apparaît dans son écosystème en ayant un manifeste et rien dans cet outil ne liste les projets. Le manifeste de cet outil, `electro-hobby-3d.project.json`, n'appartient à aucun des écosystèmes par conception.
 * **Dépendances épinglées et relues :** `pyproject.toml` épingle chaque outil sur un commit relu, jamais sur un `main` mobile. `versions` montre la version installée de chacun et signale ceux qui sont en retard sur GitHub.
 * **Un processus séparé à chaque fois :** chaque appel lance `python -m <module de cet écosystème> --cli ...` comme son propre interpréteur ; plusieurs programmes argparse pouvant chacun appeler `sys.exit()` se gêneraient dans un même processus. Chacun est lancé sans le dossier courant dans le chemin des modules (`-P` ; la même chose à la main avec Python 3.10) et, depuis la ligne de commande, dans votre dossier personnel : un module placé dans un espace de travail n'est donc pas exécuté à la place d'un programme de mise à jour.
-* **SYNWAVE et NEXUSWAVE n'ont pas encore de version publiée :** chacun a son propre outil (SYNWAVE 0.0.1, NEXUSWAVE 0.0.2) et cet outil le lance comme les autres. Aucun dépôt de ces deux familles n'a de version publiée et l'outil SYNWAVE ne porte aucune clé de signature (celui de NEXUSWAVE la porte, mais il n'y a encore rien de signé à installer) : sur leur canal par défaut, `install` et `update` n'installent donc rien ; cet outil le dit avant chaque action sur eux.
+* **Outils trouvés installés :** un autre paquet `<nom>-updater` du même mainteneur installé dans ce Python reçoit à l'exécution sa propre carte et sa valeur de `--ecosystem`, et se lance comme les autres ; `ELECTRO_HOBBY_3D_UPDATER_PLUGINS=0` ou `"plugins": false` dans le fichier de réglages le désactive. Essayé uniquement avec des paquets inventés dans les tests.
 * **TOOLS s'installe depuis les versions publiées :** `status`, `install` et `update` couvrent le moniteur GitHub Actions, son application Android et son application Wear OS. La version du moniteur est vérifiée (signature de `SHA256SUMS`, puis SHA-256) et mise à jour par son propre outil publié, qui demande avant de changer quoi que ce soit ; l'APK est vérifié et conservé, à installer à la main sur le téléphone ; une version qui ne publie rien d'installable (aujourd'hui celle de Wear OS) est montrée comme telle. Les programmes vont dans `~/ElectroHobby3D/tools`.
 * **Une nouvelle version qui ne démarre pas n'est pas conservée :** le moniteur d'une version est démarré depuis le zip avant de toucher à quoi que ce soit (sa version et son aide, avec ses propres dossiers vides, sans serveur), puis de nouveau après le passage de son outil de mise à jour ; s'il ne démarre pas, ou si la mise à jour est coupée (panne de courant, fenêtre fermée), ce qui était installé est rétabli, aussitôt ou à l'exécution suivante. L'installation est d'abord copiée dans `.previous/` et la version en échec est déplacée dans `.failed/` : rien à toi n'est supprimé. `install-updaters` fait de même pour les six outils, en réinstallant le commit précédent. Un APK n'est pas exécuté sur cet ordinateur, il n'y a donc rien à démarrer : les anciens APK restent. **Signatures d'APK :** `SHA256SUMS.ed25519.sig` d'une version est toujours vérifié ; une version qui n'en a pas n'installe rien. `require_apk_signature` est activé par défaut ; désactivé, une telle version est acceptée avec un avertissement. Essayé seulement avec des versions fictives, pas sur du matériel réel.
-* **`status --ecosystem all` :** lance les contrôles d'état des sept écosystèmes en même temps, imprime chaque rapport en entier dans un ordre fixe et dit lesquels ont échoué sans s'arrêter au premier.
+* **`status --ecosystem all` :** lance les contrôles d'état des cinq écosystèmes en même temps, imprime chaque rapport en entier dans un ordre fixe et dit lesquels ont échoué sans s'arrêter au premier.
 * **`install` et `update` exigent toujours un écosystème et un nom de projet :** il n'y a pas de « tout mettre à jour dans tous les écosystèmes », la même position que chaque outil.
-* **Une fenêtre :** sans argument, une fenêtre Qt Quick montre une carte par écosystème (sept) et un journal, ouvre l'outil de mise à jour propre à chaque écosystème et lui demande son état, en huit langues. TOOLS n'a pas de fenêtre propre : sa carte installe ou met à jour ses programmes après confirmation.
+* **Une fenêtre :** sans argument, une fenêtre Qt Quick montre une carte par écosystème et un journal, ouvre l'outil de mise à jour propre à chaque écosystème et lui demande son état, en huit langues. TOOLS n'a pas de fenêtre propre : sa carte installe ou met à jour ses programmes après confirmation.
 
 ### 📦 Sans GitHub (par défaut)
 
 L'outil travaille avec les dépôts d'un dossier de cet ordinateur ou d'un partage réseau : `versions` et `pins` les lisent, et rien n'interroge GitHub.
 
-* **`install-updaters`** installe chacun des six outils de mise à jour depuis son dépôt local, exactement au commit fixé par `pyproject.toml` (l'identifiant d'un commit désigne son contenu, c'est donc le code relu). Aucune autre dépendance n'est téléchargée, et un outil plus récent que son épingle est laissé tel quel sauf avec `--allow-downgrade`.
+* **`install-updaters`** installe chacun des quatre outils de mise à jour depuis son dépôt local, exactement au commit fixé par `pyproject.toml` (l'identifiant d'un commit désigne son contenu, c'est donc le code relu). Aucune autre dépendance n'est téléchargée, et un outil plus récent que son épingle est laissé tel quel sauf avec `--allow-downgrade`.
 * Les projets **EH3D** sont installés par EH3D-UPDATER (0.1.3 ou plus) à partir de leurs releases signées dans son propre dossier ; `--workspace` ne lui est donc transmis que si vous le donnez.
 * Les outils des trois autres écosystèmes ont leurs propres sources ; celui-ci ne fait que les lancer. Rien de ceci n'a encore été exécuté en vrai : c'est couvert par des tests.
 * Les versions de **TOOLS** suivent aussi `update_source` : avec `local` elles sont lues dans `<local_root>/<repository>/dist/release-X.Y.Z/` (ou `<local_root>/<repository>/release-X.Y.Z/`), avec `github` sur GitHub, et sont vérifiées de la même façon ; un dossier local ne dit pas si une version est préliminaire. `status --offline` ne demande rien. Un dossier local absent, ou sans aucun dossier de release, est un échec qui dit où l'on a cherché (et non « aucune version publiée ») ; un dossier `release-X.Y.Z-github` est lu aussi lorsqu'il n'y a pas le dossier sans suffixe.
@@ -93,7 +93,7 @@ electro-hobby-3d-updater status --ecosystem eh3d
 
 ## 🧩 Rôle dans Electro Hobby 3D
 
-ELECTRO-HOBBY-3D-UPDATER est la septième pièce de la famille des outils de mise à jour d'Electro Hobby 3D et se place au-dessus des écosystèmes : il enveloppe les six autres au lieu d'en remplacer un. C'est le seul endroit où une personne qui travaille avec plus d'un écosystème peut les voir tous et choisir celui à mettre à jour.
+ELECTRO-HOBBY-3D-UPDATER est la cinquième pièce de la famille des outils de mise à jour d'Electro Hobby 3D et se place au-dessus des écosystèmes : il enveloppe les quatre autres au lieu d'en remplacer un. C'est le seul endroit où une personne qui travaille avec plus d'un écosystème peut les voir tous et choisir celui à mettre à jour.
 
 ## 🏛️ Architecture
 
@@ -124,7 +124,7 @@ Comment les parties de ce dépôt s'articulent : qui l'utilise, ce qu'il contien
 |---|---|---|
 | Ligne de commande | `electro-hobby-3d-updater` avec `status`, `install`, `update` et `versions` ; pour EH3D aussi `check`, `restore-backup`, `clean-backups`, `signature` et `source` (avec `--ecosystem eh3d` ; `check` sort avec 10 quand quelque chose peut être mis à jour) ; `--version` ; codes de sortie 0, 1 (une exécution a échoué ou dépassé le temps) et 2 (`versions` : un outil est en retard sur GitHub) | `main.py` Pour `tools`, `install` et `update` prennent le nom du dépôt ; `--preview` ne change rien. |
 | Fenêtre | sans argument, ouvre une fenêtre Qt Quick (une carte par écosystème et un journal) ; demande l'extra facultatif `PySide6` | `qt_gui.py`, `qml/Main.qml` TOOLS n'a pas de fenêtre propre : sa carte installe ou met à jour ses programmes après confirmation. |
-| Vers chaque outil | un processus séparé : `python -m <hydra_umc_updater.main, urtc_updater.main, armor_updater.main ou eh3d_updater.main, synwave_updater.main, nexuswave_updater.main> --cli <action> [projet] --workspace <dossier>` | `ecosystems.py` Pour TOOLS : `python -m electro_hobby_3d_updater.tools_ecosystem`. |
+| Vers chaque outil | un processus séparé : `python -m <hydra_umc_updater.main, urtc_updater.main, armor_updater.main ou eh3d_updater.main> --cli <action> [projet] --workspace <dossier>` | `ecosystems.py` Pour TOOLS : `python -m electro_hobby_3d_updater.tools_ecosystem`. |
 | GitHub | `versions` lit le `pyproject.toml` du dépôt de chaque outil sur `main` pour comparer les versions ; rien d'autre | `main.py` Pour TOOLS, avec `github`, il lit les versions publiées de chaque dépôt et télécharge leurs fichiers. |
 
 ## ⚙️ Configuration
@@ -133,7 +133,7 @@ Rien n'est à configurer ; les options de la ligne de commande sont toute la con
 
 | Option | Défaut | Plage | Ce qu'elle fait |
 |---|---|---|---|
-| `--ecosystem` | aucun | `hydra-umc`, `urtc`, `armor`, `eh3d`, `synwave` ou `nexuswave`, `tools` (SYNWAVE et NEXUSWAVE sans version publiée pour l'instant) ; `all` seulement pour `status` | quel outil fait le travail |
+| `--ecosystem` | aucun | `hydra-umc`, `urtc`, `armor`, `eh3d` ou `tools`, ou celui d'un outil trouvé installé ; `all` seulement pour `status` | quel outil fait le travail |
 | `--workspace` | le dossier parent de cet outil | un dossier | l'espace de travail que chaque outil parcourt (toujours transmis) |
 | `tools_folder` dans le fichier de réglages / `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` / `--workspace` | `~/ElectroHobby3D/tools` | un dossier | où les programmes TOOLS sont installés |
 | `require_apk_signature` dans le fichier de réglages / `ELECTRO_HOBBY_3D_UPDATER_REQUIRE_APK_SIGNATURE` | activé | activé ou désactivé ; seul un non clair (0, false, no, off) le désactive | une version d'APK sans signature de `SHA256SUMS` n'installe rien |
@@ -141,18 +141,19 @@ Rien n'est à configurer ; les options de la ligne de commande sont toute la con
 | `apk_certificate_sha256` dans le fichier de réglages / `ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256` | le certificat des versions | une empreinte SHA-256 | un autre certificat à exiger, pour le jour où la clé change |
 | `start_timeout_seconds` dans le fichier de réglages | 60 | secondes, plus de 0 et moins de 3600 | le temps qu'un nouveau moniteur peut mettre à répondre à la vérification de démarrage |
 | `--offline` (`status`, `versions`) | désactivé | activé ou désactivé | sauter le contrôle de GitHub |
+| `plugins` dans le fichier de réglages / `ELECTRO_HOBBY_3D_UPDATER_PLUGINS` | activé | activé ou désactivé ; seulement un non clair (0, false, no, off) dans la variable, ou `false` dans le fichier | si les autres outils trouvés installés sont ajoutés |
 | `source_base_url` dans `~/.electro_hobby_3d_updater_settings.json` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | une adresse `https://` ou un dossier de cet ordinateur | d'où `versions` lit le `pyproject.toml` de chaque outil de mise à jour (`<base>/<dépôt>/main/pyproject.toml`, ou `<dossier>/<dépôt>/pyproject.toml`), pour un miroir ; toute autre valeur n'est pas utilisée. Les dépendances épinglées sont récupérées par git, donc `git config url.<miroir>.insteadOf https://github.com/` les envoie aussi vers un miroir, et le commit épinglé doit toujours correspondre |
 | `--timeout-seconds` | 900 pour `status`, 1800 pour `install` et `update` | un nombre de secondes ; 0 ou moins veut dire sans limite | arrêter un outil qui n'a pas fini |
-| les épinglages | six commits dans `pyproject.toml` | un commit relu de chaque outil | quel code d'outil est installé ; changé seulement après relecture d'un plus récent |
+| les épinglages | quatre commits dans `pyproject.toml` | un commit relu de chaque outil | quel code d'outil est installé ; changé seulement après relecture d'un plus récent |
 
-Les épinglages de cette version sont HYDRA-UMC-UPDATER 0.6.3, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0, EH3D-UPDATER 0.1.6, SYNWAVE-UPDATER 0.0.4 et NEXUSWAVE-UPDATER 0.0.6.
+Les épinglages de cette version sont HYDRA-UMC-UPDATER 0.6.3, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0 et EH3D-UPDATER 0.1.6.
 
 ## 🚀 Démarrage rapide
 
 Il faut Python 3.10 ou plus récent ; la fenêtre demande aussi PySide6.
 
 ```bash
-build.bat                                   # ./build.sh on Linux: a venv and an editable install (pulls the six pinned updaters)
+build.bat                                   # ./build.sh on Linux: a venv and an editable install (pulls the four pinned updaters)
 pip install -e ".[dev]"                     # the same by hand; add ".[gui]" for the window
 python -m pytest tests -q
 electro-hobby-3d-updater status --ecosystem all
@@ -167,11 +168,11 @@ electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 
 ## 🧪 Tests
 
-La suite compte 228 tests qui réussissent (`pytest tests`), et trois autres qui sont ignorés quand PySide6 n'est pas installé, et un de plus hors de Windows. Ils tournent contre un exécuteur de processus simulé, sans réseau ni vrai sous-processus, et couvrent : le registre a les sept écosystèmes dans l'ordre, et il est dit que SYNWAVE et NEXUSWAVE n'ont pas de version publiée avant de lancer leur outil ; `status` lance le bon module et transmet `--offline` ; `status --ecosystem all` lance chaque écosystème une fois, les imprime dans l'ordre, les lance en même temps et ne s'arrête jamais au premier échec ; `install` et `update` exigent un écosystème et un projet et rejettent `all` ; un outil qui échoue transmet son propre code de sortie ; l'espace de travail est par défaut le dossier parent ; `versions` indique les versions installées, signale un outil en retard et ne contacte jamais GitHub avec `--offline` ; un outil qui se bloque est arrêté avec un message clair et un délai de zéro veut dire sans limite ; et les textes de la fenêtre existent dans les huit langues. La CI exécute `python tools/ci_validate.py` (manifeste, version, journal des modifications et parité des README) puis `python tools/build_test.py`, qui compile chaque source et exécute la suite. La CI exécute aussi la suite sous Python 3.10 et 3.13, la plus ancienne et la plus récente que le paquet promet, et un test de `tools/` vérifie que le code se lit toujours avec la grammaire de la plus ancienne. Les tests de TOOLS utilisent des versions inventées et couvrent les vérifications de signature et de sommes, les zip dangereux, l'installation, la mise à jour, l'aperçu et le refus d'installer sur une copie du code source.
+La suite compte 228 tests qui réussissent (`pytest tests`), et trois autres qui sont ignorés quand PySide6 n'est pas installé, et un de plus hors de Windows. Ils tournent contre un exécuteur de processus simulé, sans réseau ni vrai sous-processus, et couvrent : le registre a les cinq écosystèmes dans l'ordre, un outil trouvé installé est ajouté sans être importé (et cela peut être désactivé), et celui qui dit ne pas avoir de version publiée est annoncé avant d'être lancé ; `status` lance le bon module et transmet `--offline` ; `status --ecosystem all` lance chaque écosystème une fois, les imprime dans l'ordre, les lance en même temps et ne s'arrête jamais au premier échec ; `install` et `update` exigent un écosystème et un projet et rejettent `all` ; un outil qui échoue transmet son propre code de sortie ; l'espace de travail est par défaut le dossier parent ; `versions` indique les versions installées, signale un outil en retard et ne contacte jamais GitHub avec `--offline` ; un outil qui se bloque est arrêté avec un message clair et un délai de zéro veut dire sans limite ; et les textes de la fenêtre existent dans les huit langues. La CI exécute `python tools/ci_validate.py` (manifeste, version, journal des modifications et parité des README) puis `python tools/build_test.py`, qui compile chaque source et exécute la suite. La CI exécute aussi la suite sous Python 3.10 et 3.13, la plus ancienne et la plus récente que le paquet promet, et un test de `tools/` vérifie que le code se lit toujours avec la grammaire de la plus ancienne. Les tests de TOOLS utilisent des versions inventées et couvrent les vérifications de signature et de sommes, les zip dangereux, l'installation, la mise à jour, l'aperçu et le refus d'installer sur une copie du code source.
 
 ## 🏗️ Compilation et publication
 
-La version se trouve dans `pyproject.toml`, dans `electro-hobby-3d.project.json` et dans le paquet, et chaque version a son entrée dans [CHANGELOG.md](CHANGELOG.md). `build.sh` / `build.bat` créent un environnement virtuel, installent cet outil avec ses six outils de mise à jour épinglés et le vérifient par compilation ; `build-test.sh` / `build-test.bat` font de même puis exécutent la suite ; `test.sh` / `test.bat` n'exécutent que les tests, chacun dans un panneau en direct, et aucun ne change la version. Les versions sont publiées sur GitHub ; l'outil s'installe depuis ce dépôt et n'est pas sur PyPI.
+La version se trouve dans `pyproject.toml`, dans `electro-hobby-3d.project.json` et dans le paquet, et chaque version a son entrée dans [CHANGELOG.md](CHANGELOG.md). `build.sh` / `build.bat` créent un environnement virtuel, installent cet outil avec ses quatre outils de mise à jour épinglés et le vérifient par compilation ; `build-test.sh` / `build-test.bat` font de même puis exécutent la suite ; `test.sh` / `test.bat` n'exécutent que les tests, chacun dans un panneau en direct, et aucun ne change la version. Les versions sont publiées sur GitHub ; l'outil s'installe depuis ce dépôt et n'est pas sur PyPI.
 
 ## 🩺 Dépannage
 
@@ -195,7 +196,8 @@ La version se trouve dans `pyproject.toml`, dans `electro-hobby-3d.project.json`
 ```text
 ELECTRO-HOBBY-3D-UPDATER/
 ├── src/electro_hobby_3d_updater/
-│   ├── ecosystems.py                            le seul endroit qui nomme les sept écosystèmes
+│   ├── ecosystems.py                            le seul endroit qui nomme les écosystèmes
+│   ├── plugins.py                               les autres outils trouvés installés
 │   ├── main.py                                  la ligne de commande, le routage et les versions
 │   ├── children.py                              comment le texte des programmes de mise à jour est écrit et lu
 │   ├── local.py                                 sans GitHub : la source locale et install-updaters
@@ -214,7 +216,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 ├── run.sh run.bat                               ouvre la fenêtre, ou la ligne de commande avec arguments
 ├── bump*.py                                     les scripts qui montent la version
 ├── electro-hobby-3d.project.json                le manifeste : version, rôle et maturité
-├── pyproject.toml                               le paquet et les six outils épinglés
+├── pyproject.toml                               le paquet et les quatre outils épinglés
 ├── CHANGELOG.md                                 ce qui a changé dans chaque version
 ├── AGENTS.md                                    les règles pour qui modifie le dépôt
 ├── SECURITY.md SUPPORT.md                       signaler une vulnérabilité et poser des questions
@@ -237,7 +239,7 @@ ELECTRO-HOBBY-3D-UPDATER/
 **Ensuite**
 
 * Exécuter `status`, `install` et `update` des projets EH3D par cet outil sur une vraie copie.
-* Déplacer les épinglages vers des commits relus plus récents des six outils au fil de leurs versions.
+* Déplacer les épinglages vers des commits relus plus récents des quatre outils au fil de leurs versions.
 * Exécuter `update` pour de vrai sur un écosystème et noter ce qui apparaît.
 
 ## 🌍 Langues
@@ -246,15 +248,13 @@ Le README et les textes existent en anglais, espagnol, français, italien, allem
 
 ## 🔗 Projets liés
 
-Cet outil est la septième pièce de la famille des outils de mise à jour de JuanenRac (Electro Hobby 3D) ; il enveloppe les six autres au lieu d'en remplacer un :
+Cet outil est la cinquième pièce de la famille des outils de mise à jour de JuanenRac (Electro Hobby 3D) ; il enveloppe les quatre autres au lieu d'en remplacer un :
 
 * [HYDRA-UMC-UPDATER](https://github.com/JuanenRac/HYDRA-UMC-UPDATER) : détecte, installe et met à jour les dépôts de HYDRA-UMC
 * [URTC-UPDATER](https://github.com/JuanenRac/URTC-UPDATER) : détecte, installe et met à jour les dépôts d'URTC
 * [ARMOR-UPDATER](https://github.com/JuanenRac/ARMOR-UPDATER) : détecte, installe et met à jour les dépôts d'A.R.M.O.R.
 * [EH3D-UPDATER](https://github.com/JuanenRac/EH3D-UPDATER) : détecte, installe et met à jour les dépôts d'EH3D
-* [SYNWAVE-UPDATER](https://github.com/JuanenRac/SYNWAVE-UPDATER) : détecte, installe et met à jour les dépôts SYNWAVE (n'installe rien par défaut : pas encore de version publiée)
-* [NEXUSWAVE-UPDATER](https://github.com/JuanenRac/NEXUSWAVE-UPDATER) : détecte, installe et met à jour les dépôts NEXUSWAVE (n'installe rien par défaut : pas encore de version publiée)
-* [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC), [URTC](https://github.com/JuanenRac/URTC), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-COMMON), [EH3D](https://github.com/JuanenRac/EH3D-DOCS), [SYNWAVE](https://github.com/JuanenRac/SYNWAVE-DOCS) et [NEXUSWAVE](https://github.com/JuanenRac/NEXUSWAVE-DOCS) : les six écosystèmes eux-mêmes
+* [HYDRA-UMC](https://github.com/JuanenRac/HYDRA-UMC), [URTC](https://github.com/JuanenRac/URTC), [A.R.M.O.R.](https://github.com/JuanenRac/ARMOR-COMMON), [EH3D](https://github.com/JuanenRac/EH3D-DOCS) : les quatre écosystèmes dotés de leur propre outil
 
 ## 📚 Documentation
 

@@ -2,7 +2,7 @@
 
 ## Current state
 
-ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher that works on a computer: the dispatching, the commands it builds, the versions and the pins are covered by tests against a fake process runner, with no network and no real subprocess. `status` has run against a real checkout of three of the ecosystems and `install` once from a clean environment; the maintainer has updated real programs with it, without a record of which; the hand-over to the EH3D updater has not been run through this tool against a real checkout. SYNWAVE and NEXUSWAVE have updaters of their own, pinned at version 0.0.1, but no repository of either family has a published release: on their default channel those updaters install nothing, which this tool says before each of their actions; an `install` of a SYNWAVE repository run by hand through this tool was refused by its updater for lack of a signed release, and nothing was installed; the NEXUSWAVE one has only answered an offline `status`. TOOLS is installed and updated from the releases of its repositories by a module of this tool, tested against made-up releases only: no TOOLS program has been installed with it for real. A new monitor, and a new updater from `install-updaters`, must start or the previous one stays or is put back, also after a cut run; a signature of an APK release is checked, and can be required (off). None of this has been tried on real equipment.
+ELECTRO-HOBBY-3D-UPDATER is a thin dispatcher that works on a computer: the dispatching, the commands it builds, the versions and the pins are covered by tests against a fake process runner, with no network and no real subprocess. `status` has run against a real checkout of three of the ecosystems and `install` once from a clean environment; the maintainer has updated real programs with it, without a record of which; the hand-over to the EH3D updater has not been run through this tool against a real checkout. Another updater of the family found installed is added at run time; that has only been tried with made-up packages. TOOLS is installed and updated from the releases of its repositories by a module of this tool, tested against made-up releases only: no TOOLS program has been installed with it for real. A new monitor, and a new updater from `install-updaters`, must start or the previous one stays or is put back, also after a cut run; a signature of an APK release is checked, and can be required (off). None of this has been tried on real equipment.
 
 ## Capabilities
 
@@ -15,8 +15,7 @@ The official state of each capability is in `REQUIREMENTS.md`. The register has 
 
 ## What it needs from other repositories
 
-* The six updaters, each at the commit named in `pyproject.toml`; a newer one is reviewed before its pin moves.
-* Published, signed releases of the SYNWAVE and NEXUSWAVE repositories and a release key in their updaters, before anything of them can be installed by default.
+* The four updaters, each at the commit named in `pyproject.toml`; a newer one is reviewed before its pin moves.
 * The releases of the TOOLS repositories, in the local release folders or on GitHub: the signature and `SHA256SUMS` of the monitor, `SHA256SUMS` of the Android app; the Wear OS app publishes no file yet.
 * `PySide6`, for the window only.
 

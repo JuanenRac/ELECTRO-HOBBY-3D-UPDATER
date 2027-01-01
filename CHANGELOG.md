@@ -4,6 +4,12 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+## [0.2.5] - Installations that ask first and recover from a cut
+
+**Safety:** `install` and `update` ask before they run anything, an Android app is kept only when its version is the one of the release, and an update is ready only when the requested version is installed.
+
+**New:** restore or clean the backups of the TOOLS programs, a log of what was done, and clearer failures when a download is cut or a source is not there.
+
 ### Added
 
 - **`restore-backup` and `clean-backups` for the TOOLS programs:** an earlier version is put back (the one in use is kept) or the older copies are removed (`--keep`, `--dry-run`).

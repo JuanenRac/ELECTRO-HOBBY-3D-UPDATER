@@ -49,6 +49,19 @@
           }
         },
         {
+          "name": "extras.py",
+          "desc": {
+            "en": "the extra updaters listed by the person",
+            "es": "los actualizadores extra que apunta cada uno",
+            "de": "die selbst eingetragenen zusätzlichen Updater",
+            "fr": "les outils supplémentaires inscrits par chacun",
+            "it": "gli aggiornatori extra elencati dall'utente",
+            "ja": "利用者が一覧に書く追加の更新ツール",
+            "zh": "用户自行列出的附加更新器",
+            "pt": "os atualizadores extra listados por cada um"
+          }
+        },
+        {
           "desc": {
             "en": "the command line, the dispatch and the versions",
             "es": "la línea de comandos, el despacho y las versiones",
@@ -170,6 +183,19 @@
       "span": 3,
       "accent": "c",
       "rows": [
+        {
+          "name": "test_extras.py",
+          "desc": {
+            "en": "the list of extra updaters",
+            "es": "la lista de actualizadores extra",
+            "de": "die Liste der zusätzlichen Updater",
+            "fr": "la liste des outils supplémentaires",
+            "it": "l'elenco degli aggiornatori extra",
+            "ja": "追加の更新ツールの一覧",
+            "zh": "附加更新器列表",
+            "pt": "a lista de atualizadores extra"
+          }
+        },
         {
           "desc": {
             "en": "the registry, status, install, update, versions, time limits and the window texts",

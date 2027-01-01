@@ -202,8 +202,9 @@ def recover_updater(*, runner, check) -> None:
 
 
 def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=subprocess.run, only: str | None = None, dry_run: bool = False, allow_downgrade: bool = False,
-                     check=None, current=None) -> int:
+                     check=None, current=None, extra: list[Pin] | None = None) -> int:
     """Installs the pinned updaters one by one. `root` is the folder of the local repositories, or None to take them from the address of each pin.
+    `extra` are the ones of the person's list: the address of each is its own folder or https address, whatever `root` says.
 
     An updater newer than its pin is left as it is unless `allow_downgrade`. After each one its command line must start; when it does not, or pip fails and
     leaves it broken, the one that was there is installed again. 0 when every one is done or left, 1 when one could not be."""
@@ -211,12 +212,15 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
     current = current or installed_source
     if not dry_run:
         recover_updater(runner=runner, check=check)
-    try:
-        pins = read_pins(pyproject.read_text(encoding="utf-8-sig"))
-    except (OSError, UnicodeDecodeError) as error:
-        print(f"{pyproject} cannot be read as UTF-8 text: {error}", file=sys.stderr)
-        return 1
-    pins = [pin for pin in pins if only is None or pin.name == only]
+    extra = extra or []
+    pins = []
+    if pyproject.is_file() or not extra:
+        try:
+            pins = read_pins(pyproject.read_text(encoding="utf-8-sig"))
+        except (OSError, UnicodeDecodeError) as error:
+            print(f"{pyproject} cannot be read as UTF-8 text: {error}", file=sys.stderr)
+            return 1
+    pins = [pin for pin in [*pins, *extra] if only is None or pin.name == only]
     if not pins:
         print(f"{pyproject} holds no pinned updater to install", file=sys.stderr)
         return 1
@@ -230,10 +234,13 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
         if have is not None and version_tuple(have) > version_tuple(pin.version) and not allow_downgrade:
             print(f"KEPT {pin.name} {have}: it is newer than the pinned v{pin.version} (--allow-downgrade installs the pinned one)")
             continue
-        if root is None:
+        listed = pin in extra
+        if listed and pin.url.startswith("https://"):
+            address = pin.url
+        elif root is None and not listed:
             address = pin.url + ".git"
         else:
-            folder = root / repository_of(pin)
+            folder = Path(pin.url).expanduser() if listed else root / repository_of(pin)
             if not has_commit(folder, pin.sha):
                 print(f"FAIL {pin.name}: {folder} is not a repository that holds the pinned commit {pin.sha[:12]}", file=sys.stderr)
                 failed += 1

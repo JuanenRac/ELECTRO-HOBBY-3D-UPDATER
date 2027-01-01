@@ -176,3 +176,12 @@ def test_the_window_shows_a_plugin_as_it_describes_itself(with_plugins, tmp_path
     bridge.openUpdater("zzplain")
     assert opened[0][0] == module_command("zzplain_updater.main")
     assert opened[0][1]["ZZPLAIN_WORKSPACE"] == str(tmp_path)
+
+
+def test_it_is_off_until_asked_for(installed, monkeypatch, tmp_path):
+    monkeypatch.delenv("ELECTRO_HOBBY_3D_UPDATER_PLUGINS")
+    settings = tmp_path / "settings.json"
+    monkeypatch.setattr(plugins, "SETTINGS_PATH", settings)
+    assert plugins.discover(installed) == []
+    settings.write_text('{"plugins": true}', encoding="utf-8")
+    assert [item["key"] for item in plugins.discover(installed)] == ["zzdemo", "zzplain"]

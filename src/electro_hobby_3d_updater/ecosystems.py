@@ -6,8 +6,9 @@
 """The one place that names JuanenRac's (Electro Hobby 3D) independent
 software ecosystems, in the order they are shown everywhere, and which
 installed package/CLI module answers for each one. Adding an ecosystem is one
-entry here - main.py itself never hardcodes an ecosystem name - or an updater
-that plugins.py finds installed. An ecosystem marked `no_releases` has an
+entry here - main.py itself never hardcodes an ecosystem name. The person can add
+more of his own (extras.py), and ask for the ones found installed (plugins.py);
+both are off from the start. An ecosystem marked `no_releases` has an
 updater but no published release yet, and that is said wherever it is shown.
 TOOLS has no updater package: its command line is a module of this tool
 (tools_ecosystem.py), so it has a module but no distribution nor repository."""
@@ -15,7 +16,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from . import plugins
+from . import extras, plugins
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,11 @@ class Ecosystem:
     #: Its colour, and the colours of the bar at the top of its card. Plugins only.
     accent: str = ""
     stripes: tuple[str, ...] = ()
+    #: From the list of the person (extras.py), and where `install-updaters` takes it from when the list says so.
+    extra: bool = False
+    source: str | None = None
+    commit: str | None = None
+    version: str | None = None
 
     @property
     def pinned(self) -> bool:
@@ -69,14 +75,16 @@ class Ecosystem:
 def _from_plugin(found: dict) -> Ecosystem:
     key = found["key"]
     package = key.replace("-", "_") + "_updater"
+    extra = found.get("extra", False)
     return Ecosystem(
-        key, found["display_name"], f"{package}.main", f"{key}.project.json", f"{key}-updater", f"{key.upper()}-UPDATER", found["preview_actions"],
+        key, found["display_name"], f"{package}.main", f"{key}.project.json", f"{key}-updater", None if extra else f"{key.upper()}-UPDATER", found["preview_actions"],
         no_releases=found["no_releases"], plugin=True, tags=found["tags"], accent=found["accent"], stripes=found["stripes"],
+        extra=extra, source=found.get("source"), commit=found.get("commit"), version=found.get("version"),
     )
 
 
 def build_ecosystems(found: list[dict]) -> tuple[Ecosystem, ...]:
-    """The ones this tool has by itself, then the plugins, and TOOLS last."""
+    """The ones this tool has by itself, then the added ones (found installed or listed by the person), and TOOLS last."""
     own = (
         Ecosystem("hydra-umc", "HYDRA-UMC", "hydra_umc_updater.main", "hydra-umc.project.json", "hydra-umc-updater", "HYDRA-UMC-UPDATER"),
         Ecosystem("urtc", "URTC", "urtc_updater.main", "urtc.project.json", "urtc-updater", "URTC-UPDATER"),
@@ -88,9 +96,9 @@ def build_ecosystems(found: list[dict]) -> tuple[Ecosystem, ...]:
     return (*own, *(_from_plugin(item) for item in found if item["key"] not in taken), tools)
 
 
-ECOSYSTEMS: tuple[Ecosystem, ...] = build_ecosystems(plugins.discover())
+ECOSYSTEMS: tuple[Ecosystem, ...] = build_ecosystems(extras.merge(plugins.discover(), extras.load()[0]))
 
-#: The ecosystems whose updater is a package of its own (pinned in pyproject.toml, or a plugin).
+#: The ecosystems whose updater is a package of its own (pinned in pyproject.toml, or an added one).
 PINNED: tuple[Ecosystem, ...] = tuple(ecosystem for ecosystem in ECOSYSTEMS if ecosystem.pinned)
 
 ECOSYSTEMS_BY_KEY: dict[str, Ecosystem] = {ecosystem.key: ecosystem for ecosystem in ECOSYSTEMS}

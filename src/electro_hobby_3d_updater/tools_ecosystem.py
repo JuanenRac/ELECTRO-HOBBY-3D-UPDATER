@@ -31,10 +31,13 @@ import http.client
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
 import tempfile
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from dataclasses import dataclass
@@ -66,6 +69,13 @@ MAX_UNPACKED = 600 * 1024 * 1024
 MAX_FILES = 20000
 EXIT_FAILED = 1
 EXIT_USAGE = 64
+#: The list of releases of a repository is kept: asked again after this many seconds, and then only whether it changed.
+CACHE_PATH = Path.home() / ".electro_hobby_3d_updater_releases.json"
+CACHE_SECONDS = 180
+#: Free space asked for beyond what is about to be written.
+SPARE_BYTES = 50 * 1024 * 1024
+LOG_NAME = "actions.log"
+MAX_LOG_BYTES = 256 * 1024
 
 
 class ToolsError(Exception):
@@ -156,19 +166,53 @@ class GitHub:
 
     where = "GitHub"
 
-    def _open(self, address: str, accept: str):
+    def __init__(self, cache: Path | None = None) -> None:
+        self.cache = cache
+
+    def _open(self, address: str, accept: str, headers: dict[str, str] | None = None):
         if not _allowed(address):
             raise ToolsError(f"address not allowed: {address[:80]}")
-        request = urllib.request.Request(address, headers={"User-Agent": "electro-hobby-3d-updater", "Accept": accept})
-        reply = urllib.request.urlopen(request, timeout=30)   # noqa: S310  (https and a GitHub host, checked above)
+        request = urllib.request.Request(address, headers={"User-Agent": "electro-hobby-3d-updater", "Accept": accept, **(headers or {})})
+        try:
+            reply = urllib.request.urlopen(request, timeout=30)   # noqa: S310  (https and a GitHub host, checked above)
+        except urllib.error.HTTPError as error:
+            reached = _limit_reached(error)
+            if reached:
+                raise ToolsError(reached) from None
+            raise
         if not _allowed(reply.geturl()):
             reply.close()
             raise ToolsError("redirected to a host that is not allowed")
         return reply
 
     def releases(self, project: str) -> list:
-        with self._open(f"https://api.github.com/repos/{OWNER}/{project}/releases?per_page=100", "application/vnd.github+json") as reply:
-            return json.loads(reply.read(8 << 20).decode("utf-8", "replace"))
+        address = f"https://api.github.com/repos/{OWNER}/{project}/releases?per_page=100"
+        kept = local.read_settings(self.cache).get(project) if self.cache is not None else None
+        kept = kept if isinstance(kept, dict) and isinstance(kept.get("items"), list) else None
+        if kept is not None and 0 <= time.time() - float(kept.get("at") or 0) < CACHE_SECONDS:
+            return kept["items"]
+        asked = {"If-None-Match": kept["etag"]} if kept is not None and kept.get("etag") else {}
+        try:
+            with self._open(address, "application/vnd.github+json", asked) as reply:
+                items = json.loads(reply.read(8 << 20).decode("utf-8", "replace"))
+                etag = reply.headers.get("ETag") if getattr(reply, "headers", None) is not None else None
+        except urllib.error.HTTPError as error:
+            if error.code != 304 or kept is None:
+                raise
+            items, etag = kept["items"], kept.get("etag")
+        if self.cache is not None and isinstance(items, list):
+            self._keep(project, items, etag)
+        return items
+
+    def _keep(self, project: str, items: list, etag: str | None) -> None:
+        """Only what is read later is kept. A cache that cannot be written is no cache."""
+        small = [{"tag_name": item.get("tag_name"), "draft": item.get("draft"), "prerelease": item.get("prerelease"),
+                  "assets": [{"name": a.get("name"), "browser_download_url": a.get("browser_download_url")} for a in item.get("assets") or []]}
+                 for item in items if isinstance(item, dict)]
+        try:
+            rollback.write_json(self.cache, {**local.read_settings(self.cache), project: {"at": time.time(), "etag": etag, "items": small}})
+        except OSError:
+            pass
 
     def download(self, address: str, target: Path, limit: int) -> None:
         with self._open(address, "application/octet-stream") as reply, open(target, "wb") as out:
@@ -178,6 +222,21 @@ class GitHub:
                 if size > limit:
                     raise ToolsError(f"{target.name} is larger than allowed")
                 out.write(block)
+
+
+def _limit_reached(error: urllib.error.HTTPError) -> str | None:
+    """The message for an answer that says the hourly limit of GitHub is used up, with the time it is lifted; None for any other answer."""
+    headers = error.headers or {}
+    if error.code not in (403, 429) or not (headers.get("Retry-After") or headers.get("X-RateLimit-Remaining") == "0"):
+        return None
+    wait, reset = headers.get("Retry-After"), headers.get("X-RateLimit-Reset")
+    when = None
+    if wait and wait.isdigit():
+        when = time.time() + int(wait)
+    elif reset and reset.isdigit():
+        when = int(reset)
+    text = time.strftime("%H:%M", time.localtime(when)) if when else "later"
+    return f"GitHub has answered as many questions as it allows from this address for now: try again after {text} (or set update_source to local)"
 
 
 # the plain name is preferred; the monitor also leaves the copy of what it publishes as `release-X.Y.Z-github`
@@ -232,7 +291,7 @@ def release_source():
 
     settings = local.read_settings(SETTINGS_PATH)
     if local.update_source(settings) == local.SOURCE_GITHUB:
-        return GitHub()
+        return GitHub(CACHE_PATH)
     return LocalReleases(local.local_root(settings, default_workspace_root()))
 
 
@@ -390,6 +449,24 @@ def installed_version(folder: Path, project: str) -> str | None:
         return None
 
 
+def folder_size(folder: Path) -> int:
+    total = 0
+    for parent, _folders, files in os.walk(folder):
+        for name in files:
+            try:
+                total += os.lstat(os.path.join(parent, name)).st_size
+            except OSError:
+                pass
+    return total
+
+
+def need_space(folder: Path, needed: int) -> None:
+    """Raises ToolsError, before anything is written, when the disk of `folder` does not have `needed` bytes and something to spare."""
+    free = shutil.disk_usage(folder).free
+    if free < needed + SPARE_BYTES:
+        raise ToolsError(f"not enough space in {folder}: {(needed + SPARE_BYTES) // (1 << 20)} MB are needed and {free // (1 << 20)} MB are free; nothing was changed")
+
+
 def extract_monitor(archive: Path, destination: Path, version: str) -> Path:
     """Unpacks the zip into `destination` and returns its single top folder, after checking every member."""
     try:
@@ -397,6 +474,7 @@ def extract_monitor(archive: Path, destination: Path, version: str) -> Path:
             members = zf.infolist()
             if len(members) > MAX_FILES or sum(info.file_size for info in members) > MAX_UNPACKED:
                 raise ToolsError("the zip is larger than allowed")
+            need_space(destination.parent, sum(info.file_size for info in members))
             tops = set()
             for info in members:
                 parts = [part for part in info.filename.replace("\\", "/").split("/") if part]
@@ -455,6 +533,8 @@ def _go_back(project: str, root: Path, why: str, *, check) -> ToolsError:
 
 
 def _update_monitor(project: str, release: Release, target: Path, root: Path, downloads: Path, *, have: str, yes: bool, runner, check) -> None:
+    # the whole installation is copied aside before the updater touches it
+    need_space(root, folder_size(target))
     rollback.keep_previous(root, project, have, release.version)
     try:
         code = runner(monitor_update_command(downloads, target, yes=yes), check=False, env=child_environment(captured=False)).returncode
@@ -525,6 +605,113 @@ def _put_apk(source, release: Release, target: Path, root: Path, *, keys) -> Non
     print(f"  {kept / name}: copy it to the phone and install it there (nothing is installed on a phone from here)")
 
 
+def note(root: Path, project: str, action: str, before: str | None, after: str | None, done: bool) -> None:
+    """One line of what was done in the folder of the programs: no addresses, no paths, nothing of the person. Writing never stops an action."""
+    if not root.is_dir():
+        return
+    path = root / LOG_NAME
+    line = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {action} {project} {before or '-'} -> {after or '-'} {'done' if done else 'FAILED'}\n"
+    try:
+        if path.is_file() and path.stat().st_size > MAX_LOG_BYTES:
+            os.replace(path, path.with_name(LOG_NAME + ".1"))
+        with open(path, "a", encoding="utf-8") as handle:
+            handle.write(line)
+    except OSError:
+        pass
+
+
+def _kept(root: Path, project: str) -> list[tuple[str, Path]]:
+    """The earlier versions kept for a project, the oldest first: the copies of `.previous/`, or for an app the version folders not in use."""
+    if project == MONITOR:
+        found = []
+        for folder in (root / rollback.PREVIOUS).glob(f"{project}-*"):
+            match = re.fullmatch(rf"{re.escape(project)}-(\d+(?:\.\d+){{1,3}})-(\d+)", folder.name)
+            if match and folder.is_dir():
+                found.append((version_tuple(match.group(1)), int(match.group(2)), match.group(1), folder))
+        return [(version, folder) for _key, _number, version, folder in sorted(found)]
+    target = root / project
+    have = local.read_settings(target / RECORD_NAME).get("version")
+    found = [folder for folder in target.glob("*") if folder.is_dir() and re.fullmatch(r"\d+(\.\d+){1,3}", folder.name) and folder.name != have]
+    return [(folder.name, folder) for folder in sorted(found, key=lambda item: version_tuple(item.name))]
+
+
+def restore_backup(project: str, root: Path, *, name: str | None = None, only_list: bool = False, check=start_problem) -> int:
+    """Puts a kept earlier version back: the newest, or the one named. The one in use is kept too; nothing is deleted."""
+    kept = _kept(root, project)
+    if only_list:
+        for _version, folder in reversed(kept):
+            print(folder.name)
+        return 0
+    chosen_one = next(((version, folder) for version, folder in reversed(kept) if name is None or folder.name == name), None)
+    if chosen_one is None:
+        print(f"{project}: no kept earlier version to restore" + (f" named {name}" if name else ""), file=sys.stderr)
+        return EXIT_FAILED
+    version, folder = chosen_one
+    target = root / project
+    have = installed_version(target, project)
+    try:
+        with rollback.locked(root, project):
+            if rollback.journal_path(root, project).exists():
+                recover(project, root, check=check)
+            if project == MONITOR:
+                if monitor_version(folder) != version:
+                    raise ToolsError(f"{folder.name} is not a usable copy of the monitor {version}; nothing was changed")
+                problem = check(folder, version, root)
+                if problem is not None:
+                    raise ToolsError(f"the kept {version} does not start: {problem}. Nothing was changed")
+                aside = None
+                if target.exists():
+                    aside = rollback._free_name(root / rollback.PREVIOUS, f"{project}-{have or 'unknown'}")
+                    os.rename(target, aside)
+                try:
+                    os.rename(folder, target)
+                except OSError:
+                    if aside is not None:
+                        os.rename(aside, target)
+                    raise
+            else:
+                files = sorted(folder.glob("*.apk"))
+                if len(files) != 1:
+                    raise ToolsError(f"{folder} does not hold one APK; nothing was changed")
+                check_apk_certificate(files[0])
+                rollback.write_json(target / RECORD_NAME, {"version": version, "file": files[0].name, "sha256": sha256_of(files[0]), "signed": False})
+    except (rollback.RollbackError, ToolsError, OSError) as error:
+        print(f"{project}: {error}", file=sys.stderr)
+        note(root, project, "restore-backup", have, version, False)
+        return EXIT_FAILED
+    note(root, project, "restore-backup", have, version, True)
+    print(f"  {project}: {version} is in use again; the one that was there is kept")
+    return 0
+
+
+def clean_backups(root: Path, *, keep: int = 0, dry_run: bool = False) -> int:
+    """Removes the kept earlier versions beyond the newest `keep` of each project, and for the monitor the failed ones. The version in use is never touched."""
+    if keep < 0:
+        print("--keep cannot be negative", file=sys.stderr)
+        return EXIT_USAGE
+    failed = 0
+    for project in PROJECTS:
+        if not root.is_dir():
+            break
+        try:
+            with rollback.locked(root, project):
+                if rollback.journal_path(root, project).exists():
+                    print(f"  {project}: an update did not finish, so nothing of it is removed")
+                    continue
+                kept = _kept(root, project)
+                old = [folder for _version, folder in (kept[:-keep] if keep else kept)]
+                if project == MONITOR:
+                    old += sorted((root / rollback.FAILED).glob(f"{project}-*"))
+                for folder in old:
+                    print(f"  {'would remove' if dry_run else 'removed'} {folder.relative_to(root).as_posix()}")
+                    if not dry_run:
+                        shutil.rmtree(folder)
+        except (rollback.RollbackError, OSError) as error:
+            print(f"{project}: {error}", file=sys.stderr)
+            failed += 1
+    return EXIT_FAILED if failed else 0
+
+
 def put(project: str, action: str, root: Path, *, source, preview: bool = False, yes: bool = False, runner=subprocess.run, keys=MONITOR_RELEASE_KEYS,
         check=start_problem) -> int:
     """`install`, `update` or `apply` (whichever of the two is due) for one project. 0 done or nothing to do, 1 failed, 64 wrong use.
@@ -535,6 +722,16 @@ def put(project: str, action: str, root: Path, *, source, preview: bool = False,
         print(f"{project}: {target} is a source checkout; releases are never installed over one", file=sys.stderr)
         return EXIT_USAGE if action != "apply" else EXIT_FAILED
     options = {"source": source, "preview": preview, "yes": yes, "runner": runner, "keys": keys, "check": check}
+    before = None if preview else installed_version(target, project)
+    code = _guarded(project, action, root, target, preview=preview, options=options)
+    after = None if preview else installed_version(target, project)
+    if not preview and (code != 0 or before != after):
+        note(root, project, action, before, after, code == 0)
+    return code
+
+
+def _guarded(project: str, action: str, root: Path, target: Path, *, preview: bool, options: dict) -> int:
+    check = options["check"]
     try:
         if preview or project != MONITOR:
             if preview and rollback.journal_path(root, project).exists():
@@ -640,14 +837,30 @@ def build_parser() -> argparse.ArgumentParser:
         action.add_argument("--preview", action="store_true")
         action.add_argument("--no-build", action="store_true", help="accepted and without effect: a release needs no build")
         action.add_argument("--yes", action="store_true", help="do not ask before updating the monitor")
+    restore = actions.add_parser("restore-backup")
+    restore.add_argument("project")
+    restore.add_argument("--list", action="store_true")
+    restore.add_argument("--backup")
+    restore.add_argument("--workspace", help="the folder the programs are installed in")
+    clean = actions.add_parser("clean-backups")
+    clean.add_argument("--keep", type=int, default=0)
+    clean.add_argument("--dry-run", action="store_true")
+    clean.add_argument("--workspace", help="the folder the programs are installed in")
     return parser
 
 
 def main(argv: list[str] | None = None, *, source=None) -> int:
     print_whatever_the_console_holds(sys.stdout, sys.stderr)
     args = build_parser().parse_args(argv)
-    source = source or release_source()
     root = tools_folder(args.workspace)
+    if args.action == "clean-backups":
+        return clean_backups(root, keep=args.keep, dry_run=args.dry_run)
+    if args.action == "restore-backup":
+        if args.project not in PROJECTS:
+            print(f"{args.project!r} is not a TOOLS project; they are: {', '.join(PROJECTS)}", file=sys.stderr)
+            return EXIT_USAGE
+        return restore_backup(args.project, root, name=args.backup, only_list=args.list)
+    source = source or release_source()
     if not getattr(args, "offline", False):
         print(f"releases: {getattr(source, 'where', 'GitHub')}", flush=True)
     if args.action == "status":

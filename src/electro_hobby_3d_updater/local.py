@@ -59,12 +59,25 @@ def update_source(settings: dict) -> str:
     value = chosen("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", settings, "update_source").lower()
     if value:
         return value if value in SOURCES else SOURCE_LOCAL
-    return SOURCE_GITHUB if chosen("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", settings, "source_base_url") else SOURCE_LOCAL
+    mirror = chosen("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", settings, "source_base_url")
+    # a mirror that is a folder of this computer is a local source: nothing is then read from GitHub
+    return SOURCE_GITHUB if mirror and folder_mirror(settings) is None else SOURCE_LOCAL
+
+
+def folder_mirror(settings: dict) -> Path | None:
+    """The mirror of `source_base_url` when it is a folder that is there, else None."""
+    text = chosen("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE", settings, "source_base_url")
+    if not text or "://" in text:
+        return None
+    folder = Path(text).expanduser()
+    return folder if folder.is_dir() else None
 
 
 def local_root(settings: dict, default: Path) -> Path:
     text = chosen("ELECTRO_HOBBY_3D_UPDATER_LOCAL_ROOT", settings, "local_root")
-    return Path(text).expanduser() if text else default
+    if text:
+        return Path(text).expanduser()
+    return folder_mirror(settings) or default
 
 
 def repository_of(pin: Pin) -> str:
@@ -98,11 +111,37 @@ def has_commit(folder: Path, sha: str) -> bool:
 
 def install_command(pin: Pin, repository: str) -> list[str]:
     """The pip command that installs one updater from `repository` (a file: or https: address) at the pinned commit. No dependency is fetched."""
-    return [*module_command("pip"), "install", "--no-deps", "--force-reinstall", f"{pin.name} @ git+{repository}@{pin.sha}"]
+    return [*module_command("pip"), "install", "--no-deps", "--force-reinstall", *_without_network(repository), f"{pin.name} @ git+{repository}@{pin.sha}"]
 
 
-#: What is being replaced while pip works, so a run that is cut is put right by the next one.
+def _without_network(repository: str) -> list[str]:
+    """pip builds a package in an environment of its own, for which it downloads the build tools. From a local repository the ones installed here are
+    used instead, when they are there and new enough to make a package by themselves."""
+    if not repository.startswith("file:"):
+        return []
+    return ["--no-build-isolation"] if _setuptools_major() >= 70 else []
+
+
+def _setuptools_major() -> int:
+    """The major version of the setuptools installed here, 0 when there is none."""
+    try:
+        return int(metadata.version("setuptools").split(".")[0])
+    except (metadata.PackageNotFoundError, ValueError):
+        return 0
+
+
+#: What is being replaced while pip works, so a run that is cut is put right by the next one. Each updater has a file of its own beside this name.
 JOURNAL_PATH = Path.home() / ".electro_hobby_3d_updater_update.json"
+
+
+def journal_of(name: str) -> Path:
+    return JOURNAL_PATH.with_name(f"{JOURNAL_PATH.stem}-{name}{JOURNAL_PATH.suffix}")
+
+
+def _journals() -> list[Path]:
+    """Every record of an installation that did not finish; the single file of earlier versions too."""
+    own = sorted(JOURNAL_PATH.parent.glob(f"{JOURNAL_PATH.stem}-*{JOURNAL_PATH.suffix}"))
+    return ([JOURNAL_PATH] if JOURNAL_PATH.exists() else []) + own
 
 
 def installed_source(name: str) -> str | None:
@@ -133,32 +172,33 @@ def _reinstall(requirement: str, runner) -> bool:
     return runner(command, check=False, cwd=neutral_folder(), env=environment).returncode == 0
 
 
-def _go_back(name: str, module: str, previous: str | None, *, runner, check) -> None:
+def _go_back(name: str, module: str, previous: str | None, *, runner, check, journal: Path) -> None:
     """Puts the updater that was installed back and says what happened."""
     if previous is None:
         print(f"     {name}: what was installed before has no recorded commit (or there was none), so it cannot be put back", file=sys.stderr)
         return
     if _reinstall(previous, runner) and check(module) is None:
         print(f"     {name}: the previous one was put back", file=sys.stderr)
-        JOURNAL_PATH.unlink(missing_ok=True)
+        journal.unlink(missing_ok=True)
     else:
         print(f"     {name}: the previous one could not be put back; run install-updaters again, or: pip install --no-deps --force-reinstall \"{previous}\"", file=sys.stderr)
 
 
 def recover_updater(*, runner, check) -> None:
-    """An earlier run that was cut while pip worked: when that updater does not start, the one that was there is put back."""
-    data = read_settings(JOURNAL_PATH)
-    name, previous = data.get("name"), data.get("previous")
-    module = _module_of(name) if isinstance(name, str) else None
-    if module is None or not isinstance(previous, str) or not previous.startswith(f"{name} @ git+"):
-        JOURNAL_PATH.unlink(missing_ok=True)
-        return
-    problem = check(module)
-    if problem is None:
-        JOURNAL_PATH.unlink(missing_ok=True)
-        return
-    print(f"{name}: an earlier installation did not finish and it does not start ({problem})", file=sys.stderr)
-    _go_back(name, module, previous, runner=runner, check=check)
+    """Earlier runs that were cut while pip worked, or that could not put an updater back: when it does not start, the one that was there is put back."""
+    for journal in _journals():
+        data = read_settings(journal)
+        name, previous = data.get("name"), data.get("previous")
+        module = _module_of(name) if isinstance(name, str) else None
+        if module is None or not isinstance(previous, str) or not previous.startswith(f"{name} @ git+"):
+            journal.unlink(missing_ok=True)
+            continue
+        problem = check(module)
+        if problem is None:
+            journal.unlink(missing_ok=True)
+            continue
+        print(f"{name}: an earlier installation did not finish and it does not start ({problem})", file=sys.stderr)
+        _go_back(name, module, previous, runner=runner, check=check, journal=journal)
 
 
 def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=subprocess.run, only: str | None = None, dry_run: bool = False, allow_downgrade: bool = False,
@@ -208,20 +248,23 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
         print(f"Installing {pin.name} v{pin.version} from {address} at {pin.sha[:12]} ...", flush=True)
         module = _module_of(pin.name)
         previous = current(pin.name)
-        if previous is not None:
-            rollback.write_json(JOURNAL_PATH, {"name": pin.name, "previous": previous})
+        journal = journal_of(pin.name)
+        # a record that is already there names the last one that worked: what is installed now may be the broken one
+        if previous is not None and not journal.exists():
+            rollback.write_json(journal, {"name": pin.name, "previous": previous})
+        previous = read_settings(journal).get("previous") or previous
         code = runner(command, check=False, cwd=neutral_folder(), env=environment).returncode
         problem = None if module is None else check(module)
         if code == 0 and problem is None:
-            JOURNAL_PATH.unlink(missing_ok=True)
+            journal.unlink(missing_ok=True)
             print(f"OK   {pin.name} v{pin.version}")
             continue
         failed += 1
         print(f"FAIL {pin.name}: {'pip did not install it' if code != 0 else 'it does not start: ' + problem}", file=sys.stderr)
         if problem is None:   # pip failed and left the one that was there
-            JOURNAL_PATH.unlink(missing_ok=True)
+            journal.unlink(missing_ok=True)
         else:
-            _go_back(pin.name, module, previous, runner=runner, check=check)
+            _go_back(pin.name, module, previous, runner=runner, check=check, journal=journal)
     return 1 if failed else 0
 
 

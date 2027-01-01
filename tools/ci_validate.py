@@ -258,6 +258,16 @@ def _status_lights_ci(root: Path) -> list[str]:
     return lights_tool.run_in_ci(root)
 
 
+def _banner_ci(root: Path) -> list[str]:
+    """The banner of the README says what the repository is; see tools/banner_check.py."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import banner_check as banner_tool
+    except ImportError:
+        return []
+    return banner_tool.run_in_ci(root)
+
+
 def _headers_ci(root: Path) -> list[str]:
     """Every code file carries the header of authorship with the mail of the author; see tools/headers.py."""
     try:
@@ -361,6 +371,8 @@ def main() -> int:
 
     for _universal_problem in _universal_readme_ci(ROOT):
         fail(_universal_problem)
+    for _banner_problem in _banner_ci(ROOT):
+        fail(_banner_problem)
     for _header_problem in _headers_ci(ROOT):
         fail(_header_problem)
     for _address_problem in private_address_problems(ROOT):

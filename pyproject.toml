@@ -26,10 +26,10 @@ keywords = ["hydra-umc", "urtc", "armor", "eh3d", "updater", "installer", "fleet
 # project's version (`electro-hobby-3d-updater versions` shows which ones
 # are behind GitHub).
 dependencies = [
-    "hydra-umc-updater @ git+https://github.com/JuanenRac/HYDRA-UMC-UPDATER.git@3eec58158c6d353deaaa4867e210cacc592555cd",  # v0.6.3
-    "urtc-updater @ git+https://github.com/JuanenRac/URTC-UPDATER.git@7cf215cda631d2d86f37cce43681bdd048ffa207",  # v0.4.0
-    "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@c5776a8e4b724c5bc17f9d17bfe999ffa14eec33",  # v0.3.0
-    "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@c9dac70864dbd0c8e43e4c42a144dbf8fa8118b5",  # v0.1.6
+    "hydra-umc-updater @ git+https://github.com/JuanenRac/HYDRA-UMC-UPDATER.git@5db9e3a51d521653cd5fcf9524a8b19f1ae1277a",  # v0.6.4
+    "urtc-updater @ git+https://github.com/JuanenRac/URTC-UPDATER.git@695e37baeb1a49221e1fc147b1c9150003d75ff0",  # v0.4.1
+    "armor-updater @ git+https://github.com/JuanenRac/ARMOR-UPDATER.git@d7ce7a5f64161cee856ca9913600fb83f7f5bddf",  # v0.3.1
+    "eh3d-updater @ git+https://github.com/JuanenRac/EH3D-UPDATER.git@7360ece007f1a67881b60d10d88854e1a3665160",  # v0.1.7
 ]
 
 [project.optional-dependencies]

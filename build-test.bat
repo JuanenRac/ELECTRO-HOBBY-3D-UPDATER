@@ -21,7 +21,7 @@ REM GPL-3.0-or-later.
 cd /d "%~dp0"
 
 if not exist .venv (
-    python -m venv .venv
+    %PRETTY_PY% -m venv .venv
     if errorlevel 1 ( echo VENV CREATION FAILED. & %KEEP_OPEN% & exit /b 1 )
 )
 call .venv\Scripts\activate.bat

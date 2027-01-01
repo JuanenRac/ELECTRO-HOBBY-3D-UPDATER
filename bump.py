@@ -30,8 +30,9 @@ def main(argv: list[str]) -> int:
     if "--dry-run" in argv:
         import json
         sys.path.insert(0, str(ROOT))
+        from bump_manifest_version import next_version
         manifest = json.loads((ROOT / "electro-hobby-3d.project.json").read_text(encoding="utf-8"))
-        print(f"current version {manifest['version']}; --dry-run writes nothing")
+        print(f"current version {manifest['version']}, next {next_version(manifest['version'])}; --dry-run writes nothing")
         return 0
     run("bump_version.py")
     run("bump_manifest_version.py", "--sync")

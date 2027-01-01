@@ -27,7 +27,7 @@ else
     source .venv/Scripts/activate
 fi
 
-# Dependencies (the three pinned sub-updaters, pytest) are installed only
+# Dependencies (the four pinned sub-updaters, pytest) are installed only
 # when pyproject.toml changed since the last run - not re-downloaded on
 # every build-test - and this project itself is (re)linked without touching
 # them.

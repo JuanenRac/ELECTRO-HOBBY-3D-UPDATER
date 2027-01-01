@@ -29,6 +29,15 @@ ApplicationWindow {
     readonly property color textPrimary: "#edf7ff"
     readonly property color textMuted: "#91a8bd"
     property bool offline: false
+    property bool closeAnyway: false
+
+    // closing while something runs would stop it half way: ask first
+    onClosing: (close) => {
+        if (backend.busy && !window.closeAnyway) {
+            close.accepted = false
+            closeDialog.open()
+        }
+    }
 
     function ui(key) {
         var ignored = languageTick   // the labels follow the language
@@ -101,7 +110,7 @@ ApplicationWindow {
                     textRole: "name"
                     valueRole: "code"
                     implicitWidth: 150
-                    Component.onCompleted: currentIndex = 0
+                    Component.onCompleted: currentIndex = backend.languageIndex
                     onActivated: backend.setLanguage(currentValue)
                 }
             }
@@ -171,7 +180,7 @@ ApplicationWindow {
             Item { Layout.fillWidth: true }
             LabelText { text: ui("workspace") + ":"; color: window.textMuted }
             LabelText { text: backend.workspace; font.family: "Consolas"; font.pixelSize: 11; elide: Text.ElideMiddle; Layout.maximumWidth: 360 }
-            GameButton { text: ui("browse"); accent: "#294965"; implicitHeight: 34; onClicked: folderDialog.open() }
+            GameButton { text: ui("browse"); accent: "#294965"; implicitHeight: 34; enabled: !backend.busy; onClicked: folderDialog.open() }
         }
 
         Rectangle {
@@ -213,7 +222,7 @@ ApplicationWindow {
                             onClicked: { logArea.selectAll(); logArea.copy(); logArea.deselect(); copyIconButton.copied = true; copiedTimer.restart() }
                         }
                         ToolTip.visible: copyIconMouse.containsMouse && ToolTip.text !== ""
-                        ToolTip.text: ""
+                        ToolTip.text: ui("copy_log")
                     }
                     GameButton { text: ui("clear"); accent: "#294965"; implicitHeight: 30; onClicked: backend.clearLog() }
                 }
@@ -334,6 +343,25 @@ ApplicationWindow {
                 Item { Layout.fillWidth: true }
                 GameButton { text: ui("close"); Layout.preferredWidth: 120; accent: "#294965"; onClicked: toolsDialog.close() }
                 GameButton { text: ui("get_latest"); Layout.preferredWidth: 170; accent: "#43db9b"; onClicked: { toolsDialog.close(); backend.installLatest(toolsDialog.key) } }
+            }
+        }
+    }
+
+    Dialog {
+        id: closeDialog
+        modal: true
+        anchors.centerIn: parent
+        width: 460
+        padding: 24
+        background: Rectangle { color: window.panel; radius: 16; border.color: window.border; border.width: 1 }
+        contentItem: ColumnLayout {
+            spacing: 12
+            LabelText { Layout.fillWidth: true; text: ui("close_busy") }
+            RowLayout {
+                Layout.fillWidth: true
+                Item { Layout.fillWidth: true }
+                GameButton { text: ui("keep_open"); Layout.preferredWidth: 170; accent: "#43db9b"; onClicked: closeDialog.close() }
+                GameButton { text: ui("close_anyway"); Layout.preferredWidth: 170; accent: "#294965"; onClicked: { window.closeAnyway = true; window.close() } }
             }
         }
     }

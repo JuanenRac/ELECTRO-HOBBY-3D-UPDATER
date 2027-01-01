@@ -26,7 +26,8 @@ from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine
 from PySide6.QtQuickControls2 import QQuickStyle
 
-from . import __version__, tools_ecosystem
+from . import __version__, local, rollback, tools_ecosystem
+from . import main as main_module
 from .children import CAPTURED_TEXT, child_environment, module_command, neutral_folder
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
@@ -60,7 +61,8 @@ class Bridge(QObject):
 
     def __init__(self, workspace: Path) -> None:
         super().__init__()
-        self._language = "en"
+        saved = local.read_settings(main_module.SETTINGS_PATH).get("language")
+        self._language = saved if saved in {code for code, _name in LANGUAGES} else "en"
         self._log: list[str] = []
         self._busy = False
         self._workspace = str(workspace)
@@ -77,6 +79,10 @@ class Bridge(QObject):
     @Property(str, constant=True)
     def version(self) -> str:
         return __version__
+
+    @Property(int, notify=languageChanged)
+    def languageIndex(self) -> int:
+        return [code for code, _name in LANGUAGES].index(self._language)
 
     @Property("QVariantList", constant=True)
     def languages(self) -> list:
@@ -127,9 +133,24 @@ class Bridge(QObject):
         if code in {item[0] for item in LANGUAGES} and code != self._language:
             self._language = code
             self.languageChanged.emit()
+            self._remember_language(code)
+
+    def _remember_language(self, code: str) -> None:
+        """Kept in the settings file, beside what the person wrote there. A file that does not read is left alone."""
+        path = main_module.SETTINGS_PATH
+        settings = local.read_settings(path)
+        if not settings and path.exists():
+            return
+        try:
+            rollback.write_json(path, {**settings, "language": code})
+        except OSError:
+            pass
 
     @Slot(str)
     def setWorkspace(self, path: str) -> None:
+        if self._busy:   # what is running reads the folder for each ecosystem: the ones left would go to the new one
+            self._add(text(self._language, "busy_folder"))
+            return
         cleaned = QUrl(path).toLocalFile() if path.startswith("file:") else path
         if cleaned and Path(cleaned).is_dir():
             self._workspace = cleaned

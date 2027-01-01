@@ -99,13 +99,14 @@ class _Runner:
 
 
 @needs_git
-def test_install_updaters_takes_the_local_repository_at_exactly_the_pinned_commit(tmp_path: Path):
+def test_install_updaters_takes_the_local_repository_at_exactly_the_pinned_commit(tmp_path: Path, monkeypatch):
+    monkeypatch.setattr(local, "_setuptools_major", lambda: 80)
     sha = _repository(tmp_path / "repos", "EH3D-UPDATER")
     runner = _Runner()
     code = local.install_updaters(_pyproject(tmp_path, sha), tmp_path / "repos", installed=lambda _name: None, runner=runner)
     assert code == 0
     address = (tmp_path / "repos" / "EH3D-UPDATER").resolve().as_uri()
-    assert runner.calls == [[*module_command("pip"), "install", "--no-deps", "--force-reinstall", f"eh3d-updater @ git+{address}@{sha}"]]
+    assert runner.calls == [[*module_command("pip"), "install", "--no-deps", "--force-reinstall", "--no-build-isolation", f"eh3d-updater @ git+{address}@{sha}"]]
 
 
 @needs_git

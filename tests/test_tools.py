@@ -183,7 +183,7 @@ def test_a_first_install_of_the_monitor_checks_signature_and_sums_and_unpacks_it
     assert _put(MONITOR, "install", tmp_path, source, runner=runner) == 0
     assert tools.installed_version(tmp_path / MONITOR, MONITOR) == "2.2.4"
     assert runner.calls == []   # nothing is run for a first install
-    assert [path.name for path in tmp_path.iterdir() if not path.name.startswith(".lock-")] == [MONITOR]   # the downloads are gone
+    assert [path.name for path in tmp_path.iterdir() if not path.name.startswith(".lock-") and path.name != tools.LOG_NAME] == [MONITOR]   # the downloads are gone
     assert "signature and SHA-256 checked" in capsys.readouterr().out
 
 
@@ -255,7 +255,7 @@ def test_what_publishes_nothing_installable_is_said_and_nothing_is_downloaded(tm
     assert "latest 0.0.2  publishes nothing installable" in out and "latest 0.1.0  publishes nothing installable" in out and "no published release" in out
     assert _put(WATCH, "install", tmp_path, source) == 1
     assert tools.main(["apply", "--workspace", str(tmp_path)], source=source) == 0
-    assert source.downloaded == [] and list(tmp_path.iterdir()) == []
+    assert source.downloaded == [] and [path for path in tmp_path.iterdir() if path.name != tools.LOG_NAME] == []
 
 
 def test_a_preview_and_an_offline_status_change_and_ask_nothing(tmp_path, capsys):

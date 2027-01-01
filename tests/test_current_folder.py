@@ -53,6 +53,9 @@ def test_every_updater_is_run_from_the_neutral_folder_with_an_absolute_workspace
     assert seen
     for command, kwargs in seen:
         assert kwargs["cwd"] == neutral_folder()
+        if "electro_hobby_3d_updater.tools_ecosystem" in command:   # these programs are not in the folder of the source checkouts
+            assert "--workspace" not in command
+            continue
         assert command[command.index("--workspace") + 1] == str(tmp_path / "projects")
 
 

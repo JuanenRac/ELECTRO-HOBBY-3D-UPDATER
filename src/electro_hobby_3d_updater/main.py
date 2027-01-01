@@ -85,6 +85,8 @@ _PROJECT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 ECOSYSTEM_KEYS = tuple(ecosystem.key for ecosystem in ECOSYSTEMS)
 #: The commands only EH3D-UPDATER has.
 EH3D_ACTIONS = ("check", "restore-backup", "clean-backups", "signature", "source")
+#: Those of them that the TOOLS programs have too.
+TOOLS_ACTIONS = ("restore-backup", "clean-backups")
 
 
 def default_workspace_root() -> Path:
@@ -120,7 +122,8 @@ def build_parser() -> argparse.ArgumentParser:
         help="which ecosystem to check, or 'all' for every one of them",
     )
     status.add_argument("--offline", action="store_true", help="skip the GitHub check for every ecosystem run")
-    status.add_argument("--workspace", help="Workspace root each ecosystem is scanned under (default: this tool's own parent directory).")
+    status.add_argument("--workspace", help="Workspace root each ecosystem is scanned under (default: this tool's own parent directory). With `all` it is not the folder of the TOOLS programs.")
+    status.add_argument("--tools-folder", help="the folder the TOOLS programs are installed in (default: `tools_folder` of the settings)")
     status.add_argument("--timeout-seconds", type=float, default=900.0, help="stop an updater that has not finished after this long (0 = no limit; default 900)")
 
     for action_name, help_text in (
@@ -157,13 +160,16 @@ def _add_eh3d_actions(subparsers) -> None:
     added = {}
     for action_name, help_text, workspace in (
         ("check", "EH3D: only say what can be updated (exit 10 when something can)", True),
-        ("restore-backup", "EH3D: put a kept previous installation of one project back", True),
-        ("clean-backups", "EH3D: remove the kept previous installations of the source checkouts", True),
+        ("restore-backup", "EH3D and TOOLS: put a kept previous installation of one project back", True),
+        ("clean-backups", "EH3D and TOOLS: remove the kept previous installations", True),
         ("signature", "EH3D: show or set whether updates must be signed", False),
         ("source", "EH3D: show or set where updates come from", False),
     ):
         action = added[action_name] = subparsers.add_parser(action_name, help=help_text)
-        action.add_argument("--ecosystem", required=True, choices=("eh3d",), help="only EH3D-UPDATER has this command")
+        if action_name in TOOLS_ACTIONS:
+            action.add_argument("--ecosystem", required=True, choices=("eh3d", "tools"), help="EH3D-UPDATER and the TOOLS programs have this command")
+        else:
+            action.add_argument("--ecosystem", required=True, choices=("eh3d",), help="only EH3D-UPDATER has this command")
         if workspace:
             action.add_argument("--workspace", help="Workspace root (default: this tool's own parent directory).")
         action.add_argument("--timeout-seconds", type=float, default=900.0, help="stop the updater if it has not finished after this long (0 = no limit; default 900)")
@@ -202,13 +208,19 @@ def _eh3d_arguments(args: argparse.Namespace) -> list[str]:
 def _command_for(ecosystem_key: str, args: argparse.Namespace) -> list[str]:
     ecosystem = ECOSYSTEMS_BY_KEY[ecosystem_key]
     command = [*module_command(ecosystem.module), "--cli", args.action]
-    if args.action in EH3D_ACTIONS:
+    if args.action in TOOLS_ACTIONS and ecosystem.built_in:
+        command += _eh3d_arguments(args)
+    elif args.action in EH3D_ACTIONS:
         command += _eh3d_arguments(args)
         if args.action in ("signature", "source"):
             return command
     elif args.action == "status":
         if getattr(args, "offline", False):
             command.append("--offline")
+        if ecosystem.built_in:
+            # the folder of the source checkouts is not the folder of these programs: only an explicit one is given
+            given = getattr(args, "tools_folder", None) or (getattr(args, "workspace", None) if args.ecosystem != "all" else None)
+            return command + (workspace_arguments(ecosystem_key, given) if given else [])
     else:
         command.append(args.project)
         if getattr(args, "no_build", False):
@@ -357,7 +369,9 @@ def source_base() -> str:
     raw = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE") or settings.get("source_base_url")
     if isinstance(raw, str):
         text = raw.strip().rstrip("/\\")
-        if text.lower().startswith("https://") and len(text) > len("https://"):
+        # `update_source` said to be local wins over a mirror on the network, here as everywhere else
+        explicit = local.chosen("ELECTRO_HOBBY_3D_UPDATER_UPDATE_SOURCE", settings, "update_source").lower()
+        if text.lower().startswith("https://") and len(text) > len("https://") and explicit != local.SOURCE_LOCAL:
             return text
         if text and Path(text).is_dir():
             return text
@@ -556,6 +570,7 @@ def dispatch(args: argparse.Namespace, *, runner=run_with_tree_timeout) -> int:
     object with `.returncode` (and, when output is captured, `.stdout`/
     `.stderr`) - the shape of `subprocess.run`'s own return value, swapped
     out in tests for a fake that never actually spawns a process."""
+    warn_of_self_update(args)
     if args.action == "versions":
         return show_versions(args)
     if args.action == "pins":
@@ -588,6 +603,13 @@ def launch_window() -> int:
         build_parser().print_help()
         return 1
     return launch_qt_gui(default_workspace_root())
+
+
+def warn_of_self_update(args) -> None:
+    """The updater of A.R.M.O.R. breaks its own installation when it updates itself: said before it is asked for."""
+    if getattr(args, "ecosystem", None) == "armor" and args.action in ("install", "update") and str(getattr(args, "project", "")).upper() == "ARMOR-UPDATER":
+        print("WARNING: ARMOR-UPDATER can break its own installation when it updates itself; it is safer to update it by hand "
+              "(`electro-hobby-3d-updater install-updaters`).", file=sys.stderr)
 
 
 def main() -> int:

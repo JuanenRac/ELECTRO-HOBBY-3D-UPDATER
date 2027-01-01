@@ -15,7 +15,7 @@ set "KEEP_OPEN=pause"
 if defined CI set "KEEP_OPEN=ver >nul"
 if "%HYDRA_UMC_CI%"=="1" set "KEEP_OPEN=ver >nul"
 REM ELECTRO-HOBBY-3D-UPDATER - build.bat
-REM Creates/uses a project-local .venv, installs this project plus its three
+REM Creates/uses a project-local .venv, installs this project plus its four
 REM real ecosystem-updater dependencies (from GitHub) in editable mode, then
 REM compile-checks every module. GPL-3.0-or-later.
 cd /d "%~dp0"

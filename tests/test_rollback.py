@@ -295,7 +295,7 @@ def _install(tmp_path: Path, pip: Pip) -> int:
 def test_an_updater_that_does_not_start_is_replaced_by_the_one_that_was_there(tmp_path: Path, capsys):
     pip = Pip()
     assert _install(tmp_path, pip) == 1
-    assert pip.installed == OLD and pip.calls[-1] == PREVIOUS and not local.JOURNAL_PATH.exists()
+    assert pip.installed == OLD and pip.calls[-1] == PREVIOUS and not local.journal_of("eh3d-updater").exists()
     assert "was put back" in capsys.readouterr().err
 
 
@@ -303,9 +303,9 @@ def test_a_cut_while_pip_works_is_put_right_by_the_next_run(tmp_path: Path, caps
     pip = Pip(cut=True)
     with pytest.raises(KeyboardInterrupt):
         _install(tmp_path, pip)
-    assert local.JOURNAL_PATH.exists()
+    assert local.journal_of("eh3d-updater").exists()
     local.recover_updater(runner=pip, check=pip.check)
-    assert pip.installed == OLD and not local.JOURNAL_PATH.exists()
+    assert pip.installed == OLD and not local.journal_of("eh3d-updater").exists()
 
 
 def test_a_journal_that_names_something_else_runs_nothing(tmp_path: Path):

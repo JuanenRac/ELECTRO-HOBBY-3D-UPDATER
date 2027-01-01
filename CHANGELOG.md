@@ -4,6 +4,13 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **`restore-backup` and `clean-backups` for the TOOLS programs:** an earlier version is put back (the one in use is kept) or the older copies are removed (`--keep`, `--dry-run`).
+- **A log of what was done** (`actions.log` in the programs folder, bounded, with no paths), and a free space check before the monitor is copied or unpacked.
+- **The window remembers its language, asks before closing while something runs, and does not change the folder then;** the copy button says what it does.
+- **`status --tools-folder`** gives the folder of the TOOLS programs; `status --ecosystem all --workspace` no longer takes the folder of the checkouts for it.
+
 ### Security
 
 - **`install` and `update` ask before they run anything:** the question names the project, its ecosystem and the folder. `--yes` (or `ELECTRO_HOBBY_3D_UPDATER_ASSUME_YES=1`) answers it for scripts; without a terminal and without it nothing is run (exit code 64). EH3D-UPDATER is then told not to ask a second time.
@@ -12,6 +19,11 @@ All notable changes to this project are documented here.
 
 ### Fixed
 
+- **`install-updaters` from a local repository no longer needs the network** when `setuptools` 70 or later is installed.
+- **The record of an installation that did not finish is kept for each updater,** so a second one no longer writes over the first, and the one that last worked is the one put back.
+- **A mirror that is a folder of this computer is read as a local source,** and `update_source: local` is honoured by every command.
+- **GitHub is asked less and says when to try again:** the list of releases is cached and revalidated, and a used-up limit names the time.
+- **Smaller ones:** `bump.py --dry-run` shows the next version, the validator runs the banner check, `build-test.bat` uses the Python launcher, updating `ARMOR-UPDATER` with itself is warned about, and some texts in the scripts and the READMEs are corrected.
 - **Ctrl+C stops what was started:** the updater and everything it started are ended, and the command ends with exit code 130.
 - **`install` and `update` may take 7200 seconds** (before: 1800, less than some updaters give a build alone), and a run stopped by the limit says that it may be half done.
 - **`versions` and `pins` no longer end with 0 when they could not check something** (exit code 1, with the count), and `versions` also says when this tool itself is behind its source.

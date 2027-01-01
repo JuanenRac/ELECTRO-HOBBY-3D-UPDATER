@@ -10,7 +10,7 @@ if [ -z "${PRETTY_RUN:-}" ] && [ -f "$(dirname "$0")/tools/pretty_run.py" ] && c
 fi
 # PRETTY_RUN_END
 # ELECTRO-HOBBY-3D-UPDATER - build.sh
-# Creates/uses a project-local .venv, installs this project plus its three
+# Creates/uses a project-local .venv, installs this project plus its four
 # real ecosystem-updater dependencies (from GitHub) in editable mode, then
 # compile-checks every module. GPL-3.0-or-later.
 set -euo pipefail

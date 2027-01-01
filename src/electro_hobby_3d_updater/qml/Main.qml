@@ -3,7 +3,7 @@
 // Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 // GPL-3.0-or-later - see LICENSE
 // =============================================================================
-// Seven cards, one per ecosystem; each opens that ecosystem's own updater or asks it for its
+// One card per ecosystem; each opens that ecosystem's own updater or asks it for its
 // status (a card says so when its ecosystem has published nothing yet;
 // TOOLS has no window of its own, so its card installs or updates after a confirmation).
 // Everything shown comes from the Python bridge: nothing is decided here.
@@ -110,7 +110,7 @@ ApplicationWindow {
         GridLayout {
             Layout.fillWidth: true
             Layout.fillHeight: false
-            columns: 4
+            columns: backend.ecosystems.length > 6 ? 4 : 3
             columnSpacing: 16
             rowSpacing: 12
             Repeater {

@@ -5,7 +5,7 @@
 # =============================================================================
 """The visual window of this tool, in the same family as the HYDRA-UMC, URTC, A.R.M.O.R. and EH3D updaters.
 
-It is still only a dispatcher: it shows the seven ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
+It is still only a dispatcher: it shows the ecosystems, opens the window of the updater each one has, and asks each updater's own command line for its status (the same
 `python -m <module> --cli status` that main.py runs). An ecosystem that has published nothing yet is marked as such on its card and in the log.
 TOOLS has no window of its own: its card installs or updates its programs after a confirmation. Nothing here installs or updates anything by itself.
 
@@ -32,9 +32,12 @@ from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
 from .main import run_with_tree_timeout, workspace_arguments
 
-ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "synwave": "#ff5a5f", "nexuswave": "#4d9bff", "tools": "#f3ba55"}
-#: The colours of the bar at the top of a card, for the ecosystems that have several (white, silver and their own).
-STRIPES = {"synwave": ["#ffffff", "#c0c7d0", "#e5383b", "#05070a"], "nexuswave": ["#ffffff", "#c0c7d0", "#2f7de1"]}
+ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "tools": "#f3ba55"}
+DEFAULT_ACCENT = "#38d4e6"
+
+
+def accent_of(ecosystem) -> str:
+    return ecosystem.accent or ACCENTS.get(ecosystem.key, DEFAULT_ACCENT)
 
 
 def installed(module: str) -> bool:
@@ -86,8 +89,8 @@ class Bridge(QObject):
                 "key": item.key,
                 "name": item.display_name,
                 "manifest": item.manifest_file,
-                "accent": ACCENTS.get(item.key, "#38d4e6"),
-                "stripes": STRIPES.get(item.key, [ACCENTS.get(item.key, "#38d4e6")]),
+                "accent": accent_of(item),
+                "stripes": list(item.stripes) or [accent_of(item)],
                 "noReleases": item.no_releases,
                 "builtIn": item.built_in,
                 "available": installed(item.module),
@@ -113,6 +116,10 @@ class Bridge(QObject):
 
     @Slot(str, str, result=str)
     def tr(self, language: str, key: str) -> str:   # noqa: D102 - the window passes the language so its labels refresh when it changes
+        ecosystem = ECOSYSTEMS_BY_KEY.get(key.removeprefix("tag_")) if key.startswith("tag_") else None
+        if ecosystem is not None and ecosystem.plugin:
+            tags = dict(ecosystem.tags)
+            return tags.get(language) or tags.get("en") or text(language, "tag_plugin")
         return text(language, key)
 
     @Slot(str)
@@ -146,10 +153,11 @@ class Bridge(QObject):
             self._add(f"{ecosystem.display_name}: {text(self._language, 'missing')}")
             return
         # a separate process with its own window: this one stays usable and the two never share a Qt application.
-        # It starts in the chosen workspace and is told about it (the HYDRA-UMC, A.R.M.O.R., SYNWAVE and NEXUSWAVE updaters read an
-        # environment variable, URTC-UPDATER the current folder, which is not on the module path): started from this environment without a
-        # workspace it would look for the projects inside this tool's own virtual environment.
-        workspace_env = {**os.environ, "HYDRA_UMC_WORKSPACE": self._workspace, "ARMOR_WORKSPACE": self._workspace, "SYNWAVE_WORKSPACE": self._workspace, "NEXUSWAVE_WORKSPACE": self._workspace}
+        # It starts in the chosen workspace and is told about it (most updaters read an environment variable <ECOSYSTEM>_WORKSPACE,
+        # URTC-UPDATER the current folder, which is not on the module path): started from this environment without a workspace it would
+        # look for the projects inside this tool's own virtual environment.
+        named = {f"{item.key.upper().replace('-', '_')}_WORKSPACE": self._workspace for item in ECOSYSTEMS if item.plugin or item.key in ("hydra-umc", "armor")}
+        workspace_env = {**os.environ, **named}
         try:
             subprocess.Popen(module_command(ecosystem.module), close_fds=True, cwd=self._workspace, env=workspace_env)   # noqa: S603  (its window remembers its own folder)
         except OSError as error:   # the chosen folder is gone, or the system cannot start another process

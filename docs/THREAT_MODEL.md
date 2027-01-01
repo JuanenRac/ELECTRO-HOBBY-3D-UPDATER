@@ -2,7 +2,7 @@
 
 This note says what the program protects, who or what it does not trust, where an attacker or a mistake could enter, what stops it and what is left open. It is written from the code of the repository. It was tried against a fake process runner and test releases, and by hand by the maintainer on his own repositories, where `status` has run and `install` once.
 
-The tool does two different things. For six ecosystems it **hands the job to their updater**, which decides what is installed. For TOOLS it **installs releases itself**. What it protects is **that only what was asked for is run**, and, for TOOLS, **which files arrive**.
+The tool does two different things. For the other ecosystems it **hands the job to their updater**, which decides what is installed. For TOOLS it **installs releases itself**. What it protects is **that only what was asked for is run**, and, for TOOLS, **which files arrive**.
 
 ## What is protected
 

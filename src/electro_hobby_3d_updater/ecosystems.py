@@ -1,19 +1,21 @@
 # =============================================================================
-# ELECTRO-HOBBY-3D-UPDATER - The seven ecosystems: ecosystems.py
+# ELECTRO-HOBBY-3D-UPDATER - The ecosystems: ecosystems.py
 # Copyright (C) 2026 JuanenRac (Electro Hobby 3D) <electrohobby3d@gmail.com>
 # GPL-3.0-or-later - see LICENSE
 # =============================================================================
-"""The one place that names JuanenRac's (Electro Hobby 3D) seven independent
+"""The one place that names JuanenRac's (Electro Hobby 3D) independent
 software ecosystems, in the order they are shown everywhere, and which
 installed package/CLI module answers for each one. Adding an ecosystem is one
-entry here - main.py itself never hardcodes an ecosystem name. An ecosystem
-marked `no_releases` has an updater but no published release yet, and that is
-said wherever it is shown. TOOLS has no updater package: its command line is a module of
-this tool (tools_ecosystem.py), so it has a module but no distribution nor
-repository."""
+entry here - main.py itself never hardcodes an ecosystem name - or an updater
+that plugins.py finds installed. An ecosystem marked `no_releases` has an
+updater but no published release yet, and that is said wherever it is shown.
+TOOLS has no updater package: its command line is a module of this tool
+(tools_ecosystem.py), so it has a module but no distribution nor repository."""
 from __future__ import annotations
 
 from dataclasses import dataclass
+
+from . import plugins
 
 
 @dataclass(frozen=True)
@@ -45,9 +47,17 @@ class Ecosystem:
     #: No repository of the ecosystem has a published release yet, so its updater installs nothing on its default channel. It is said before every action.
     no_releases: bool = False
 
+    #: Found at run time (plugins.py): it has no pin in pyproject.toml, and says itself how it is shown.
+    plugin: bool = False
+    #: The line under its name in the window, one (language code, text) per language. Plugins only.
+    tags: tuple[tuple[str, str], ...] = ()
+    #: Its colour, and the colours of the bar at the top of its card. Plugins only.
+    accent: str = ""
+    stripes: tuple[str, ...] = ()
+
     @property
     def pinned(self) -> bool:
-        """Has an updater package of its own, pinned in pyproject.toml."""
+        """Has an updater package of its own."""
         return self.distribution is not None
 
     @property
@@ -56,17 +66,31 @@ class Ecosystem:
         return not self.pinned
 
 
-ECOSYSTEMS: tuple[Ecosystem, ...] = (
-    Ecosystem("hydra-umc", "HYDRA-UMC", "hydra_umc_updater.main", "hydra-umc.project.json", "hydra-umc-updater", "HYDRA-UMC-UPDATER"),
-    Ecosystem("urtc", "URTC", "urtc_updater.main", "urtc.project.json", "urtc-updater", "URTC-UPDATER"),
-    Ecosystem("armor", "A.R.M.O.R.", "armor_updater.main", "armor.project.json", "armor-updater", "ARMOR-UPDATER"),
-    Ecosystem("eh3d", "EH3D", "eh3d_updater.main", "eh3d.project.json", "eh3d-updater", "EH3D-UPDATER", ("install", "update")),
-    Ecosystem("synwave", "SYNWAVE", "synwave_updater.main", "synwave.project.json", "synwave-updater", "SYNWAVE-UPDATER", no_releases=True),
-    Ecosystem("nexuswave", "NEXUSWAVE", "nexuswave_updater.main", "nexuswave.project.json", "nexuswave-updater", "NEXUSWAVE-UPDATER", no_releases=True),
-    Ecosystem("tools", "TOOLS", "electro_hobby_3d_updater.tools_ecosystem", "electro-hobby-3d.project.json", None, None, ("install", "update"), own_folder=True),
-)
+def _from_plugin(found: dict) -> Ecosystem:
+    key = found["key"]
+    package = key.replace("-", "_") + "_updater"
+    return Ecosystem(
+        key, found["display_name"], f"{package}.main", f"{key}.project.json", f"{key}-updater", f"{key.upper()}-UPDATER", found["preview_actions"],
+        no_releases=found["no_releases"], plugin=True, tags=found["tags"], accent=found["accent"], stripes=found["stripes"],
+    )
 
-#: The ecosystems whose updater is a package pinned in pyproject.toml.
+
+def build_ecosystems(found: list[dict]) -> tuple[Ecosystem, ...]:
+    """The ones this tool has by itself, then the plugins, and TOOLS last."""
+    own = (
+        Ecosystem("hydra-umc", "HYDRA-UMC", "hydra_umc_updater.main", "hydra-umc.project.json", "hydra-umc-updater", "HYDRA-UMC-UPDATER"),
+        Ecosystem("urtc", "URTC", "urtc_updater.main", "urtc.project.json", "urtc-updater", "URTC-UPDATER"),
+        Ecosystem("armor", "A.R.M.O.R.", "armor_updater.main", "armor.project.json", "armor-updater", "ARMOR-UPDATER"),
+        Ecosystem("eh3d", "EH3D", "eh3d_updater.main", "eh3d.project.json", "eh3d-updater", "EH3D-UPDATER", ("install", "update")),
+    )
+    tools = Ecosystem("tools", "TOOLS", "electro_hobby_3d_updater.tools_ecosystem", "electro-hobby-3d.project.json", None, None, ("install", "update"), own_folder=True)
+    taken = {item.key for item in own} | {tools.key, "all"}
+    return (*own, *(_from_plugin(item) for item in found if item["key"] not in taken), tools)
+
+
+ECOSYSTEMS: tuple[Ecosystem, ...] = build_ecosystems(plugins.discover())
+
+#: The ecosystems whose updater is a package of its own (pinned in pyproject.toml, or a plugin).
 PINNED: tuple[Ecosystem, ...] = tuple(ecosystem for ecosystem in ECOSYSTEMS if ecosystem.pinned)
 
 ECOSYSTEMS_BY_KEY: dict[str, Ecosystem] = {ecosystem.key: ecosystem for ecosystem in ECOSYSTEMS}

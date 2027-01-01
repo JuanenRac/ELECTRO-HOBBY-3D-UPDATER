@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "electro-hobby-3d-updater"
-version = "0.2.4"
+version = "0.2.5"
 description = "Thin dispatcher over JuanenRac's (Electro Hobby 3D) independent ecosystem updaters (hydra-umc-updater, urtc-updater, armor-updater, eh3d-updater, and others installed as plugins) - pick an ecosystem and hand the job to its updater. TOOLS is installed from the releases of its repositories by this tool; for the others it holds no install or update logic of its own."
 readme = "README.md"
 requires-python = ">=3.10"

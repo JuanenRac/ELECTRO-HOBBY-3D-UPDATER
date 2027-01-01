@@ -15,8 +15,8 @@ Nothing of it is imported: it is only ever run as ``python -m <package>.main``, 
 ``ecosystem.json`` that says how to show it (every field is optional): ``display_name``, ``order``, ``tags`` (language code
 to text), ``accent`` and ``stripes`` (``#rrggbb``), ``no_releases`` and ``preview_actions``.
 
-It is on by default. ``ELECTRO_HOBBY_3D_UPDATER_PLUGINS=0`` in the environment, or ``"plugins": false`` in
-``~/.electro_hobby_3d_updater_settings.json``, turns it off. Standard library only."""
+It is off until asked for. ``ELECTRO_HOBBY_3D_UPDATER_PLUGINS=1`` in the environment, or ``"plugins": true`` in
+``~/.electro_hobby_3d_updater_settings.json``, turns it on. Standard library only."""
 from __future__ import annotations
 
 import json
@@ -40,12 +40,12 @@ _COLOUR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 def enabled() -> bool:
     value = os.environ.get("ELECTRO_HOBBY_3D_UPDATER_PLUGINS", "").strip().lower()
     if value:
-        return value not in ("0", "false", "no", "off")
+        return value in ("1", "true", "yes", "on")
     try:
         settings = json.loads(SETTINGS_PATH.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return True
-    return not (isinstance(settings, dict) and settings.get("plugins") is False)
+        return False
+    return isinstance(settings, dict) and settings.get("plugins") is True
 
 
 def _package_folder(package: str) -> Path | None:

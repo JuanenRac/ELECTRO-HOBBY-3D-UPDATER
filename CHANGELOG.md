@@ -4,6 +4,15 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Added
+
+- **Extra updaters of your own:** list them in `~/.electro_hobby_3d_updater_extras.json` (or the file `ELECTRO_HOBBY_3D_UPDATER_EXTRAS_FILE` names). There is no such file from the start and each entry is off until `enabled` is `true`. With `source`, `commit` and `version`, `install-updaters` installs it at that commit; `versions` compares it with the listed version.
+
+### Changed
+
+- **The EH3D updater is pinned at 0.1.8,** its newest release.
+- **Updaters found installed are no longer added by themselves:** set `"plugins": true` in the settings file, or `ELECTRO_HOBBY_3D_UPDATER_PLUGINS=1`, to have them.
+
 ## [0.2.5] - Installations that ask first and recover from a cut
 
 **Safety:** `install` and `update` ask before they run anything, an Android app is kept only when its version is the one of the release, and an update is ready only when the requested version is installed.
@@ -51,7 +60,7 @@ All notable changes to this project are documented here.
 ### Changed
 
 - **The README and the status page say that the maintainer has updated real programs with this tool** (which ones is not recorded), in the eight languages, instead of saying that `update` was never run for real.
-- **The updaters are pinned at their newest releases:** HYDRA-UMC-UPDATER 0.6.3, EH3D-UPDATER 0.1.6, SYNWAVE-UPDATER 0.0.4 and NEXUSWAVE-UPDATER 0.0.6 (URTC-UPDATER 0.4.0 and ARMOR-UPDATER 0.3.0 were already the newest).
+- **The updaters are pinned at their newest releases:** HYDRA-UMC-UPDATER 0.6.3 and EH3D-UPDATER 0.1.6, and two other updaters (URTC-UPDATER 0.4.0 and ARMOR-UPDATER 0.3.0 were already the newest).
 
 ## [0.2.3] - Android apps of TOOLS are checked against the release certificate (not tried on a phone)
 
@@ -63,14 +72,14 @@ All notable changes to this project are documented here.
 
 - **One word for one thing in the translations:** Spanish says "archivo" (it said "fichero" in places); Chinese says "机器" for the machine. The term the suite already used most was taken; no native speaker reviewed it.
 - **A test that failed now and then:** the Android package of the tests was built with the time of the moment, so two calls could differ; it now has a fixed date.
-- **The SYNWAVE updater is pinned at 0.0.3 and the NEXUSWAVE updater at 0.0.4:** their newest releases.
+- **The HYDRA-UMC and EH3D pins are updated to their newest releases at that time,** with two other updaters.
 - **The EH3D updater is pinned at 0.1.5:** installing EH3D from the signed releases of GitHub (`source --set releases`) works from the general updater too.
 
 - **The workflows are checked by zizmor, as advice:** `.github/workflows/zizmor.yml` calls the shared reusable workflow, pinned by its full commit; only a finding of high severity fails the run, and everything from low severity up is listed in the summary of the run.
 
 ### Fixed
 
-- **The READMEs name the pins that `pyproject.toml` has:** the eight of them still gave earlier versions of the updaters (EH3D-UPDATER 0.1.3 where the pin is 0.1.4) and said that the SYNWAVE pin had no tag.
+- **The READMEs name the pins that `pyproject.toml` has:** the eight of them still gave earlier versions of the updaters (EH3D-UPDATER 0.1.3 where the pin is 0.1.4) and said that one pin had no tag.
 
 ## [0.2.2] - Android releases are installed only with a valid signature, and more EH3D commands (not tried on real equipment)
 
@@ -105,20 +114,19 @@ All notable changes to this project are documented here.
 
 ### Changed
 
-- The pins of URTC-UPDATER, ARMOR-UPDATER, EH3D-UPDATER and SYNWAVE-UPDATER are their latest releases, 0.4.0, 0.3.0, 0.1.4 and 0.0.2 (the commits their tags point to).
-- The pin of NEXUSWAVE-UPDATER is its release 0.0.2 (the commit its tag points to).
+- The pins of URTC-UPDATER, ARMOR-UPDATER and EH3D-UPDATER are their latest releases, 0.4.0, 0.3.0 and 0.1.4 (the commits their tags point to).
 - The README now starts with the name and e-mail of the author.
 - The pin of ARMOR-UPDATER is its latest release, 0.2.9 (the commit its tag points to), instead of 0.2.8.
 
-## [0.2.0] - TOOLS as the seventh ecosystem, SYNWAVE and NEXUSWAVE covered, updated pins
+## [0.2.0] - TOOLS as a new ecosystem, two more covered, updated pins
 
 - **TOOLS is the seventh ecosystem and installs from releases:** `status`, `install` and `update` cover the GitHub Actions monitor, its Android app and its Wear OS app, from the latest release of each repository. The monitor is used only with a valid Ed25519 signature of `SHA256SUMS` and matching SHA-256 sums, and is updated by its own published updater, which asks before changing anything; the APK is checked and kept, to be installed on the phone by hand; a release that publishes nothing installable is shown as such. The programs go to `~/ElectroHobby3D/tools` (`tools_folder`, `ELECTRO_HOBBY_3D_UPDATER_TOOLS_FOLDER` or `--workspace`), never over a source checkout.
 - **The window has seven cards in four columns;** the TOOLS card has a button that installs or updates its programs after a confirmation.
 - **TOOLS releases can come from a local folder:** they follow `update_source` as the other ecosystems do. With `local`, the default, they are read from `<local_root>/<repository>/dist/release-X.Y.Z/` or `<local_root>/<repository>/release-X.Y.Z/` and nothing is asked of GitHub; the signature and SHA-256 checks are the same. A local folder does not say whether a release is preliminary.
-- **SYNWAVE and NEXUSWAVE are covered, with their own updaters and no published releases yet:** they follow EH3D in the registry, the command line and the window (HYDRA-UMC, URTC, A.R.M.O.R., EH3D, SYNWAVE, NEXUSWAVE). `pyproject.toml` pins SYNWAVE-UPDATER and NEXUSWAVE-UPDATER 0.0.1 (skeletons) by commit, and `status`, `install`, `update`, `versions`, `install-updaters` and the window hand them the job like the other updaters. No repository of either family has a release and their updaters hold no release key, so on their default channel nothing is installed; this tool says so before each of their actions, in the `versions` report and on their cards. Neither has `--preview`, which is refused with exit code 64.
+- **Two more updaters were covered for a time,** with no published releases: this tool said so before each of their actions. They are no longer part of it.
 - **The pins of the HYDRA-UMC, URTC and A.R.M.O.R. updaters are their latest releases (0.6.2, 0.3.9 and 0.2.8).**
 - **`pins` no longer says a repository is not reachable when it only has no version tag:** the message names both causes.
-- **The two new ecosystems have their own colours** (SYNWAVE: white, silver, red and black; NEXUSWAVE: white, silver and blue), and the window has a larger minimum size.
+- **The window has a larger minimum size.**
 
 ## [0.1.9] - Pinned to the latest releases of the four updaters
 

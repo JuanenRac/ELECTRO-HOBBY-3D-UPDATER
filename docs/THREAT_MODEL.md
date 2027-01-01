@@ -20,7 +20,7 @@ The tool does two different things. For the other ecosystems it **hands the job 
 
 ## Entry points
 
-1. **Handing over** (`status`, `install`, `update`; `main.py`). The updater is one of a fixed list (`ecosystems.py`) and is run with the Python of the tool as `python -m <module> --cli ...`, with no shell, never with the current folder on the module path (`-P`; on Python 3.10, where it does not exist, the folder is taken off the path before the module is imported) and, from the command line, from the home folder of the person; `pip` is started the same way (`children.py`). A project name has only letters, digits, `.`, `_` and `-` and does not start with `-`. There is no "update everything": `all` is only for `status`.
+1. **Handing over** (`status`, `install`, `update`; `main.py`). The updater is one of a fixed list (`ecosystems.py`), or one the person added (`extras.py`, `plugins.py`), and is run with the Python of the tool as `python -m <module> --cli ...`, with no shell, never with the current folder on the module path (`-P`; on Python 3.10, where it does not exist, the folder is taken off the path before the module is imported) and, from the command line, from the home folder of the person; `pip` is started the same way (`children.py`). A project name has only letters, digits, `.`, `_` and `-` and does not start with `-`. There is no "update everything": `all` is only for `status`.
 2. **Time.** An updater is stopped, with every process it started, after `--timeout-seconds` (900 for `status`, 1800 to install or update).
 3. **Installing the updaters** (`install-updaters`; `local.py`, `pins.py`). Each pin must be a whole 40-character commit id; the source, a local repository (the default) or GitHub over HTTPS, must hold that commit; `pip` installs it with `--no-deps`. A newer installed updater is kept unless `--allow-downgrade`.
 4. **The TOOLS releases** (`tools_ecosystem.py`). Read from release folders (the default, no network) or from GitHub. From GitHub only HTTPS addresses of GitHub hosts are opened, checked again after a redirect; files are limited to 300 MiB.
@@ -49,6 +49,7 @@ The tool does two different things. For the other ecosystems it **hands the job 
 * **The environment is passed on.** The updaters receive the whole environment, including any token in it.
 * **No signature check of its own for the other ecosystems:** whether a revision is good to install belongs to their updater and to the person.
 * **The settings file and the environment are trusted:** they choose the sources and the folders.
+* **The list of extra updaters is trusted:** `install-updaters` installs what it names, and an enabled one is run. It is only read from the home of the person (or the file the environment names); this tool ships none.
 * **Not reviewed independently.**
 
 ## Not a boundary

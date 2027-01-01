@@ -125,7 +125,7 @@ class Bridge(QObject):
         ecosystem = ECOSYSTEMS_BY_KEY.get(key.removeprefix("tag_")) if key.startswith("tag_") else None
         if ecosystem is not None and ecosystem.plugin:
             tags = dict(ecosystem.tags)
-            return tags.get(language) or tags.get("en") or text(language, "tag_plugin")
+            return tags.get(language) or tags.get("en") or text(language, "tag_extra" if ecosystem.extra else "tag_plugin")
         return text(language, key)
 
     @Slot(str)
@@ -171,7 +171,7 @@ class Bridge(QObject):
         if ecosystem.built_in:   # no window of its own: its card has a button that installs or updates
             return
         if not installed(ecosystem.module):
-            self._add(f"{ecosystem.display_name}: {text(self._language, 'missing')}")
+            self._add(f"{ecosystem.display_name}: {text(self._language, 'missing_extra' if ecosystem.extra else 'missing')}")
             return
         # a separate process with its own window: this one stays usable and the two never share a Qt application.
         # It starts in the chosen workspace and is told about it (most updaters read an environment variable <ECOSYSTEM>_WORKSPACE,
@@ -235,7 +235,7 @@ class Bridge(QObject):
                 if ecosystem.no_releases:
                     self._add(text(self._language, "unpublished"))
                 if not installed(ecosystem.module):
-                    self._add(text(self._language, "missing"))
+                    self._add(text(self._language, "missing_extra" if ecosystem.extra else "missing"))
                     continue
                 follows = key != "eh3d" and not ecosystem.own_folder   # those two keep their own install folder unless one is chosen here
                 workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or follows else None)

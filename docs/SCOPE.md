@@ -13,7 +13,7 @@ The one place from which a person who works with more than one ecosystem of Elec
 * Refuses a project name that looks like an option before anything runs, and forwards the workspace explicitly (by default the parent folder of the tool).
 * Stops an updater that does not finish within a time limit, together with the processes it started.
 * Shows with `versions` the installed version of each updater and flags one that is behind the published one; `tools/check_pins.py` does the same for the pins of the repository.
-* Adds, at run time, another updater of the family that is found installed (it can be turned off); one that says it has no published release is announced before each of its actions.
+* Adds the extra updaters the person lists in a file of his own (none until he writes it, each off until enabled) and, only when asked for, another updater of the family that is found installed; one that says it has no published release is announced before each of its actions.
 * Installs and updates the TOOLS programs from the latest release of each repository (read from the local release folders or from GitHub, as `update_source` says), after checking the published SHA-256 (and the signature, for the monitor); a release with nothing installable is said so.
 * Opens a window (a card per ecosystem and a log, in eight languages) when it is run without arguments.
 
@@ -30,7 +30,7 @@ The one place from which a person who works with more than one ecosystem of Elec
 * **It reads:** the options of the command line, the pins in `pyproject.toml`, the version of each updater that is installed and, only when it is not offline, the version published on GitHub.
 * **It writes:** nothing of its own: the files that change are the ones that the updater it runs changes, one project at a time, and, for TOOLS, the programs in its own folder (`~/ElectroHobby3D/tools`).
 * **It is read by:** the person who runs it from a terminal or from the window; no other program of the suite depends on it.
-* **It depends on:** the four updaters of the ecosystems, installed as pinned dependencies (and any other found installed), and `PySide6` for the window only.
+* **It depends on:** the four updaters of the ecosystems, installed as pinned dependencies (and any extra one the person adds), and `PySide6` for the window only.
 
 ## What it never decides
 

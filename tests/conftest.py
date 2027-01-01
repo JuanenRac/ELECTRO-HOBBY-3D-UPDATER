@@ -7,5 +7,7 @@
 import os
 
 os.environ["ELECTRO_HOBBY_3D_UPDATER_PLUGINS"] = "0"
+# nor the list of extra updaters of the person who runs them
+os.environ["ELECTRO_HOBBY_3D_UPDATER_EXTRAS_FILE"] = os.path.join(os.path.dirname(__file__), "no-such-extras.json")
 # no test stops to ask: the ones about the question take this away
 os.environ["ELECTRO_HOBBY_3D_UPDATER_ASSUME_YES"] = "1"

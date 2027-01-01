@@ -2,7 +2,7 @@
 
 This register is the single source of the state of each capability: `STATUS.md` and the README files cite it and never state a state that it does not. A state is one of `planned`, `prototype`, `implemented` and `validated`. `validated` means that a person has run the capability on a real machine and the evidence of the manifest says `bench` or `field`; nothing here is validated, because the runs that the maintainer made by hand on his own computer are not tied to a test that anybody can repeat, so no row is marked from memory.
 
-The register has 63 requirements: 58 implemented, 1 prototype, 4 planned and 0 validated. By progress: 58 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
+The register has 67 requirements: 62 implemented, 1 prototype, 4 planned and 0 validated. By progress: 62 done, 1 partial, 0 pending and 4 blocked. High coverage is not proof of correctness, so each row says how it is checked: the test that names it, and what it shows.
 
 ## How to read the register
 
@@ -122,3 +122,12 @@ The check is `tests/test_requirements.py`: it reads this table, finds each test 
 | EHUP-061 | An APK is kept only when its own version is the one of the release. | implemented | done | simulator | `test_hardening::test_an_old_apk_published_with_a_new_number_is_not_kept` | Apps made by the test. |
 | EHUP-062 | An update of the monitor is reported as done only when the requested version is installed. | implemented | done | simulator | `test_hardening::test_an_updater_that_ends_well_without_updating_is_not_reported_as_ready` | With a fake process runner. |
 | EHUP-063 | Configuration and data written after a cut update go back with the previous version. | implemented | done | simulator | `test_hardening::test_data_written_after_a_cut_update_stays_with_the_person` | Only the `config` and `data` folders of the installation. |
+
+## Extra updaters of the person
+
+| ID | Requirement | State | Progress | Evidence | Test | Limits |
+|---|---|---|---|---|---|---|
+| EHUP-064 | The discovery of add-on updaters is off until it is asked for. | implemented | done | host-test | `test_plugins::test_it_is_off_until_asked_for` | - |
+| EHUP-065 | There are no extra updaters until the person lists them, and each one is off until `enabled` is true. | implemented | done | host-test | `test_extras::test_an_entry_is_off_until_it_says_true` | Tried with made-up entries. |
+| EHUP-066 | A wrong entry of the list of extra updaters is left out and said. | implemented | done | host-test | `test_extras::test_a_wrong_entry_is_left_out_and_said` | - |
+| EHUP-067 | `install-updaters` installs a listed extra updater from its own source at its whole commit id. | implemented | done | simulator | `test_extras::test_install_updaters_takes_an_extra_from_its_own_folder_at_its_commit` | Dry run: no real extra updater has been installed this way. |

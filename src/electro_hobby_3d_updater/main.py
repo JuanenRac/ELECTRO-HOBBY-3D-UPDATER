@@ -63,10 +63,10 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from importlib import metadata
 from pathlib import Path
 
-from . import __version__, local
+from . import __version__, extras, local
 from .children import CAPTURED_TEXT, child_environment, module_command, neutral_folder, print_whatever_the_console_holds
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED
-from .pins import version_tuple
+from .pins import Pin, version_tuple
 
 #: Exit codes of the suite's command-line tools: 2 = done with warnings, 64 = wrong use.
 EXIT_FAILED = 1
@@ -261,6 +261,14 @@ def _say_no_releases(ecosystem) -> None:
         sys.stderr.flush()
 
 
+def _say_missing_extra(ecosystem) -> None:
+    """An updater of the person's list that is not installed yet: its run will fail, and this says what to do."""
+    if ecosystem.extra and installed_version(ecosystem.distribution) is None:
+        how = f"run `install-updaters --ecosystem {ecosystem.key}`" if ecosystem.source else "install it in this Python"
+        print(f"{ecosystem.display_name}: not installed; {how}", file=sys.stderr)
+        sys.stderr.flush()
+
+
 def _confirm(args: argparse.Namespace) -> int:
     """0 when the person wants the project installed or updated; else the exit code to end with, and nothing is run."""
     if getattr(args, "yes", False) or os.environ.get(ASSUME_YES) == "1":
@@ -287,6 +295,7 @@ def _run_one(ecosystem_key: str, args: argparse.Namespace, *, runner) -> int:
     name = ecosystem.display_name
     print(f"=== {name} ===", file=sys.stderr)
     _say_no_releases(ecosystem)
+    _say_missing_extra(ecosystem)
     environment = child_environment(captured=False)
     if ecosystem_key == "eh3d" and args.action in ("install", "update"):
         environment["EH3D_UPDATER_ASSUME_YES"] = "1"   # the person has just been asked here
@@ -334,6 +343,7 @@ def _status_all(args: argparse.Namespace, *, runner) -> int:
     for ecosystem in ECOSYSTEMS:
         print(f"=== {ecosystem.display_name} ===", file=sys.stderr)
         _say_no_releases(ecosystem)
+        _say_missing_extra(ecosystem)
         result = results[ecosystem.key]
         if getattr(result, "stdout", None):
             sys.stdout.write(result.stdout)
@@ -416,7 +426,13 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
             continue
         have = installed(ecosystem.distribution)
         line = f"{ecosystem.display_name:<11} {ecosystem.distribution:<18} installed {have or 'NOT INSTALLED'}"
-        if not args.offline:
+        if ecosystem.extra:   # no source is asked: the version in the person's list is the one to compare with
+            if ecosystem.version:
+                line += f"  listed {ecosystem.version}"
+                if have is None or version_tuple(have) < version_tuple(ecosystem.version):
+                    line += "  <- BEHIND your list: run install-updaters"
+                    behind += 1
+        elif not args.offline:
             newest = latest(ecosystem.repository)
             checked += 1
             if newest is None:
@@ -483,13 +499,14 @@ def show_pins(args: argparse.Namespace, *, latest=None) -> int:
 def install_updaters(args: argparse.Namespace, *, runner=subprocess.run) -> int:
     """`install-updaters`: the pinned updaters from the local repositories, or from GitHub when that is the chosen source."""
     pyproject = Path(args.pyproject) if args.pyproject else Path(__file__).resolve().parents[2] / "pyproject.toml"
-    if not pyproject.is_file():
+    listed = [Pin(item.distribution, item.source, item.commit, item.version) for item in PINNED if item.extra and item.source and args.ecosystem in (None, item.key)]
+    if not pyproject.is_file() and not listed:
         print(f"no pyproject.toml at {pyproject}", file=sys.stderr)
         return EXIT_USAGE
     settings = local.read_settings(SETTINGS_PATH)
     root = None if local.update_source(settings) == local.SOURCE_GITHUB else local.local_root(settings, default_workspace_root())
     only = ECOSYSTEMS_BY_KEY[args.ecosystem].distribution if args.ecosystem else None
-    return local.install_updaters(pyproject, root, installed=installed_version, runner=runner, only=only, dry_run=args.dry_run, allow_downgrade=args.allow_downgrade)
+    return local.install_updaters(pyproject, root, installed=installed_version, runner=runner, only=only, dry_run=args.dry_run, allow_downgrade=args.allow_downgrade, extra=listed)
 
 
 #: The processes this module has running, so that an interruption can stop them all.
@@ -617,6 +634,8 @@ def main() -> int:
     # Without arguments (a double click) the window opens; with arguments this is the command line, exactly as before.
     if len(sys.argv) == 1:
         return launch_window()
+    for problem in extras.load()[1]:
+        print(problem, file=sys.stderr)
     parser = build_parser()
     args = parser.parse_args()
     try:

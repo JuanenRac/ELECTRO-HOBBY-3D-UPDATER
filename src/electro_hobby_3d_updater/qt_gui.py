@@ -30,7 +30,7 @@ from . import __version__, tools_ecosystem
 from .children import CAPTURED_TEXT, child_environment, module_command, neutral_folder
 from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY
 from .i18n import LANGUAGES, text
-from .main import run_with_tree_timeout, workspace_arguments
+from .main import CHANGE_TIMEOUT, run_with_tree_timeout, workspace_arguments
 
 ACCENTS = {"hydra-umc": "#ff8a3d", "urtc": "#43db9b", "armor": "#38d4e6", "eh3d": "#b48cff", "tools": "#f3ba55"}
 DEFAULT_ACCENT = "#38d4e6"
@@ -191,7 +191,7 @@ class Bridge(QObject):
             self._add(f"=== {ecosystem.display_name} ===")
             workspace = workspace_arguments(ecosystem.key, self._workspace if self._workspace_chosen else None)
             command = [*module_command(ecosystem.module), "--cli", "apply", "--yes", *workspace]
-            self._run(command, 1800)
+            self._run(command, CHANGE_TIMEOUT)
         finally:
             self._set_busy(False)
 
@@ -220,7 +220,7 @@ class Bridge(QObject):
                 workspace = workspace_arguments(key, self._workspace if self._workspace_chosen or follows else None)
                 command = [*module_command(ecosystem.module), "--cli", "status", *(["--offline"] if offline else []), *workspace]
                 try:
-                    done = subprocess.run(command, capture_output=True, timeout=300, check=False, env=child_environment(captured=True), cwd=neutral_folder(), **CAPTURED_TEXT)   # noqa: S603
+                    done = run_with_tree_timeout(command, capture_output=True, timeout=900, env=child_environment(captured=True), cwd=neutral_folder(), **CAPTURED_TEXT)
                 except (OSError, subprocess.TimeoutExpired) as error:
                     self._add(f"{text(self._language, 'failed')}: {error}")
                     continue

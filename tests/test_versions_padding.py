@@ -13,7 +13,7 @@ from electro_hobby_3d_updater.main import show_versions
 
 def test_an_installed_0_8_0_is_not_behind_a_latest_0_8_0_0(capsys):
     args = argparse.Namespace(offline=False)
-    assert show_versions(args, installed=lambda _d: "0.8.0", latest=lambda _r: "0.8.0.0") == 0
+    assert show_versions(args, installed=lambda _d: "0.8.0", latest=lambda r: "0.0.1" if r == "ELECTRO-HOBBY-3D-UPDATER" else "0.8.0.0") == 0
     assert "BEHIND" not in capsys.readouterr().out
 
 

@@ -21,7 +21,7 @@ The one place from which a person who works with more than one ecosystem of Elec
 
 * No update of everything across the ecosystems: `install` and `update` take one ecosystem and one project, and `all` is only for `status`.
 * No discovery of projects to install or update: each ecosystem finds its own through the manifest of each repository.
-* No signature check of its own for the other ecosystems: unsigned revisions are left to the updater that is run, which asks for its own confirmation.
+* No signature check of its own for the other ecosystems: what a revision must carry is decided by the updater that is run. This tool asks for a confirmation before it runs an `install` or an `update`.
 * No installation on a phone: an APK of TOOLS is downloaded, checked and kept.
 * No control of any machine, and no change of anything on its own.
 
@@ -34,6 +34,6 @@ The one place from which a person who works with more than one ecosystem of Elec
 
 ## What it never decides
 
-Whether a revision of a project is good to install. That belongs to the updater of the ecosystem and to the person who reads the confirmation it asks for; for the other ecosystems this tool only passes the request on, so a project that was updated is not a project that was checked.
+Whether a revision of a project is good to install. That belongs to the updater of the ecosystem and to the person who answers the question asked before it is run; for the other ecosystems this tool only passes the request on, so a project that was updated is not a project that was checked.
 
 The requirements of the program, with the state of each and the test that shows it, are in `REQUIREMENTS.md`; the state in a paragraph is in `STATUS.md`.

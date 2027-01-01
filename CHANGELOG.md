@@ -4,8 +4,22 @@ All notable changes to this project are documented here.
 
 ## [Unreleased]
 
+### Security
+
+- **`install` and `update` ask before they run anything:** the question names the project, its ecosystem and the folder. `--yes` (or `ELECTRO_HOBBY_3D_UPDATER_ASSUME_YES=1`) answers it for scripts; without a terminal and without it nothing is run (exit code 64). EH3D-UPDATER is then told not to ask a second time.
+- **An Android app is kept only when the version inside it is the one of the release**, so an older signed app published under a newer number is refused.
+- **`pip` is no longer given `GITHUB_TOKEN` or `GH_TOKEN`** by `install-updaters`: the build code of what is installed has no use for them.
+
 ### Fixed
 
+- **Ctrl+C stops what was started:** the updater and everything it started are ended, and the command ends with exit code 130.
+- **`install` and `update` may take 7200 seconds** (before: 1800, less than some updaters give a build alone), and a run stopped by the limit says that it may be half done.
+- **`versions` and `pins` no longer end with 0 when they could not check something** (exit code 1, with the count), and `versions` also says when this tool itself is behind its source.
+- **An update of the monitor is "ready" only when the requested version is installed:** an updater that ends well without changing anything, or leaves another version, is a failure.
+- **After a cut update, what was written into `config` and `data` since then goes back with the previous version;** an older file it replaces is kept beside it.
+- **A download cut in the middle is an error that is said**, not a crash, and `status` still shows the other programs.
+- **`run.bat` keeps the exit code of the program** and passes paths with `&` whole.
+- **The security policy, the support page, the contribution guide and the READMEs describe this program**, including that a signature of an APK release is required by default and that `versions` reads the local repositories by default.
 - **TOOLS with the local source no longer says "no published release" when it did not find where to read:** a repository folder that is not there, or with no release folder, is now a failure (exit code 1) that names the folder and says how to read GitHub instead. A `release-X.Y.Z-github` folder is read when there is no plain one.
 - **The package installs from the public repository again:** every updater it depends on can be read by anyone, and the checks of the repository run again.
 

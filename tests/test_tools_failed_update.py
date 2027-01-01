@@ -57,7 +57,7 @@ def test_a_monitor_update_that_is_not_signed_by_the_key_runs_nothing_and_keeps_t
     assert runner.calls == [] and _installed(tmp_path, MONITOR) == "2.2.3" and _clean(tmp_path)
     # the release that follows, signed with the key, is handed to the updater of the monitor
     source.data[MONITOR].append(("2.2.5", _monitor_files("2.2.5"), False))
-    assert _put(MONITOR, "update", tmp_path, source, runner=runner, yes=True) == 0 and len(runner.calls) == 1
+    assert _put(MONITOR, "update", tmp_path, source, runner=(runner := Runner(writes="2.2.5")), yes=True) == 0 and len(runner.calls) == 1
 
 
 def test_a_monitor_updater_that_fails_is_reported_and_the_version_stays(tmp_path):
@@ -73,9 +73,9 @@ def test_the_test_key_is_not_one_of_the_keys_of_the_releases():
 
 @pytest.mark.parametrize("failing", ["apk", "record"])
 def test_an_apk_update_that_cannot_be_written_keeps_the_version_and_its_record(tmp_path, monkeypatch, failing):
-    source = Source({ANDROID: [("1.0.0", _apk_files(b"one"), False)]})
+    source = Source({ANDROID: [("1.0.0", _apk_files(b"one", version="1.0.0"), False)]})
     assert _put(ANDROID, "install", tmp_path, source) == 0
-    source.data[ANDROID].append(("1.1.0", _apk_files(b"two"), False))
+    source.data[ANDROID].append(("1.1.0", _apk_files(b"two", version="1.1.0"), False))
     record = (tmp_path / ANDROID / tools.RECORD_NAME).read_bytes()
     real = os.replace
 

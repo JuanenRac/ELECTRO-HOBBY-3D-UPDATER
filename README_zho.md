@@ -24,11 +24,11 @@ GPL-3.0-or-later - see LICENSE
 
 ---
 
-**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。其中四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，228 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；维护者已用本工具更新过真实的程序，但未记录是哪些；对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
+**诚实性核对 - 今天真正能运行的内容：** 这是一个薄的分派器，不是生态系统发现的第五种实现：它没有自己的清单解析、安装或更新逻辑。其中四个生态系统各有自己的更新器，通过每个仓库的 `<生态系统>.project.json` 清单找到其项目；本工具把这四个作为固定版本的依赖安装，并把你选择的那个作为独立进程运行（`status` 可同时运行全部）。分派及其构造的命令已测试（用模拟的进程运行器，253 个测试通过）。`status --ecosystem all` 已对其中三个生态系统的真实检出实际运行过，`install` 也在干净环境中运行过一次（一个项目由 A.R.M.O.R. 更新器克隆、构建、测试并转正）；维护者已用本工具更新过真实的程序，但未记录是哪些；对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本工具在真实检出上运行过。TOOLS 是例外：它没有更新器包，因此由本工具的一个模块在检查每个发布版本所公布的内容后，安装其仓库的最新发布版本；这部分用虚构的发布版本做过测试，还没有用它真正安装或更新过任何 TOOLS 程序。
 
 ---
 
-> **安全（safety）与信息安全现状：** 它通过所运行的更新器来替换你机器上的文件，所以只做每个更新器各自所做的事，一次一个项目，并在该更新器要求的确认之后进行。它不会自行运行任何东西，从不“跨生态系统更新全部”，也不控制任何机器。每个更新器都固定到经过审阅的提交，而不是移动的分支；未签名的修订（URTC-UPDATER 除外，它默认拒绝）会带警告安装，除非该更新器被设置为要求签名。对于 TOOLS，由本工具自己从 GitHub 发布版本下载到专用文件夹，绝不覆盖源代码检出，并且只有公布的 SHA-256（监视器还包括 Ed25519 签名）一致时才使用文件。
+> **安全（safety）与信息安全现状：** 它通过所运行的更新器来替换你机器上的文件，所以只做每个更新器各自所做的事，一次一个项目，并在本工具要求的确认之后进行（脚本使用 `--yes`；没有终端时，不带它就什么都不运行）。它不会自行运行任何东西，从不“跨生态系统更新全部”，也不控制任何机器。每个更新器都固定到经过审阅的提交，而不是移动的分支；修订需要带什么才能安装由各更新器自己决定，四个固定的更新器默认只安装已签名的修订或已签名的发布版本。对于 TOOLS，由本工具自己从 GitHub 发布版本下载到专用文件夹，绝不覆盖源代码检出，并且只有公布的 SHA-256（监视器还包括 Ed25519 签名）一致时才使用文件。
 
 ## 📋 速览
 
@@ -51,11 +51,11 @@ GPL-3.0-or-later - see LICENSE
 | 领域 | 状态 | 在这里的含义 |
 |---|---|---|
 | 软件 | 🟡 | 一个薄的分派器：它没有自己的发现、安装或更新逻辑，把 `--ecosystem hydra-umc\|urtc\|armor\|eh3d` 交给每个生态系统的更新器，这些更新器作为固定版本的依赖被安装。TOOLS 是例外：由本工具的一个模块安装其仓库的发布版本。 |
-| 测试 | 🟢 | 228 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过，在非 Windows 系统上还会再跳过 1 个。 |
+| 测试 | 🟢 | 253 个测试通过（`pytest`），使用模拟的进程运行器；未安装 PySide6 时另有 3 个被跳过，在非 Windows 系统上还会再跳过 2 个。 |
 | 真实使用 | 🟠 | `status` 已对其中三个生态系统的真实检出运行过，`install` 在干净环境中运行过一次；维护者已用本工具更新过真实的程序，但未记录是哪些。还没有用本工具安装过任何 TOOLS 发布版本。 |
 | 窗口 | 🟡 | 窗口（每个生态系统一张卡片、一个日志、八种语言）会打开每个生态系统自己的更新器；其文本和线程规则已测试，其余只靠手工检查。TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。 |
 | 集成 | 🟠 | 对 EH3D 更新器的交接是根据该更新器自己的测试加入的，尚未通过本分派器在真实检出上运行过。 |
-| 安全 | 🟡 | 每个子更新器都固定到经过审阅的提交，而不是移动的分支；每次运行都是带时间限制的独立进程；未签名的修订（URTC-UPDATER 除外，它默认拒绝）会带警告安装，也未经独立审查。TOOLS 的发布版本仅在 SHA-256 一致时使用，监视器还需有效签名；APK 发布版本如带签名则会校验，也可以要求必须签名（`require_apk_signature`，默认关闭：目前没有任何已发布的 APK 版本带签名）。 |
+| 安全 | 🟡 | 每个子更新器都固定到经过审阅的提交，而不是移动的分支；每次运行都是带时间限制的独立进程；四个固定的更新器默认只安装已签名的内容，也未经独立审查。TOOLS 的发布版本仅在 SHA-256 一致时使用，监视器还需有效签名；APK 发布版本默认必须带签名（`require_apk_signature`）。 |
 | 真实硬件 | 🟡 | 维护者在自己的电脑上，对其真实仓库运行它。 |
 | 文档 | 🟢 | 八种语言的 README，每次更改都会与清单和变更日志对照。 |
 
@@ -109,10 +109,10 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员�
 |---|---|
 | 某个更新器移动或被入侵的 `main` 传到本工具 | 每个更新器在 `pyproject.toml` 中固定到经过审阅的提交，而不是分支；要换到更新的版本，先审阅，再在这里修改固定 |
 | 一个更新器干扰另一个 | 每次调用都把更新器作为独立的解释器进程运行（`python -m <模块> --cli ...`），绝不导入到本进程中，因此谁也无法改变另一个的参数、状态或退出 |
-| 卡住的更新器（git 在等凭据、网络断了） | 每次运行都有时间限制：`status` 900 秒，`install` 和 `update` 1800 秒，可用 `--timeout-seconds` 修改（0 表示不限） |
-| 不想要的批量更改 | `install` 和 `update` 恰好接受一个生态系统和一个项目名称，并拒绝 `--ecosystem all`；每个更新器各自要求确认 |
+| 卡住的更新器（git 在等凭据、网络断了） | 每次运行都有时间限制：`status` 900 秒，`install` 和 `update` 7200 秒，可用 `--timeout-seconds` 修改（0 表示不限） |
+| 不想要的批量更改 | `install` 和 `update` 恰好接受一个生态系统和一个项目名称，并拒绝 `--ecosystem all`；本工具在运行更新器之前先询问（`--yes` 跳过），没有终端时不带 `--yes` 就什么都不运行 |
 | 看错文件夹 | 工作区总是被明确转发（默认为本工具的上级文件夹），否则已安装的更新器会去本工具的虚拟环境下查找，并悄悄地什么也找不到 |
-| 来源不明的提交 | 交给每个更新器处理：除非告诉该更新器要求签名，否则未签名的修订（URTC-UPDATER 除外，它默认拒绝）会带警告安装（EH3D-UPDATER 和 URTC-UPDATER 有此选项） |
+| 来源不明的提交 | 交给每个更新器处理：四个固定的更新器默认只安装已签名的修订或已签名的发布版本 |
 | 一个生态系统的失败掩盖其他的 | `status --ecosystem all` 运行全部，打印每份报告，并指出失败的那些 |
 | 被篡改或不一致的 TOOLS 发布版本 | 监视器要求 `SHA256SUMS` 具有与此处固定密钥匹配的有效 Ed25519 签名且 SHA-256 一致；APK 要求 SHA-256 一致；签名必须正确，只有关闭 `require_apk_signature` 时才可以没有签名；否则不安装任何内容 |
 
@@ -122,7 +122,7 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员�
 
 | 接口 | 内容 | 位置 |
 |---|---|---|
-| 命令行 | `electro-hobby-3d-updater`，含 `status`、`install`、`update` 和 `versions`；`--version`；EH3D 另有 `check`, `restore-backup`, `clean-backups`, `signature` 和 `source`（配合 `--ecosystem eh3d`；有可更新内容时 `check` 以 10 退出）；退出码 0、1（某次运行失败或超时）和 2（`versions`：某个更新器落后于 GitHub） | `main.py`对于 `tools`，`install` 和 `update` 使用仓库名称；`--preview` 不做任何改动。 |
+| 命令行 | `electro-hobby-3d-updater`，含 `status`、`install`、`update` 和 `versions`；`--version`；EH3D 另有 `check`, `restore-backup`, `clean-backups`, `signature` 和 `source`（配合 `--ecosystem eh3d`；有可更新内容时 `check` 以 10 退出）；`install` 和 `update` 会先询问（`--yes` 跳过询问）；退出码 0、1（某次运行失败或超时、回答为否，或 `versions`/`pins` 有内容无法检查）、2（`versions`/`pins`：有内容落后）、64（用法错误，或需要确认但没有终端）和 130（Ctrl+C） | `main.py`对于 `tools`，`install` 和 `update` 使用仓库名称；`--preview` 不做任何改动。 |
 | 窗口 | 不带参数时打开 Qt Quick 窗口（每个生态系统一张卡片和一个日志）；需要可选的 `PySide6` 附加项 | `qt_gui.py`、`qml/Main.qml`TOOLS 没有自己的窗口：其卡片在确认后安装或更新程序。 |
 | 通往每个更新器 | 独立进程：`python -m <hydra_umc_updater.main、urtc_updater.main、armor_updater.main 或 eh3d_updater.main> --cli <动作> [项目] --workspace <文件夹>` | `ecosystems.py`TOOLS：`python -m electro_hobby_3d_updater.tools_ecosystem`。 |
 | GitHub | `versions` 读取每个更新器仓库在 `main` 上的 `pyproject.toml` 来比较版本；仅此而已 | `main.py` 对于 TOOLS，在 `github` 时读取每个仓库的发布版本并下载其文件。 |
@@ -142,8 +142,8 @@ ELECTRO-HOBBY-3D-UPDATER 是 Electro Hobby 3D 更新器家族的第五个成员�
 | 设置文件中的 `start_timeout_seconds` | 60 | 秒，大于 0 且小于 3600 | 新监视器回应启动检查的时间上限 |
 | `--offline`（`status`、`versions`） | 关 | 开或关 | 跳过 GitHub 检查 |
 | 设置文件中的 `plugins` / `ELECTRO_HOBBY_3D_UPDATER_PLUGINS` | 开 | 开或关；仅变量中明确的否（0、false、no、off）或文件中的 `false` 才关闭 | 是否加入检测到已安装的其他更新器 |
-| `~/.electro_hobby_3d_updater_settings.json` 中的 `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | GitHub | 一个 `https://` 地址或本机的一个文件夹 | `versions` 读取各更新器 `pyproject.toml` 的位置（`<base>/<仓库>/main/pyproject.toml` 或 `<文件夹>/<仓库>/pyproject.toml`），用于镜像；其他值不会被使用。固定的依赖由 git 获取，因此 `git config url.<镜像>.insteadOf https://github.com/` 也会把它们转向镜像，而固定的提交仍须一致 |
-| `--timeout-seconds` | `status` 为 900，`install` 和 `update` 为 1800 | 秒数；0 或更小表示不限 | 停止没有完成的更新器 |
+| `~/.electro_hobby_3d_updater_settings.json` 中的 `source_base_url` / `ELECTRO_HOBBY_3D_UPDATER_SOURCE_BASE` | 本地仓库 | 一个 `https://` 地址或本机的一个文件夹 | `versions` 读取各更新器 `pyproject.toml` 的位置（`<base>/<仓库>/main/pyproject.toml` 或 `<文件夹>/<仓库>/pyproject.toml`），用于镜像；其他值不会被使用。固定的依赖由 git 获取，因此 `git config url.<镜像>.insteadOf https://github.com/` 也会把它们转向镜像，而固定的提交仍须一致 |
+| `--timeout-seconds` | `status` 为 900，`install` 和 `update` 为 7200 | 秒数；0 或更小表示不限 | 停止没有完成的更新器 |
 | 固定版本（pin） | `pyproject.toml` 中的四个提交 | 每个更新器经过审阅的提交 | 安装哪份更新器代码；只有审阅过更新的版本后才会更改 |
 
 本版本的固定为 HYDRA-UMC-UPDATER 0.6.3、URTC-UPDATER 0.4.0、ARMOR-UPDATER 0.3.0 和 EH3D-UPDATER 0.1.6。
@@ -168,7 +168,7 @@ electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 
 ## 🧪 测试
 
-测试共 228 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过，在非 Windows 系统上还会再跳过 1 个。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含五个生态系统，检测到已安装的更新器会在不导入它的情况下加入（并且可以关闭），声明尚无正式发布版本的更新器在运行前会给出提示；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
+测试共 253 个通过（`pytest tests`），另有 3 个在未安装 PySide6 时被跳过，在非 Windows 系统上还会再跳过 2 个。它们使用模拟的进程运行器，不联网也不启动真实子进程，覆盖：注册表按顺序包含五个生态系统，检测到已安装的更新器会在不导入它的情况下加入（并且可以关闭），声明尚无正式发布版本的更新器在运行前会给出提示；`status` 运行正确的模块并转发 `--offline`；`status --ecosystem all` 把每个生态系统各运行一次、同时运行、按顺序打印并且不会在第一个失败处停止；`install` 和 `update` 需要一个生态系统和一个项目并拒绝 `all`；失败的更新器会传递它自己的退出码；工作区默认是上级文件夹；`versions` 报告已安装的版本、标出落后的更新器，并且在 `--offline` 时从不联系 GitHub；卡住的更新器会被停止并给出明确消息，超时为 0 表示不限；以及窗口文本在八种语言中都存在。CI 运行 `python tools/ci_validate.py`（清单、版本、变更日志和 README 一致性），然后运行 `python tools/build_test.py`，它会编译每个源文件并运行测试。CI 还会在软件包承诺支持的最旧和最新的 Python 3.10 和 3.13 上运行测试，`tools/` 中的一个测试检查代码仍可被最旧版本的语法读取。TOOLS 的测试使用虚构的发布版本，涵盖签名与校验和检查、危险的 zip、安装、更新、预览以及拒绝覆盖源代码检出。
 
 ## 🏗️ 构建与发布
 
@@ -181,7 +181,7 @@ electro-hobby-3d-updater install --ecosystem tools TOOLS-GITHUB-ACTIONS-MONITOR
 | 某个生态系统报告没有项目 | 更新器会在工作区中查找带有它清单的相邻文件夹；请用 `--workspace` 指定存放这些仓库的文件夹。 |
 | `versions` 说某个更新器落后（退出码 2） | 固定版本是有意为之：审阅该更新器较新的提交，把它写入 `pyproject.toml`，提升本工具的版本并重新安装。 |
 | 窗口打不开 | 需要 PySide6：`pip install -e ".[gui]"`；没有它命令行也能工作。 |
-| 某个更新器运行时间太长 | 它在到达限制后被停止（`status` 900 秒，`install` 和 `update` 1800 秒）；用 `--timeout-seconds` 调高，或用 0 表示不限。 |
+| 某个更新器运行时间太长 | 它在到达限制后被停止（`status` 900 秒，`install` 和 `update` 7200 秒）；`install` 或 `update` 可能只完成了一半，请先运行 `status`；用 `--timeout-seconds` 调高，或用 0 表示不限。 |
 | ARMOR-UPDATER 在自我更新后损坏 | 它的可编辑安装指向其暂存文件夹：请手动更新 ARMOR-UPDATER，并再次运行 `build.bat` / `build.sh`。 |
 
 ## 📂 仓库结构

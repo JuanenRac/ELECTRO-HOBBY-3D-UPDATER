@@ -10,11 +10,13 @@
 
 **CRITICAL: Do not report safety-critical vulnerabilities through public GitHub issues.**
 
-This tool downloads repositories from GitHub, runs their `build-test` script in a staging clone and replaces a local checkout. What a report here can be about:
+This tool runs the updater of each ecosystem as a separate process and, for the TOOLS programs, downloads their releases and installs them. What a report here can be about:
 
-1. **A way to make it run or install something that was not asked for**, for example a path that escapes the workspace, a promotion of a staging clone that failed its build, or an update of a checkout that has local changes.
-2. **A way to bypass the signature policy** (`signature_policy`, `require_signed_commits`) or to forge an entry of the evidence log.
-3. **A secret or private detail** that reached a log, a message or a public file.
+1. **A way to make it run or install something that was not asked for**, for example a project name read as an option, a module taken from a workspace instead of an updater, or a change made without the confirmation or `--yes`.
+2. **A way to get a TOOLS release past its checks** (the Ed25519 signature of `SHA256SUMS`, the SHA-256 of each file, the certificate and version of an APK, the start check of the monitor) or to lose what the way back should keep.
+3. **A secret or private detail** that reached a message, a file or a child process that has no use for it.
+
+A fault inside one of the updaters (what it accepts, what it builds) belongs to that updater's repository.
 
 How to report:
 

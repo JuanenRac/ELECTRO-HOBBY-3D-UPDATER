@@ -151,7 +151,7 @@ def test_a_plugin_is_run_like_the_others_and_says_when_it_has_no_release(with_pl
 
 def test_versions_of_a_plugin_name_no_pin(with_plugins, capsys):
     args = main_module.build_parser().parse_args(["versions"])
-    assert main_module.show_versions(args, installed=lambda _d: "1.0.0", latest=lambda repository: "2.0.0" if repository == "ZZPLAIN-UPDATER" else "1.0.0") == 2
+    assert main_module.show_versions(args, installed=lambda _d: "1.0.0", latest=lambda repository: {"ZZPLAIN-UPDATER": "2.0.0", "ELECTRO-HOBBY-3D-UPDATER": "0.0.1"}.get(repository, "1.0.0")) == 2
     (behind,) = [line for line in capsys.readouterr().out.splitlines() if "BEHIND" in line]
     assert behind.startswith("ZZPLAIN") and "pyproject" not in behind
 

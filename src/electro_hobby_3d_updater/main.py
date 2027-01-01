@@ -56,8 +56,10 @@ import os
 import re
 import subprocess
 import sys
+import threading
+import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from importlib import metadata
 from pathlib import Path
 
@@ -67,8 +69,16 @@ from .ecosystems import ECOSYSTEMS, ECOSYSTEMS_BY_KEY, PINNED
 from .pins import version_tuple
 
 #: Exit codes of the suite's command-line tools: 2 = done with warnings, 64 = wrong use.
+EXIT_FAILED = 1
 EXIT_WARNINGS = 2
 EXIT_USAGE = 64
+EXIT_INTERRUPTED = 130
+#: Set to 1 to answer "yes" to the question `install` and `update` ask (the same as --yes).
+ASSUME_YES = "ELECTRO_HOBBY_3D_UPDATER_ASSUME_YES"
+#: Seconds `install` and `update` may take. It is longer than the longest build limit the updaters give themselves.
+CHANGE_TIMEOUT = 7200.0
+#: The repository of this tool, for its own line in `versions`.
+OWN_REPOSITORY = "ELECTRO-HOBBY-3D-UPDATER"
 #: What a project name may look like; one that starts with a hyphen would be read as an option by the sub-updater.
 _PROJECT_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
 
@@ -121,7 +131,8 @@ def build_parser() -> argparse.ArgumentParser:
         action_parser.add_argument("--ecosystem", required=True, choices=ECOSYSTEM_KEYS, help="which ecosystem's own updater owns this project")
         action_parser.add_argument("project", help="the exact project/repository name, as that ecosystem's own manifest declares it")
         action_parser.add_argument("--workspace", help="Workspace root (default: this tool's own parent directory).")
-        action_parser.add_argument("--timeout-seconds", type=float, default=1800.0, help="stop an updater that has not finished after this long (0 = no limit; default 1800)")
+        action_parser.add_argument("--timeout-seconds", type=float, default=CHANGE_TIMEOUT, help=f"stop an updater that has not finished after this long (0 = no limit; default {CHANGE_TIMEOUT:.0f})")
+        action_parser.add_argument("--yes", action="store_true", help=f"do not ask before starting (also {ASSUME_YES}=1); without a terminal nothing is run unless this is given")
         action_parser.add_argument("--no-build", action="store_true", help="clone or pull only: skip the project's own build check (every ecosystem's updater accepts it)")
         action_parser.add_argument("--preview", action="store_true", help="show what would be done and change nothing (only for the ecosystems whose updater has it; others are refused with exit code 64)")
 
@@ -204,6 +215,8 @@ def _command_for(ecosystem_key: str, args: argparse.Namespace) -> list[str]:
             command.append("--no-build")
         if getattr(args, "preview", False):
             command.append("--preview")
+        if ecosystem.built_in and getattr(args, "yes", False):   # only an explicit --yes: else the monitor's updater shows its plan and asks
+            command.append("--yes")
     return command + workspace_arguments(ecosystem_key, getattr(args, "workspace", None))
 
 
@@ -236,15 +249,41 @@ def _say_no_releases(ecosystem) -> None:
         sys.stderr.flush()
 
 
+def _confirm(args: argparse.Namespace) -> int:
+    """0 when the person wants the project installed or updated; else the exit code to end with, and nothing is run."""
+    if getattr(args, "yes", False) or os.environ.get(ASSUME_YES) == "1":
+        return 0
+    name = ECOSYSTEMS_BY_KEY[args.ecosystem].display_name
+    chosen = workspace_arguments(args.ecosystem, args.workspace)
+    folder = chosen[1] if chosen else "the updater's own folder"
+    what = f"{args.action} {args.project} ({name}) in {folder}"
+    if not (sys.stdin is not None and sys.stdin.isatty()):
+        print(f"{what}: this needs a confirmation and there is no terminal to ask in; run it again with --yes. Nothing was run", file=sys.stderr)
+        return EXIT_USAGE
+    try:
+        answer = input(f"{what}? [y/N] ")
+    except EOFError:
+        answer = ""
+    if answer.strip().lower() in ("y", "yes"):
+        return 0
+    print("nothing was run", file=sys.stderr)
+    return EXIT_FAILED
+
+
 def _run_one(ecosystem_key: str, args: argparse.Namespace, *, runner) -> int:
     ecosystem = ECOSYSTEMS_BY_KEY[ecosystem_key]
     name = ecosystem.display_name
     print(f"=== {name} ===", file=sys.stderr)
     _say_no_releases(ecosystem)
+    environment = child_environment(captured=False)
+    if ecosystem_key == "eh3d" and args.action in ("install", "update"):
+        environment["EH3D_UPDATER_ASSUME_YES"] = "1"   # the person has just been asked here
     try:
-        return runner(_command_for(ecosystem_key, args), timeout=_timeout(args), env=child_environment(captured=False), cwd=neutral_folder()).returncode
+        return runner(_command_for(ecosystem_key, args), timeout=_timeout(args), env=environment, cwd=neutral_folder()).returncode
     except subprocess.TimeoutExpired:
         print(f"{name}: did not finish within {_timeout(args):.0f} seconds and was stopped (change it with --timeout-seconds)", file=sys.stderr)
+        if args.action in ("install", "update"):
+            print(f"{name}: the {args.action} may be half done; run `status --ecosystem {ecosystem_key}` before anything else", file=sys.stderr)
         return 1
 
 
@@ -270,7 +309,15 @@ def _status_all(args: argparse.Namespace, *, runner) -> int:
             return _TimedOut(f"{ecosystem.display_name}: did not finish within {_timeout(args):.0f} seconds and was stopped (change it with --timeout-seconds)")
 
     with ThreadPoolExecutor(max_workers=len(ECOSYSTEMS)) as pool:
-        results = dict(zip(ECOSYSTEM_KEYS, pool.map(run, ECOSYSTEMS), strict=True))
+        futures = [pool.submit(run, ecosystem) for ecosystem in ECOSYSTEMS]
+        try:
+            pending = set(futures)
+            while pending:   # waited in short steps, so Ctrl+C is heard also on Windows
+                pending = wait(pending, timeout=0.2).not_done
+        except KeyboardInterrupt:
+            stop_running()   # the updaters are in groups of their own: Ctrl+C does not reach them by itself
+            raise
+        results = {key: future.result() for key, future in zip(ECOSYSTEM_KEYS, futures, strict=True)}
     failed = []
     for ecosystem in ECOSYSTEMS:
         print(f"=== {ecosystem.display_name} ===", file=sys.stderr)
@@ -347,7 +394,8 @@ def installed_version(distribution: str) -> str | None:
 
 
 def show_versions(args: argparse.Namespace, *, installed=installed_version, latest=latest_version_on_github) -> int:
-    behind = 0
+    """0 when nothing is behind, 2 when something is, 1 when an updater could not be checked."""
+    behind = unknown = checked = 0
     for ecosystem in ECOSYSTEMS:
         if ecosystem.built_in:
             print(f"{ecosystem.display_name:<11} {'-':<18} part of this tool: `status --ecosystem {ecosystem.key}` compares each program with its newest release")
@@ -356,8 +404,10 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
         line = f"{ecosystem.display_name:<11} {ecosystem.distribution:<18} installed {have or 'NOT INSTALLED'}"
         if not args.offline:
             newest = latest(ecosystem.repository)
+            checked += 1
             if newest is None:
                 line += "  (not found in the source)"
+                unknown += 1
             else:
                 line += f"  latest {newest}"
                 if have is None or version_tuple(have) < version_tuple(newest):
@@ -366,11 +416,26 @@ def show_versions(args: argparse.Namespace, *, installed=installed_version, late
         if ecosystem.no_releases:
             line += "  (no published releases yet: it installs nothing on its default channel)"
         print(line)
+    # this tool itself: an old copy holds old pins and would otherwise say that all is well
+    own = f"{'this tool':<11} {'electro-hobby-3d-updater':<18} installed {__version__}"
+    if not args.offline:
+        newest = latest(OWN_REPOSITORY)
+        if newest is None:
+            own += "  (not found in the source)"
+        else:
+            own += f"  latest {newest}"
+            if version_tuple(__version__) < version_tuple(newest):
+                own += "  <- BEHIND the source: get the newer copy of this tool"
+                behind += 1
+    print(own)
+    if unknown:
+        print(f"{unknown} of {checked} updaters could not be checked", file=sys.stderr)
+        return EXIT_FAILED
     return 0 if behind == 0 else EXIT_WARNINGS
 
 
 def show_pins(args: argparse.Namespace, *, latest=None) -> int:
-    """The pins of pyproject.toml against the latest tag of each repository. 0 when all are current or unknown, 2 (done with warnings) when one is behind."""
+    """The pins of pyproject.toml against the latest tag of each repository. 0 when all are current, 2 (done with warnings) when one is behind, 1 when one could not be checked."""
     from .pins import check_pins, describe, latest_tag
 
     pyproject = Path(args.pyproject) if getattr(args, "pyproject", None) else Path(__file__).resolve().parents[2] / "pyproject.toml"
@@ -394,6 +459,10 @@ def show_pins(args: argparse.Namespace, *, latest=None) -> int:
         return EXIT_USAGE
     for report in reports:
         print(describe(report) + ("  <- BEHIND" if report.behind else ""))
+    unknown = sum(report.latest is None for report in reports)
+    if unknown:
+        print(f"{unknown} of {len(reports)} pins could not be checked", file=sys.stderr)
+        return EXIT_FAILED
     return EXIT_WARNINGS if any(report.behind for report in reports) else 0
 
 
@@ -409,6 +478,11 @@ def install_updaters(args: argparse.Namespace, *, runner=subprocess.run) -> int:
     return local.install_updaters(pyproject, root, installed=installed_version, runner=runner, only=only, dry_run=args.dry_run, allow_downgrade=args.allow_downgrade)
 
 
+#: The processes this module has running, so that an interruption can stop them all.
+_RUNNING: set = set()
+_RUNNING_LOCK = threading.Lock()
+
+
 def run_with_tree_timeout(command, *, timeout=None, capture_output=False, text=False, **kwargs):
     """`subprocess.run` that, when the time runs out, stops the whole tree of the sub-updater and not only its first process
     (the build scripts it starts would otherwise stay alive). It only ever touches the process it started."""
@@ -418,14 +492,49 @@ def run_with_tree_timeout(command, *, timeout=None, capture_output=False, text=F
         kwargs["creationflags"] = kwargs.get("creationflags", 0) | subprocess.CREATE_NEW_PROCESS_GROUP
     else:
         kwargs["start_new_session"] = True
+    deadline = None if timeout is None else time.monotonic() + timeout
     with subprocess.Popen(command, text=text, **kwargs) as process:
+        with _RUNNING_LOCK:
+            _RUNNING.add(process)
         try:
-            out, err = process.communicate(timeout=timeout)
-        except subprocess.TimeoutExpired:
-            _stop_tree(process)
-            process.communicate()
-            raise subprocess.TimeoutExpired(command, timeout) from None
+            while True:   # in short steps: on Windows a single long wait does not hear Ctrl+C until the updater ends
+                step = 0.2 if deadline is None else min(0.2, max(0.0, deadline - time.monotonic()))
+                try:
+                    out, err = process.communicate(timeout=step)
+                    break
+                except subprocess.TimeoutExpired:
+                    if deadline is not None and time.monotonic() >= deadline:
+                        _stop_tree(process)
+                        process.communicate()
+                        raise subprocess.TimeoutExpired(command, timeout) from None
+        except KeyboardInterrupt:
+            _interrupt_tree(process)
+            raise
+        finally:
+            with _RUNNING_LOCK:
+                _RUNNING.discard(process)
         return subprocess.CompletedProcess(command, process.returncode, out, err)
+
+
+def _interrupt_tree(process: subprocess.Popen) -> None:
+    """Ends the updater after Ctrl+C: where there are signals it is first asked to stop, then everything it started is ended."""
+    if os.name != "nt":
+        import signal
+
+        try:
+            os.killpg(process.pid, signal.SIGINT)
+            process.wait(timeout=10)
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    _stop_tree(process)
+
+
+def stop_running() -> None:
+    """Stops every updater this process has running."""
+    with _RUNNING_LOCK:
+        running = list(_RUNNING)
+    for process in running:
+        _stop_tree(process)
 
 
 def _stop_tree(process: subprocess.Popen) -> None:
@@ -463,6 +572,10 @@ def dispatch(args: argparse.Namespace, *, runner=run_with_tree_timeout) -> int:
             return EXIT_USAGE
     if args.action == "status" and args.ecosystem == "all":
         return _status_all(args, runner=runner)
+    if args.action in ("install", "update") and not getattr(args, "preview", False):
+        refused = _confirm(args)
+        if refused:
+            return refused
     return _run_one(args.ecosystem, args, runner=runner)
 
 
@@ -484,7 +597,11 @@ def main() -> int:
         return launch_window()
     parser = build_parser()
     args = parser.parse_args()
-    return dispatch(args)
+    try:
+        return dispatch(args)
+    except KeyboardInterrupt:
+        print("interrupted: what was running was stopped; run `status` to see how it was left", file=sys.stderr)
+        return EXIT_INTERRUPTED
 
 
 if __name__ == "__main__":

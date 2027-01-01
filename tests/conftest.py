@@ -7,3 +7,5 @@
 import os
 
 os.environ["ELECTRO_HOBBY_3D_UPDATER_PLUGINS"] = "0"
+# no test stops to ask: the ones about the question take this away
+os.environ["ELECTRO_HOBBY_3D_UPDATER_ASSUME_YES"] = "1"

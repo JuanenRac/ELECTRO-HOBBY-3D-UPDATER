@@ -210,16 +210,16 @@
           }
         },
         {
-          "name": "test_no_releases.py",
+          "name": "test_hardening.py",
           "desc": {
-            "en": "tests of the ecosystems without a release",
-            "es": "pruebas de los ecosistemas sin releases",
-            "de": "Tests der Ökosysteme ohne Release",
-            "fr": "tests des écosystèmes sans version publiée",
-            "it": "test degli ecosistemi senza release",
-            "ja": "リリースのないエコシステムのテスト",
-            "zh": "无发布版本生态系统的测试",
-            "pt": "testes dos ecossistemas sem releases"
+            "en": "tests of the confirmation, the interruptions and what is really checked",
+            "es": "pruebas de la confirmación, las interrupciones y lo que de verdad se comprueba",
+            "de": "Tests von Rückfrage, Abbruch und dem, was wirklich geprüft wird",
+            "fr": "tests de la confirmation, des interruptions et de ce qui est vraiment vérifié",
+            "it": "test della conferma, delle interruzioni e di ciò che si controlla davvero",
+            "ja": "確認、中断、実際に検査される内容のテスト",
+            "zh": "确认、中断以及实际检查内容的测试",
+            "pt": "testes da confirmação, das interrupções e do que é realmente verificado"
           }
         },
         {

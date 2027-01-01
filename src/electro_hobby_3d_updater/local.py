@@ -129,7 +129,8 @@ def _module_of(name: str) -> str | None:
 
 def _reinstall(requirement: str, runner) -> bool:
     command = [*module_command("pip"), "install", "--no-deps", "--force-reinstall", requirement]
-    return runner(command, check=False, cwd=neutral_folder()).returncode == 0
+    environment = {key: value for key, value in os.environ.items() if key.upper() not in ("GITHUB_TOKEN", "GH_TOKEN")}
+    return runner(command, check=False, cwd=neutral_folder(), env=environment).returncode == 0
 
 
 def _go_back(name: str, module: str, previous: str | None, *, runner, check) -> None:
@@ -199,6 +200,8 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
                 continue
             address = folder.resolve().as_uri()
         command = install_command(pin, address)
+        # the build code of what is installed has no use for the person's GitHub token
+        environment = {key: value for key, value in os.environ.items() if key.upper() not in ("GITHUB_TOKEN", "GH_TOKEN")}
         if dry_run:
             print(f"WOULD {pin.name} v{pin.version} from {address} at {pin.sha[:12]}")
             continue
@@ -207,7 +210,7 @@ def install_updaters(pyproject: Path, root: Path | None, *, installed, runner=su
         previous = current(pin.name)
         if previous is not None:
             rollback.write_json(JOURNAL_PATH, {"name": pin.name, "previous": previous})
-        code = runner(command, check=False, cwd=neutral_folder()).returncode
+        code = runner(command, check=False, cwd=neutral_folder(), env=environment).returncode
         problem = None if module is None else check(module)
         if code == 0 and problem is None:
             JOURNAL_PATH.unlink(missing_ok=True)

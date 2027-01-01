@@ -11,7 +11,7 @@ For questions about installing, updating or restoring a repository:
 Email: `electrohobby3d@gmail.com`
 
 ## 🐛 Bug Reports
-If you found a defect, please open a **GitHub Issue** in this repository with the output of `eh3d-updater --cli status` and the log file of the window (under `~/.eh3d_updater/logs`), without tokens or private paths.
+If you found a defect, please open a **GitHub Issue** in this repository with the command you ran, the output of `electro-hobby-3d-updater status --ecosystem all` and of `electro-hobby-3d-updater versions`, without tokens or private paths.
 *Please search existing issues before opening a new one.*
 
 ## ❌ What is NOT support?

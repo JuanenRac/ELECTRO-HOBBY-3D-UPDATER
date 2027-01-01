@@ -75,11 +75,31 @@ def _prefixed(data: bytes) -> bytes:
     return struct.pack("<I", len(data)) + data
 
 
-def _app(content: bytes = b"apk", *certificates: bytes, schemes: tuple[int, ...] = (0x7109871A,)) -> bytes:
+def _chunk(kind: int, header: bytes, body: bytes) -> bytes:
+    return struct.pack("<HHI", kind, 8 + len(header), 8 + len(header) + len(body)) + header + body
+
+
+def _manifest(version: str) -> bytes:
+    """A compiled AndroidManifest.xml that says only its versionName."""
+    strings = ("versionName", "manifest", version)
+    offsets, pool = b"", b""
+    for text in strings:
+        offsets += struct.pack("<I", len(pool))
+        pool += struct.pack("<H", len(text)) + text.encode("utf-16-le") + b"\0\0"
+    pool += b"\0" * (-len(pool) % 4)
+    strings_chunk = _chunk(0x0001, struct.pack("<IIIII", len(strings), 0, 0, 28 + len(offsets), 0), offsets + pool)
+    attribute = struct.pack("<IIIHBBI", 0xFFFFFFFF, 0, 2, 8, 0, 3, 2)
+    element = _chunk(0x0102, struct.pack("<II", 1, 0xFFFFFFFF), struct.pack("<IIHHHHHH", 0xFFFFFFFF, 1, 20, 20, 1, 0, 0, 0) + attribute)
+    body = strings_chunk + element
+    return struct.pack("<HHI", 0x0003, 8, 8 + len(body)) + body
+
+
+def _app(content: bytes = b"apk", *certificates: bytes, schemes: tuple[int, ...] = (0x7109871A,), version: str = "0.1.4") -> bytes:
     """A zip with an APK Signing Block that declares the certificates; its signatures are not real."""
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as zf:
         zf.writestr(zipfile.ZipInfo("classes.dex"), content)  # fixed date: two calls give the same bytes
+        zf.writestr(zipfile.ZipInfo("AndroidManifest.xml"), _manifest(version))
     data = buffer.getvalue()
     signers = b"".join(_prefixed(_prefixed(_prefixed(b"") + _prefixed(_prefixed(item)) + _prefixed(b""))) for item in certificates or (CERTIFICATE,))
     pairs = b"".join(struct.pack("<QI", len(signers) + 8, scheme) + _prefixed(signers) for scheme in schemes)
@@ -97,8 +117,8 @@ def the_test_certificate(monkeypatch):
     monkeypatch.setenv("ELECTRO_HOBBY_3D_UPDATER_APK_CERTIFICATE_SHA256", hashlib.sha256(CERTIFICATE).hexdigest())
 
 
-def _apk_files(content: bytes = b"apk", *, signed: bool = True) -> dict[str, bytes]:
-    content = _app(content)
+def _apk_files(content: bytes = b"apk", *, signed: bool = True, version: str = "0.1.4") -> dict[str, bytes]:
+    content = _app(content, version=version)
     files = {APK: content, tools.SUMS_NAME: _sums({APK: content})}
     if signed:
         files[tools.SIGNATURE_NAME] = base64.b64encode(_sign(SECRET, files[tools.SUMS_NAME])[1]) + b"\n"
@@ -126,11 +146,15 @@ class Source:
 
 
 class Runner:
-    def __init__(self, code=0):
-        self.code, self.calls = code, []
+    def __init__(self, code=0, *, writes=None):
+        self.code, self.calls, self.writes = code, [], writes
 
     def __call__(self, command, **_kwargs):
         self.calls.append(command)
+        if self.writes:   # what the published updater would do: the new version is in the folder afterwards
+            folder = command[command.index("--dir") + 1]
+            with open(os.path.join(folder, "src", "github_actions_monitor", "tool_version.py"), "w", encoding="utf-8") as handle:
+                handle.write(f'TOOL_VERSION = "{self.writes}"\n')
         outer = self
 
         class Result:
@@ -188,14 +212,16 @@ def test_an_update_hands_the_verified_zip_to_the_published_updater(tmp_path):
     source = Source({MONITOR: [("2.2.3", _monitor_files("2.2.3"), False)]})
     assert _put(MONITOR, "install", tmp_path, source) == 0
     source.data[MONITOR].append(("2.2.4", _monitor_files("2.2.4"), False))
-    runner = Runner()
+    runner = Runner(writes="2.2.4")
     assert _put(MONITOR, "update", tmp_path, source, runner=runner) == 0
     (command,) = runner.calls
     assert command[:2] == [sys.executable, "-I"] and command[2].endswith(tools.MONITOR_UPDATER)
     assert command[3:6] == ["apply", "--dir", str(tmp_path / MONITOR)] and "--zip" in command and "--sha256" in command
     assert "--yes" not in command   # its own confirmation is left to it
-    assert _put(MONITOR, "update", tmp_path, source, runner=runner, yes=True) == 0 and runner.calls[-1][-1] == "--yes"
+    source.data[MONITOR].append(("2.2.5", _monitor_files("2.2.5"), False))
     assert _put(MONITOR, "update", tmp_path, source, runner=Runner(5)) == 1
+    runner = Runner(writes="2.2.5")
+    assert _put(MONITOR, "update", tmp_path, source, runner=runner, yes=True) == 0 and runner.calls[-1][-1] == "--yes"
 
 
 def test_install_update_and_already_latest(tmp_path, capsys):
@@ -207,7 +233,7 @@ def test_install_update_and_already_latest(tmp_path, capsys):
     assert "preliminary" in out and "nothing is installed on a phone" in out
     assert _put(ANDROID, "install", tmp_path, source) == 64
     assert _put(ANDROID, "update", tmp_path, source) == 0 and "already the latest" in capsys.readouterr().out
-    source.data[ANDROID].append(("0.1.5", _apk_files(b"new"), False))
+    source.data[ANDROID].append(("0.1.5", _apk_files(b"new", version="0.1.5"), False))
     assert _put(ANDROID, "update", tmp_path, source) == 0
     assert tools.installed_version(tmp_path / ANDROID, ANDROID) == "0.1.5"
     assert (tmp_path / ANDROID / "0.1.4" / APK).is_file()   # the earlier one is kept

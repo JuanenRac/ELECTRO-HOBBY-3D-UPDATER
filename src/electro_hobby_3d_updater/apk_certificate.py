@@ -10,6 +10,8 @@ from __future__ import annotations
 
 import hashlib
 import struct
+import zipfile
+import zlib
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -61,6 +63,63 @@ def _signing_block(apk: Path) -> bytes:
     if struct.unpack_from("<Q", block)[0] != length:
         raise ValueError("the two sizes of the signing block differ")
     return block[8:-24]
+
+
+def _strings(chunk: bytes) -> list[str]:
+    """The string pool of a compiled Android XML file."""
+    header = struct.unpack_from("<H", chunk, 2)[0]
+    count, _styles, flags, start = struct.unpack_from("<IIII", chunk, 8)
+    utf8 = bool(flags & 0x100)
+    found = []
+    for offset in struct.unpack_from(f"<{count}I", chunk, header):
+        at = start + offset
+        if utf8:
+            at += 2 if chunk[at] & 0x80 else 1   # the length in characters
+            length = chunk[at]
+            if length & 0x80:
+                length = ((length & 0x7F) << 8) | chunk[at + 1]
+                at += 1
+            found.append(chunk[at + 1:at + 1 + length].decode("utf-8", "replace"))
+        else:
+            length = struct.unpack_from("<H", chunk, at)[0]
+            if length & 0x8000:
+                length = ((length & 0x7FFF) << 16) | struct.unpack_from("<H", chunk, at + 2)[0]
+                at += 2
+            found.append(chunk[at + 2:at + 2 + 2 * length].decode("utf-16-le", "replace"))
+    return found
+
+
+def version_name(apk: Path) -> str | None:
+    """`versionName` of the manifest of the APK, or None when it cannot be read."""
+    try:
+        with zipfile.ZipFile(apk) as archive:
+            if archive.getinfo("AndroidManifest.xml").file_size > _MAX_BLOCK:
+                return None
+            data = archive.read("AndroidManifest.xml")
+        kind, offset = struct.unpack_from("<HH", data, 0)
+        if kind != 0x0003:
+            return None
+        strings: list[str] = []
+        while offset + 8 <= len(data):
+            kind, header, size = struct.unpack_from("<HHI", data, offset)
+            if size < 8 or offset + size > len(data):
+                return None
+            chunk = data[offset:offset + size]
+            offset += size
+            if kind == 0x0001:
+                strings = _strings(chunk)
+            elif kind == 0x0102 and strings[struct.unpack_from("<I", chunk, header + 4)[0]] == "manifest":   # the first element that matters
+                start, width, count = struct.unpack_from("<HHH", chunk, header + 8)
+                for index in range(count):
+                    _space, name, raw, _size, _zero, data_type, value = struct.unpack_from("<IIIHBBI", chunk, header + start + index * width)
+                    if strings[name] == "versionName":
+                        if raw != 0xFFFFFFFF:
+                            return strings[raw]
+                        return strings[value] if data_type == 0x03 else None
+                return None
+        return None
+    except (OSError, KeyError, IndexError, ValueError, struct.error, zipfile.BadZipFile, zlib.error, NotImplementedError, RuntimeError):
+        return None
 
 
 def fingerprints(apk: Path) -> list[str]:

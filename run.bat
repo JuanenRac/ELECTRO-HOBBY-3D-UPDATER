@@ -16,12 +16,13 @@ cd /d "%~dp0"
 
 REM No arguments (a double click) opens the window; with arguments this is the
 REM command line, exactly as before (a wrong command gets argparse's own error).
-set "ARGS=%*"
+REM The arguments are passed as they are (a path with & stays whole) and the
+REM exit code is the program's own.
+set "PYTHON_EXE=python"
+if exist .venv\Scripts\python.exe set "PYTHON_EXE=.venv\Scripts\python.exe"
 
-if exist .venv\Scripts\python.exe (
-    .venv\Scripts\python.exe -m electro_hobby_3d_updater.main %ARGS%
-) else (
-    python -m electro_hobby_3d_updater.main %ARGS%
-)
+%PYTHON_EXE% -m electro_hobby_3d_updater.main %*
+set "CODE=%ERRORLEVEL%"
 
 %KEEP_OPEN%
+exit /b %CODE%

@@ -72,7 +72,7 @@ def test_the_pins_command_exits_2_when_one_is_behind_and_0_otherwise(tmp_path, c
     args = build_parser().parse_args(["pins", "--pyproject", str(file)])
     assert show_pins(args, latest=lambda url: "9.9.9") == 2
     assert show_pins(args, latest=lambda url: "0.0.1") == 0
-    assert show_pins(args, latest=lambda url: None) == 0
+    assert show_pins(args, latest=lambda url: None) == 1   # nothing was checked
     assert "BEHIND" in capsys.readouterr().out
 
 

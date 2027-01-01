@@ -27,6 +27,7 @@ from __future__ import annotations
 import argparse
 import base64
 import hashlib
+import http.client
 import json
 import os
 import re
@@ -246,7 +247,7 @@ def latest_release(source, project: str) -> Release | None:
                 continue
             assets = {str(a.get("name")): str(a.get("browser_download_url")) for a in item.get("assets") or []}
             found.append(Release(version, bool(item.get("prerelease")), assets))
-    except (OSError, ValueError, AttributeError, TypeError) as error:
+    except (OSError, http.client.HTTPException, ValueError, AttributeError, TypeError) as error:   # HTTPException: the answer was cut
         raise ToolsError(f"the releases of {project} cannot be read: {error}") from None
     return max(found, key=lambda release: version_tuple(release.version), default=None)
 
@@ -303,7 +304,7 @@ def fetch_verified(source, release: Release, names: tuple[str, ...], folder: Pat
             source.download(release.assets[name], folder / name, MAX_FILE)
             if sha256_of(folder / name) != expected:
                 raise ToolsError(f"the SHA-256 of {name} is not the published one: nothing was installed")
-    except OSError as error:
+    except (OSError, http.client.HTTPException) as error:
         raise ToolsError(f"the files of the release could not be fetched: {error}") from None
 
 
@@ -432,8 +433,17 @@ def recover(project: str, root: Path, *, check) -> None:
         if (there not in (journal["from"], journal["to"]) or journal["phase"] == rollback.PHASE_UPDATED) and check(target, there, root) is None:
             rollback.close(root, project)
             return
+    # the new version may have been in use since the cut: what was written into its folders since then goes back with the person
+    since = None
+    if journal["phase"] == rollback.PHASE_UPDATING and there == journal["to"]:
+        since = rollback.journal_path(root, project).stat().st_mtime_ns
     back = rollback.restore(root, project)
     print(f"  {project}: an update to {journal['to']} did not finish; {back} is installed again (what it left is in {root / rollback.FAILED})", flush=True)
+    if since is not None:
+        carried = rollback.carry_newer(root, project, journal["to"], since)
+        if carried:
+            shown = ", ".join(carried[:5]) + (f" and {len(carried) - 5} more" if len(carried) > 5 else "")
+            print(f"  {project}: kept what was written after that update began: {shown} (an older file it replaced is beside it, ending in .before-update)", flush=True)
 
 
 def _go_back(project: str, root: Path, why: str, *, check) -> ToolsError:
@@ -462,7 +472,12 @@ def _update_monitor(project: str, release: Release, target: Path, root: Path, do
         raise _go_back(project, root, stopped, check=check)
     if problem is not None:
         raise _go_back(project, root, f"{there or release.version} does not start: {problem}", check=check)
-    rollback.close(root, project, drop_copy=there == have)
+    if there == have:
+        rollback.close(root, project, drop_copy=True)
+        raise ToolsError(f"the updater of the monitor ended without changing anything: {have} is still installed, not {release.version}")
+    if there != release.version:
+        raise _go_back(project, root, f"the updater of the monitor left {there} and not {release.version}", check=check)
+    rollback.close(root, project)
 
 
 def _put_monitor(source, release: Release, target: Path, root: Path, *, have: str | None, yes: bool, runner, keys, check) -> None:
@@ -494,6 +509,9 @@ def _put_apk(source, release: Release, target: Path, root: Path, *, keys) -> Non
         downloads = Path(temporary)
         fetch_verified(source, release, (name,), downloads, keys=keys if signed else ())
         check_apk_certificate(downloads / name)
+        inside = apk_certificate.version_name(downloads / name)
+        if inside is None or version_tuple(inside) != version_tuple(release.version):
+            raise ToolsError(f"{name} says it is version {inside or 'unknown'}, not {release.version}: nothing was installed")
         kept = target / release.version
         kept.mkdir(parents=True, exist_ok=True)
         os.replace(downloads / name, kept / name)
@@ -566,7 +584,7 @@ def _put(project: str, action: str, root: Path, target: Path, *, source, preview
                 _put_monitor(source, release, target, root, have=have, yes=yes, runner=runner, keys=keys, check=check)
         else:
             _put_apk(source, release, target, root, keys=keys)
-    except (ToolsError, rollback.RollbackError, OSError) as error:
+    except (ToolsError, rollback.RollbackError, OSError, http.client.HTTPException) as error:
         print(f"{project}: {error}", file=sys.stderr)
         return EXIT_FAILED
     print(f"  {project}: {release.version} ready ({checked} checked)")

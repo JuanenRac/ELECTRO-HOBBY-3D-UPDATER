@@ -163,6 +163,34 @@ def restore(root: Path, project: str) -> str:
     return data["from"]
 
 
+#: The folders of an installation where the person's own configuration and data are written.
+PERSONAL = ("config", "data")
+
+
+def carry_newer(root: Path, project: str, failed_version: str, since_ns: int) -> list[str]:
+    """Copies into the restored installation the files of `config` and `data` that the version moved to `.failed/` wrote after `since_ns`.
+    A file of the restored version that would be replaced is kept beside it. Returns what was copied."""
+    holder, target = root / FAILED, root / project
+    moved = sorted(holder.glob(f"{project}-{failed_version}-*"), key=lambda path: int(path.name.rsplit("-", 1)[1]))
+    if not moved:
+        return []
+    source, carried = moved[-1], []
+    for folder in PERSONAL:
+        for path in sorted((source / folder).rglob("*")):
+            if path.is_symlink() or not path.is_file() or path.stat().st_mtime_ns <= since_ns:
+                continue
+            relative = path.relative_to(source)
+            there = target / relative
+            if there.is_file():
+                if there.read_bytes() == path.read_bytes():
+                    continue
+                shutil.copy2(there, _free_name(there.parent, there.name + ".before-update"))
+            there.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(path, there)
+            carried.append(relative.as_posix())
+    return carried
+
+
 @contextlib.contextmanager
 def locked(root: Path, project: str):
     """One run at a time for a project. The system frees the lock when the process ends, however it ends."""

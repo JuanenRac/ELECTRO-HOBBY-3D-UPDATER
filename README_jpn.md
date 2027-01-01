@@ -147,7 +147,7 @@ ELECTRO-HOBBY-3D-UPDATER は Electro Hobby 3D の更新ツール ファミリー
 | `--timeout-seconds` | `status` は 900、`install` と `update` は 7200 | 秒数。0 以下は無制限 | 終わらない更新ツールを止める |
 | 固定（ピン） | `pyproject.toml` の 4 つのコミット | 各更新ツールのレビュー済みコミット | インストールされる更新ツールのコード。新しいものをレビューしてからのみ変更 |
 
-このリリースの固定は、HYDRA-UMC-UPDATER 0.6.3、URTC-UPDATER 0.4.0、ARMOR-UPDATER 0.3.0、EH3D-UPDATER 0.1.6 です。
+このリリースの固定は、HYDRA-UMC-UPDATER 0.6.4、URTC-UPDATER 0.4.1、ARMOR-UPDATER 0.3.1、EH3D-UPDATER 0.1.7 です。
 
 ## 🚀 クイックスタート
 

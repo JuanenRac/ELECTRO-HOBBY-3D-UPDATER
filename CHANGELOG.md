@@ -37,6 +37,7 @@ All notable changes to this project are documented here.
 
 ### Changed
 
+- **The pinned updaters are HYDRA-UMC-UPDATER 0.6.4, URTC-UPDATER 0.4.1, ARMOR-UPDATER 0.3.1 and EH3D-UPDATER 0.1.7.**
 - **Updaters found installed are added at run time:** a `<name>-updater` package of the same maintainer gets its own card and `--ecosystem` value, and can say how it is shown with an `ecosystem.json`. `ELECTRO_HOBBY_3D_UPDATER_PLUGINS=0` or `"plugins": false` turns it off. The package depends on the updaters of HYDRA-UMC, URTC, A.R.M.O.R. and EH3D.
 
 ## [0.2.4] - Electro Hobby 3D Updater: latest pins of every ecosystem updater

@@ -147,7 +147,7 @@ Non c'è nulla da configurare; le opzioni della riga di comando sono l'intera co
 | `--timeout-seconds` | 900 per `status`, 7200 per `install` e `update` | un numero di secondi; 0 o meno significa nessun limite | fermare un aggiornatore che non ha finito |
 | i blocchi | quattro commit in `pyproject.toml` | un commit rivisto di ciascun aggiornatore | quale codice di aggiornatore viene installato; cambia solo dopo aver rivisto uno più nuovo |
 
-I blocchi di questa versione sono HYDRA-UMC-UPDATER 0.6.3, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0 e EH3D-UPDATER 0.1.6.
+I blocchi di questa versione sono HYDRA-UMC-UPDATER 0.6.4, URTC-UPDATER 0.4.1, ARMOR-UPDATER 0.3.1 e EH3D-UPDATER 0.1.7.
 
 ## 🚀 Avvio rapido
 

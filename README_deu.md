@@ -147,7 +147,7 @@ Nichts muss konfiguriert werden; die Optionen der Kommandozeile sind die gesamte
 | `--timeout-seconds` | 900 für `status`, 7200 für `install` und `update` | eine Zahl von Sekunden; 0 oder weniger heißt kein Limit | einen Updater stoppen, der nicht fertig geworden ist |
 | die Festlegungen | vier Commits in `pyproject.toml` | ein geprüfter Commit jedes Updaters | welcher Updater-Code installiert wird; nur nach Prüfung eines neueren geändert |
 
-Die Festlegungen dieser Version sind HYDRA-UMC-UPDATER 0.6.3, URTC-UPDATER 0.4.0, ARMOR-UPDATER 0.3.0 und EH3D-UPDATER 0.1.6.
+Die Festlegungen dieser Version sind HYDRA-UMC-UPDATER 0.6.4, URTC-UPDATER 0.4.1, ARMOR-UPDATER 0.3.1 und EH3D-UPDATER 0.1.7.
 
 ## 🚀 Schnellstart
 
